@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Töri kártyajáték – Az ókori Görögország</title>
+  <meta name="description" content="Kártyajáték a középszintű történelem érettségi témaköreihez: kapcsold össze a fogalmakat, személyeket, évszámokat és helyszíneket.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Töri kártyajáték <span id="deckTitle"></span></h1>
+    <nav id="tabs" aria-label="Nézetek">
+      <button data-view="game" aria-current="page">Játék</button>
+      <button data-view="essay">Esszéíró</button>
+      <button data-view="links">Kapcsolatok</button>
+      <button data-view="rules">Szabályok</button>
+    </nav>
+  </header>
+  <main>
+    <section id="view-game"></section>
+    <section id="view-essay" hidden></section>
+    <section id="view-links" hidden></section>
+    <section id="view-rules" hidden></section>
+  </main>
+  <script src="data/gorogorszag.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/essay.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/view-game.js"></script>
+  <script src="js/view-essay.js"></script>
+  <script src="js/view-reference.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
