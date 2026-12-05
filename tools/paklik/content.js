@@ -64,13 +64,13 @@ const C = {
     ['e1308', '1308', '1308', 'évszám', '', 'kiralyvalasztas',
       '1308-ban a rákosi országgyűlés új királyt választott.',
       'Az 1308-as választással lezárult a trónkövetelők hosszú küzdelme.'],
-    ['e1335', '1335', '1335', 'évszám', '', 'talalkozo',
+    ['e1335', '1335', '1335', 'évszám', '', 'kereskedelem',
       '1335-ben három közép-európai király egyeztetett egymással.',
       '1335-ben új, Bécset elkerülő kereskedelmi útvonalról is megállapodtak.'],
     ['e1351', '1351', '1351', 'évszám', '', 'torvenyek',
       '1351-ben az országgyűlés a nemesség és a jobbágyság helyzetét is érintő törvényeket fogadott el.',
       'Az 1351-ben bevezetett ősiség szerint a nemesi birtok nem volt eladható, a nemzetségen belül öröklődött.'],
-    ['visegrad', 'Visegrád', 'Visegrád', 'helyszín', 'magyar hely', 'szekhely',
+    ['visegrad', 'Visegrád', 'Visegrád', 'helyszín', 'magyar hely', 'kereskedelem',
       'Visegrád Duna menti királyi székhely és vár volt.',
       'Visegrádon a fellegvár alatt díszes királyi palota épült.'],
     ['nikapoly', 'Nikápoly', 'Nikápoly', 'helyszín', '', 'vereseg',
@@ -155,37 +155,32 @@ const C = {
       'Csehország koronájához Morvaország és Szilézia is hozzátartozott.'],
     ['osztrak', 'osztrák tartományok', 'Osztrák tartományok', 'helyszín', '', 'uj_szekhely',
       'Az osztrák tartományok a Habsburg-család törzsterületei voltak.',
-      'Az osztrák tartományok közül Alsó-Ausztria, Stájerország és Karintia egy része került magyar kézre.'],
-    ['visegrad', 'Visegrád', 'Visegrád', 'helyszín', 'magyar hely', 'szekhely',
-      'Visegrád Duna menti királyi székhely és vár volt.',
-      'Visegrádon Mátyás idején vörösmárvány kutak és reneszánsz kert díszítette a palotát.']
+      'Az osztrák tartományok közül Alsó-Ausztria, Stájerország és Karintia egy része került magyar kézre.']
   ]
 };
-const around = 'a sarkoknál is';
 const F = {
   anjouk: {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.', bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot.', kind: 'extra' },
+    ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
-    kozoskiraly: { name: 'Közös király', text: 'Kézbe vehetsz egy király lapot az asztalról. Akkor a következő körödben nem húzol.', kind: 'take', of: ['király'] },
+    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél e lap mellé egy kint lévő politikai lapot, ha illik ide. Újra megkapod érte a pontokat.', kind: 'move', of: ['politika'] },
     kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.', bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
-    tagok: { name: 'A korona tagjai', text: '+1 pont a csoport minden politikai lapjáért.', bonus: [{ n: 1, of: ['politika'], where: 'group' }] },
-    zaszlo: { name: 'Zászló alatt', text: 'Párbaj 1-es erővel, +1 minden érintett király és nemesség lapért.', kind: 'duel', power: 1, plus: { n: 1, of: ['király', 'nemesség'] } },
+    tagok: { name: 'A korona tagjai', text: '+1 pont minden érintett politikai lapért.', bonus: [{ n: 1, of: ['politika'], where: 'touch' }] },
+    zaszlo: { name: 'Zászló alatt', text: 'Párbaj 2-es erővel, +1 minden érintett király és nemesség lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['király', 'nemesség'] } },
     vedvonal: { name: 'Védelmi vonal', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
-    kronikas: { name: 'Krónikás', text: '+1 pont a csoport minden évszám lapjáért is.', bonus: [{ n: 1, of: ['évszám'], where: 'group' }] },
-    ertekallo: { name: 'Értékálló pénz', text: `Kétszer számít az értéke legfeljebb 4 lapnak körülötte, ${around}.`, bonus: [{ double: '*', max: 4 }] },
-    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: `Kétszer számít körülötte a királyok és a két Szent Korona lap értéke, ${around}.`, bonus: [{ double: ['király', 'korona'] }] },
-    kapunkent: { name: 'Kapunként', text: `Kétszer számít körülötte a városok és Visegrád értéke, ${around}.`, bonus: [{ double: ['település', 'magyar hely'] }] },
-    foldesuri: { name: 'Földesúri járandóság', text: `Kétszer számít körülötte a nemesség, a nemesi jogok és a bandérium értéke, ${around}.`, bonus: [{ double: ['nemesség', 'nemesi jogok', 'bandérium'] }] },
+    kronikas: { name: 'Krónikás', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' },
+    ertekallo: { name: 'Értékálló pénz', text: 'Kétszer számít legfeljebb 4 érintett lap értéke.', bonus: [{ double: '*', max: 4 }] },
+    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: 'Kétszer számít az érintett bányaváros és gazdaság lapok értéke.', bonus: [{ double: ['település', 'gazdaság'] }] },
+    kapunkent: { name: 'Kapunként', text: 'Kétszer számít az érintett városok és Visegrád értéke.', bonus: [{ double: ['település', 'magyar hely'] }] },
+    foldesuri: { name: 'Földesúri járandóság', text: 'Kétszer számít az érintett nemesség, nemesi jogok és bandérium értéke.', bonus: [{ double: ['nemesség', 'nemesi jogok', 'bandérium'] }] },
     keresztes: { name: 'Keresztes hadjárat', text: 'Párbaj 3-as erővel. Ha nem győzöl, te maradsz ki a következő körödből.', kind: 'duel', power: 3, risk: true },
     tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik. Holtversenynél senki.', kind: 'lowest' },
-    kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet vegyél kézbe, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
-    talalkozo: { name: 'Királytalálkozó', text: 'Válassz szövetségest. A következő köröd kezdetéig egyikőtöket sem érheti hatás.', kind: 'ally' },
+    kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
+    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél mellé egy kint lévő gazdasági vagy társadalmi lapot, ha ott illik egy szomszédjához. Újra pontot ér.', kind: 'move', of: ['gazdaság', 'társadalom'], fitAny: true },
     torvenyek: { name: 'Országgyűlési törvény', text: 'Ha a másik lapod nem politikai, ezt tedd a pakli aljára pont nélkül, és húzz helyette.' },
-    szekhely: { name: 'Királyi székhely', text: '+1 pont a csoport minden király lapjáért is.', bonus: [{ n: 1, of: ['király'], where: 'group' }] },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.', kind: 'strip', of: ['hadi'] },
-    szovetseges: { name: 'Szövetséges', text: 'Nézd meg egy ellenfél lapját. Ha akarod, cseréljetek.', kind: 'lookswap' }
+    szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' }
   },
   hunyadiak: {
     kozpontositas: { name: 'Központosítás', text: 'Használd újra egy érintett lap képességét.', kind: 'reuse', of: '*' },
@@ -194,26 +189,25 @@ const F = {
     parancs: { name: 'Szultáni parancs', text: 'Mindenki a pakli aljára teszi a lapját, és újat húz.', kind: 'refresh' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.', bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
     erod: { name: 'Mozgó erőd', text: 'Pajzs: kivédi a következő ellened irányuló hatást, és a támadó kimarad egy körből.', kind: 'shield', counter: true },
-    portya: { name: 'Portya', text: 'Párbaj 2-es erővel. Ha győzöl, elveszed a célpont lapját, és a következő körödben nem húzol.', kind: 'duel', power: 2, steal: true },
+    portya: { name: 'Portya', text: 'Párbaj 2-es erővel. Ha győzöl, a célpont lapját félreteszed.', kind: 'duel', power: 2, steal: true },
     elit: { name: 'Elit gyalogság', text: 'Párbaj 2-es erővel, a szultán mellett 3-assal.', kind: 'duel', power: 2, near: { n: 1, of: ['szultán'] } },
-    allando: { name: 'Állandó hadsereg', text: 'Párbaj 2-es erővel, gazdaság lap mellett 3-assal.', kind: 'duel', power: 2, near: { n: 1, of: ['gazdaság'] } },
-    zsold: { name: 'Zsoldfizetés', text: 'Párbaj 1-es erővel. Előtte +1 erőt vehetsz @HIRE@ pontért, legfeljebb kétszer.', kind: 'duel', power: 1, hire: true },
-    konyvtar: { name: 'Könyvtár', text: 'Nézd meg a pakli felső 3 lapját, és tedd vissza bármilyen sorrendben.', kind: 'top' },
-    hadikassza: { name: 'Hadikassza', text: `Kétszer számít körülötte a hadi lapok értéke, ${around}.`, bonus: [{ double: ['hadi'] }] },
-    tuzhely: { name: 'Tűzhelyenként', text: `Kétszer számít körülötte a helyszínek értéke, ${around}.`, bonus: [{ double: ['helyszín'] }] },
+    allando: { name: 'Állandó hadsereg', text: 'Párbaj 3-as erővel, gazdaság lap mellett 4-essel.', kind: 'duel', power: 3, near: { n: 1, of: ['gazdaság'] } },
+    zsold: { name: 'Zsoldfizetés', text: 'Párbaj 2-es erővel. Előtte +1 erőt vehetsz @HIRE@ pontért, legfeljebb kétszer.', kind: 'duel', power: 2, hire: true },
+    konyvtar: { name: 'Könyvtár', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' },
+    hadikassza: { name: 'Hadikassza', text: 'Kétszer számít az érintett hadi lapok értéke.', bonus: [{ double: ['hadi'] }] },
+    tuzhely: { name: 'Tűzhelyenként', text: 'Kétszer számít az érintett helyszínek értéke.', bonus: [{ double: ['helyszín'] }] },
     hosszu_hadjarat: { name: 'Hosszú hadjárat', text: 'Párbaj 2-es erővel. Ha győzöl, 1-es erővel egy másik ellenfelet is megtámadhatsz.', kind: 'duel', power: 2, chain: 1 },
     kiraly_eleste: { name: 'A király eleste', text: 'Kiesik a célpont, ha Mátyás, Hunyadi János, a kormányzó vagy a szultán van a kezében.', kind: 'execute', of: ['uralkodó'] },
     agyu: { name: 'Faltörő ágyú', text: 'Párbaj 2-es erővel. A célpont pajzsa nem véd, és el is vész.', kind: 'duel', power: 2, ignoreShield: true },
-    harangszo: { name: 'Déli harangszó', text: 'Pajzsot kapsz a következő hatás ellen, és +1 pontot a csoport minden hadi lapjáért.', kind: 'shield', bonus: [{ n: 1, of: ['hadi'], where: 'group' }] },
-    hosszu_uralkodas: { name: 'Hosszú uralkodás', text: 'Húzz, és azonnal játssz ki még egy lapot.', kind: 'extra' },
+    harangszo: { name: 'Déli harangszó', text: '+1 pont minden érintett hadi lapért.', bonus: [{ n: 1, of: ['hadi'], where: 'touch' }] },
+    hosszu_uralkodas: { name: 'Hosszú uralkodás', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
     alruhas: { name: 'Álruhás király', text: 'Nézd meg egy ellenfél lapját.', kind: 'look' },
     vesztett: { name: 'Vesztett csata', text: 'Te és a célpont felfeditek a lapotokat. Akié kisebb értékű, kiesik. Döntetlennél semmi.', kind: 'clash' },
     kapu: { name: 'Az ország kapuja', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
     diadal: { name: 'Kinizsi rohama', text: 'Párbaj 2-es erővel. Ha a célpont lapja oszmán, 3-assal.', kind: 'duel', power: 2, vs: { n: 1, of: ['oszmán'] } },
-    terjeszkedes: { name: 'Terjeszkedés', text: '+1 pont a csoport minden helyszínéért és oszmán lapjáért.', bonus: [{ n: 1, of: ['helyszín', 'oszmán'], where: 'group' }] },
+    terjeszkedes: { name: 'Terjeszkedés', text: '+1 pont minden érintett helyszínért és oszmán lapért.', bonus: [{ n: 1, of: ['helyszín', 'oszmán'], where: 'touch' }] },
     fogsag: { name: 'Prágai fogság', text: 'A célpont kimarad a következő köréből.', kind: 'skip' },
-    uj_szekhely: { name: 'Új székhely', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.', kind: 'move' },
-    szekhely: { name: 'Királyi székhely', text: '+1 pont a csoport minden király lapjáért is.', bonus: [{ n: 1, of: ['király'], where: 'group' }] }
+    uj_szekhely: { name: 'Új székhely', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.', kind: 'move' }
   }
 };
 const ESSAYS = {
@@ -236,8 +230,8 @@ const ESSAYS = {
       keys: ['matyas', 'fustpenz', 'hadiado', 'zsoldos', 'fekete_sereg', 'csehorszag', 'osztrak'],
       sample: [['matyas', 'fustpenz', 'hadiado', 'zsoldos'], ['fekete_sereg', 'csehorszag', 'osztrak', null]] },
     { id: 'udvar', title: 'Mátyás reneszánsz udvara', prompt: 'Mutasd be Mátyás király udvarát és emlékét!',
-      keys: ['matyas', 'corvina', 'visegrad', 'e1458', 'kolozsvar'],
-      sample: [['matyas', 'corvina', 'visegrad', 'e1458'], ['kolozsvar', 'kenyermezo', null, null]] }
+      keys: ['matyas', 'corvina', 'e1458', 'kolozsvar'],
+      sample: [['e1458', 'matyas', 'corvina', 'kolozsvar'], ['kenyermezo', null, null, null]] }
   ]
 };
 const META = {

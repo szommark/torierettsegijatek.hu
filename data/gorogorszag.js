@@ -2,14 +2,15 @@
  * Pakli: Az ókori Görögország (forrás: kategóriák.xlsx)
  *
  * BUBORÉKOK
- *   Minden lap négy oldalán fél buborékok, a társadalmi lapok sarkaiban negyedkörök vannak.
+ *   Minden lap négy oldalán fél buborékok vannak. A négyesek (például Athén társadalma) lapjainak
+ *   sarkaiban azonos színű negyedkörök vannak: ezek a lapok sarkukkal is összeérhetnek.
  *   Két lap akkor illeszkedik, ha az összeérő oldalakon egy TELJES, egyszínű kör jön létre.
  *
  *   A "connectors" egy-egy kapcsolattípus: szín (thread) + hely az oldalon (slot, -2 ... 2).
  *     sima kapcsolat  azonos hely mind a négy oldalon: a csoport minden tagja illik a többihez
  *     star            a középpont (A+) és a tagok (A-) tükrözött helyen vannak:
  *                     a tag a középponthoz illik, de két tag fél körei elcsúsznak egymás mellett
- *     corner          negyedkörök a sarkokban
+ *     corner          negyedkörök a sarkokban: egy négyes, mind a négy lapja illik egymáshoz
  *
  *   KIEMELT PÁROK: a lapoknál ":+" vagy ":3" állhat a kapcsolat után (pl. "R1:+").
  *     Ha egy "+" jelű és egy "3" jelű félkör áll össze teljes körré, a pár +3 pontot ér.
@@ -26,7 +27,9 @@
     K: { name: 'Klasszikus kor', letter: 'Κ', color: '#e4631c' },
     P: { name: 'Perzsa háborúk', letter: 'Π', color: '#b3142c' },
     F: { name: 'Filozófia', letter: 'Φ', color: '#6f3fc4' },
-    H: { name: 'Hellenizmus', letter: 'Η', color: '#0e9db3' }
+    H: { name: 'Hellenizmus', letter: 'Η', color: '#0e9db3' },
+    M: { name: 'Makedón uralom', letter: 'Μ', color: '#8a5a2b' },
+    E: { name: 'Görög tudomány', letter: 'Ε', color: '#455a64' }
   };
 
   const connectors = {
@@ -43,7 +46,9 @@
     F1: { thread: 'F', slot: 0, name: 'A filozófia művelői' },
     F2: { thread: 'F', slot: 1, name: 'Gondolatok az államról' },
     H: { thread: 'H', slot: 2, star: true, name: 'Nagy Sándor és öröksége' },
-    H1: { thread: 'H', slot: 1, name: 'Hellenisztikus műveltség' }
+    H1: { thread: 'H', slot: 1, name: 'Hellenisztikus műveltség' },
+    M: { thread: 'M', corner: true, name: 'Makedón uralom' },
+    E: { thread: 'E', corner: true, name: 'Görög tudomány' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -54,27 +59,27 @@
 
   const cards = [
     // --- személyek ---
-    card('kleiszthenesz', 'Kleiszthenész', 'személy', 'politika', 2, 'A- D1 R1:+', 'reform',
+    card('kleiszthenesz', 'Kleiszthenész', 'személy', 'politika', 3, 'A- D1 R1:+', 'reform',
       'Kleiszthenész athéni államférfi volt, aki átfogó reformokkal alakította át az államot.',
       'Kleiszthenész a polgárokat lakóhelyük szerint osztotta új egységekbe, és ezzel gyengítette a nemzetségek befolyását.'),
-    card('periklesz', 'Periklész', 'személy', 'politika', 2, 'A- D2 K1:+ P2', 'napidij',
+    card('periklesz', 'Periklész', 'személy', 'politika', 1, 'A- D2 K1:+ P2', 'napidij',
       'Periklész Athén vezető politikusa volt a Kr. e. V. század közepén.',
       'Periklész bevezette a napidíjat, hogy a szegényebb polgárok is viselhessenek hivatalt.'),
-    card('nagy_sandor', 'Nagy Sándor', 'személy', 'hadi', 3, 'H+:+', 'hoditas',
+    card('nagy_sandor', 'Nagy Sándor', 'személy', 'hadi', 3, 'H+:+ M', 'hoditas',
       'Nagy Sándor makedón király volt, aki meghódította a Perzsa Birodalmat.',
       'Nagy Sándor birodalma a halála (Kr. e. 323) után részekre bomlott.'),
-    card('herodotosz', 'Hérodotosz', 'személy', 'kultúra', 1, 'K1 K2 P1:3', null,
+    card('herodotosz', 'Hérodotosz', 'személy', 'kultúra', 1, 'K1 K2 P1:3 E', 'tortenetiras',
       'Hérodotosz görög történetíró volt, akit a történetírás atyjaként emlegetünk.',
       'Hérodotosz a saját élményeit és a mások elbeszéléseit egyaránt feljegyezte.'),
-    card('platon', 'Platón', 'személy', 'kultúra', 2, 'F1:3 F2', null,
+    card('platon', 'Platón', 'személy', 'kultúra', 2, 'F1:3 F2 E', null,
       'Platón athéni filozófus, Szókratész tanítványa volt.',
       'Platón Athénban alapította meg iskoláját, az Akadémiát.'),
-    card('arisztotelesz', 'Arisztotelész', 'személy', 'kultúra', 2, 'F1:3 F2 H-:3', null,
+    card('arisztotelesz', 'Arisztotelész', 'személy', 'kultúra', 1, 'F1:3 F2 H-:3 E', null,
       'Arisztotelész az ókor egyik legsokoldalúbb tudósa és filozófusa volt.',
       'Arisztotelész munkássága a logikától a természettudományokon át a politikáig terjedt.'),
 
     // --- fogalmak: társadalom ---
-    card('polisz', 'Polisz', 'fogalom', 'társadalom', 2, 'A-:3 T F2', null,
+    card('polisz', 'Polisz', 'fogalom', 'társadalom', 3, 'A-:3 T F2', null,
       'A polisz görög városállam, vagyis a polgárok önálló, önkormányzattal rendelkező közössége.',
       'A polisz teljes jogú tagjai csak a szabad, felnőtt férfi polgárok voltak.'),
     card('arisztokracia', 'Arisztokrácia', 'fogalom', 'társadalom', 2, 'A- T R2:3', null,
@@ -94,27 +99,27 @@
     card('cserepszavazas', 'Cserépszavazás', 'fogalom', 'politika', 1, 'A- D1 D2 R1:3', 'szamuzetes',
       'A cserépszavazás a zsarnokság megelőzésére szolgált.',
       'Cserépszavazással tíz évre száműzték azt a polgárt, akit elég sokan veszélyesnek ítéltek.'),
-    card('falanx', 'Falanx', 'fogalom', 'hadi', 2, 'P1:3 H-', 'roham',
+    card('falanx', 'Falanx', 'fogalom', 'hadi', 2, 'P1:3 H- M', 'roham',
       'A falanx zárt, több sor mély nehézgyalogos alakzat volt.',
       'A falanx ereje a fegyelemben és az egymást fedező pajzsokban rejlett.'),
     card('sztrategosz', 'Sztratégosz', 'fogalom', 'hadi', 2, 'A- P1:3 P2', 'parancs',
       'A sztratégosz választott athéni hadvezér volt.',
       'Évente tíz sztratégoszt választottak, és a tisztséget többször is be lehetett tölteni.'),
-    card('filozofia', 'Filozófia', 'fogalom', 'kultúra', 1, 'K2 F1:+ H1', null,
+    card('filozofia', 'Filozófia', 'fogalom', 'kultúra', 1, 'K2 F1:+ H1 E', null,
       'A filozófia a világ és az ember ésszerű magyarázatára törekszik.',
       'A görög gondolkodók a mítoszok helyett érvekkel próbálták megmagyarázni a világot.'),
-    card('hellenizmus', 'Hellenizmus', 'fogalom', 'kultúra', 2, 'H-:3 H1', null,
+    card('hellenizmus', 'Hellenizmus', 'fogalom', 'kultúra', 1, 'H-:3 H1 M', null,
       'A hellenizmus a görög és a keleti kultúra összeolvadásának kora.',
       'A hellenizmus korában a görög nyelv a Földközi-tenger keleti térségének közös nyelvévé vált.'),
 
     // --- évszámok ---
-    card('ev490', 'Kr. e. 490', 'évszám', 'hadi', 3, 'A- P1:+', 'pajzs',
+    card('ev490', 'Kr. e. 490', 'évszám', 'hadi', 2, 'A- P1:+', 'pajzs',
       'Kr. e. 490-ben a görögök Marathónnál legyőzték a perzsa sereget.',
       'A marathóni győzelem megerősítette a polgárok önbizalmát.'),
     card('ev508', 'Kr. e. 508', 'évszám', 'politika', 2, 'A- R1:3 R2:+', 'csere',
       'Kr. e. 508-ban új korszak kezdődött az athéni állam történetében.',
       'A Kr. e. 508-ban kialakított rend a származás helyett a lakóhelyre épült.'),
-    card('ev5sz', 'Kr. e. V. század', 'évszám', 'kultúra', 1, 'A- K1:3 K2', null,
+    card('ev5sz', 'Kr. e. V. század', 'évszám', 'kultúra', 2, 'A- K1:3 K2', null,
       'A Kr. e. V. század a klasszikus görög kultúra virágkora volt.',
       'A Kr. e. V. században alkotott többek között Szophoklész, a drámaíró és Pheidiasz, a szobrász.'),
 
@@ -122,7 +127,7 @@
     card('athen', 'Athén', 'helyszín', 'helyszín', 0, 'A+:+', null,
       'Athén az Attikai-félsziget vezető városa volt.',
       'Athén gazdagságát a kereskedelem, a kézművesség és az ezüstbányák is növelték.'),
-    card('alexandria', 'Alexandria', 'helyszín', 'helyszín', 3, 'H-:3 H1', null,
+    card('alexandria', 'Alexandria', 'helyszín', 'helyszín', 3, 'H-:3 H1 M', null,
       'Alexandria egyiptomi kikötőváros a Nílus deltájánál.',
       'Alexandria híres könyvtára a várost az ókori tudomány központjává tette.'),
     card('akropolisz', 'Akropolisz', 'helyszín', 'helyszín', 3, 'A-:3 K1:3', null,
@@ -130,13 +135,10 @@
       'Az Akropolisz legismertebb épülete a Parthenón, Pallasz Athéné temploma.')
   ];
 
-  // Athén a közvetetten hozzá kapcsolódó lapokért is kap pontot.
-  cards.find(c => c.id === 'athen').hub = {
-    name: 'Vonzáskör', text: '+1 pont a csoport minden olyan kék buborékos lapjáért is, amelyhez nem ér hozzá.' };
 
-  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy csoporthoz kapcsolódik.
+  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy kint lévő laphoz kapcsolódik.
   const effects = {
-    hoditas: { name: 'Hódítás', text: 'Párbaj 3-as erővel.', kind: 'duel', power: 3 },
+    hoditas: { name: 'Hódítás', text: 'Párbaj 3-as erővel. Ha téged támadnak párbajban, ez a lap 0-val védekezik.', kind: 'duel', power: 3, defend: 0 },
     roham: { name: 'Roham', text: 'Párbaj 2-es erővel.', kind: 'duel', power: 2 },
     parancs: { name: 'Parancs', text: 'Párbaj 2-es erővel, +1 minden érintett hadi lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['hadi'] } },
     pajzs: { name: 'Marathóni győzelem', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
@@ -144,7 +146,8 @@
     nepgyules: { name: 'Szavazás', text: 'A legtöbb pontot szerző ellenfeled kimarad a következő köréből.', kind: 'skip', leader: true },
     reform: { name: 'Területi reform', text: 'Mindenki átadja a lapját a következő játékosnak, ahogy a reform is összekeverte a polgárokat.', kind: 'pass' },
     csere: { name: 'Új rend', text: 'Kicseréled a kezedben maradt lapot a célpont lapjával.', kind: 'swap' },
-    napidij: { name: 'Napidíj', text: 'Húzz, és azonnal játssz ki még egy lapot.', kind: 'extra' }
+    napidij: { name: 'Napidíj', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
+    tortenetiras: { name: 'Történetírás', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' }
   };
 
   const L = {};
@@ -231,6 +234,12 @@
   link('hellenizmus', 'filozofia', 'A hellenizmus idején a filozófia a görög városokon túl, Keleten is elterjedt.');
   link('alexandria', 'filozofia', 'Alexandria tudósai között a filozófia művelői is ott voltak.');
 
+  // --- Négyesek: Makedón uralom és görög tudomány ---
+  link('falanx', 'alexandria', 'A makedón falanx győzelmei nyitották meg az utat Egyiptomba, ahol Alexandria felépült.');
+  link('falanx', 'hellenizmus', 'A makedón falanx hódításai nyomán terjedt el keleten a hellenizmus.');
+  link('herodotosz', 'platon', 'Hérodotosz a történetírás, Platón a filozófia egyik első nagy klasszikusa volt.');
+  link('arisztotelesz', 'herodotosz', 'Arisztotelész a Poétikában Hérodotosz művét hozta példának arra, miben különbözik a történetírás a költészettől.');
+
   // Esszéfeladatok: a kulcslapok csak emlékeztetők, nem hivatalos pontozás.
   const essays = [
     { id: 'demokracia', title: 'Az athéni demokrácia',
@@ -265,7 +274,7 @@
   // Ezek a szavak mondat közben is nagybetűsek maradnak az esszében.
   const proper = /^(Athén|Kr\.|Nagy Sándor|Kleiszthenész|Periklész|Platón|Arisztotelész|Hérodotosz|Alexandria)/;
 
-  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images: {} };
+  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', main: 'athen', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images: {} };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

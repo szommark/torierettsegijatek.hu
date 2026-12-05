@@ -6,6 +6,8 @@ const IMG = fs.existsSync('images.json') ? JSON.parse(fs.readFileSync('images.js
 const FIX = JSON.parse(fs.readFileSync('fix.json', 'utf8'));
 const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const MULTI = ['magyar hely', 'nemesi jogok'];
+const MAIN = { anjouk: 'karoly', hunyadiak: 'matyas' };
+const NO_CULT_CUT = ['visegrad'];   // kultúra lap, de a kultúra miatti -1 nem jár (helyszín, a kultúra bónusz nem teszi túl erőssé)
 for (const id of ['anjouk', 'hunyadiak']) {
   const m = META[id], cn = CONN[id], sol = JSON.parse(fs.readFileSync(cn.sol, 'utf8'));
   const cat = Object.fromEntries(cards[m.topic].map(c => [c[0], c[1]]));
@@ -22,13 +24,20 @@ for (const id of ['anjouk', 'hunyadiak']) {
   });
   const soc = Object.keys(cat).filter(n => cat[n] === 'társadalom');
   if (soc.length) { conLines.push(`    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' }`); soc.forEach(n => tok[n].push('T')); }
+  const threads = { ...cn.threads };
+  for (const [k, [name, color, list]] of Object.entries(cn.quads || {})) {
+    threads[k] = [name, color];
+    conLines.push(`    ${k}: { thread: '${k}', corner: true, name: ${q(name)} }`);
+    list.forEach(n => { if (!tok[n]) throw new Error('no card ' + n); tok[n].push(k); });
+  }
   const deg = n => ls.filter(l => l[1] === n || l[2] === n).length;
   const cardLines = [], used = new Set();
   let type = '';
   for (const [cid, x, name, ty, tags, fx, def, detail] of C[id]) {
     if (!cat[x]) throw new Error('no category ' + x);
-    const d = deg(x), base = d <= 4 ? 3 : d <= 6 ? 2 : d <= 9 ? 1 : 0;
-    const value = Math.max(0, base - (cat[x] === 'kultúra' ? 1 : 0) + ((FIX[id] || {})[cid] || 0));
+    // A fő lap 0, minden más 1-3: kevés kapcsolat = több pont, kultúra -1 (Visegrád kivétel), a szimuláció legfeljebb ±1-et igazít.
+    const d = deg(x), base = d <= 4 ? 3 : d <= 6 ? 2 : 1;
+    const value = cid === MAIN[id] ? 0 : Math.max(1, Math.min(3, base - (cat[x] === 'kultúra' && !NO_CULT_CUT.includes(cid) ? 1 : 0) + ((FIX[id] || {})[cid] || 0)));
     let t = tags; const tl = MULTI.filter(k => t.includes(k) && (t = t.replace(k, ''), true)).concat(t.split(' ').filter(Boolean));
     const more = [tl.length ? `tags: [${tl.map(q).join(', ')}]` : '', cid === 'e1351' ? `keepWith: ['politika']` : ''].filter(Boolean).join(', ');
     if (ty !== type) { type = ty; cardLines.push(`    // --- ${{ 'személy': 'személyek', fogalom: 'fogalmak', 'évszám': 'évszámok', 'helyszín': 'helyszínek' }[ty]} ---`); }
@@ -46,14 +55,14 @@ for (const id of ['anjouk', 'hunyadiak']) {
  * A kapcsolatok és a kiemelt párok pontosan egyeznek a táblázattal: node tools/test.js
  *
  * Különleges képességek ("effects"):
- *   bonus   pont lerakáskor. n: ennyi pont laponként, of: milyen lapokért, where: 'touch' = érintett, 'group' = a csoportban;
- *           double: ezeknek a lapoknak az értéke kétszer számít a nyolc szomszéd közül
+ *   bonus   pont lerakáskor. n: ennyi pont minden érintett lapért, of: milyen lapokért;
+ *           double: ezeknek az érintett lapoknak az értéke kétszer számít (max: legfeljebb ennyi lapé)
  *   kind    mi történik a lerakás után (lásd usePower a js/engine.js fájlban)
  * Az "of" kategória, típus vagy a lapok "tags" listájának eleme, '*' = bármi.
  */
 (function (root) {
   const threads = {
-${Object.entries(cn.threads).map(([k, [n, c]]) => `    ${k}: { name: ${q(n)}, letter: '${k}', color: '${c}' }`).join(',\n')}
+${Object.entries(threads).map(([k, [n, c]]) => `    ${k}: { name: ${q(n)}, letter: '${k}', color: '${c}' }`).join(',\n')}
   };
 
   const connectors = {
@@ -70,7 +79,7 @@ ${conLines.join(',\n')}
 ${cardLines.join('\n').replace(/,$/, '')}
   ];
 
-  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy csoporthoz kapcsolódik.
+  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy kint lévő laphoz kapcsolódik.
   const effects = {
 ${fxLines.join(',\n')}
   };
@@ -94,7 +103,7 @@ ${ess.join(',\n')}
 ${img.join(',\n')}
   };
 
-  const deck = { id: ${q(id)}, title: ${q(m.title)}, threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: ${q(id)}, title: ${q(m.title)}, main: ${q(MAIN[id])}, threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

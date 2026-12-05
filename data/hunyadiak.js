@@ -5,8 +5,8 @@
  * A kapcsolatok és a kiemelt párok pontosan egyeznek a táblázattal: node tools/test.js
  *
  * Különleges képességek ("effects"):
- *   bonus   pont lerakáskor. n: ennyi pont laponként, of: milyen lapokért, where: 'touch' = érintett, 'group' = a csoportban;
- *           double: ezeknek a lapoknak az értéke kétszer számít a nyolc szomszéd közül
+ *   bonus   pont lerakáskor. n: ennyi pont minden érintett lapért, of: milyen lapokért;
+ *           double: ezeknek az érintett lapoknak az értéke kétszer számít (max: legfeljebb ennyi lapé)
  *   kind    mi történik a lerakás után (lásd usePower a js/engine.js fájlban)
  * Az "of" kategória, típus vagy a lapok "tags" listájának eleme, '*' = bármi.
  */
@@ -19,7 +19,9 @@
     V: { name: 'Harcmodor', letter: 'V', color: '#e4631c' },
     A: { name: 'Adók', letter: 'A', color: '#0e9db3' },
     K: { name: 'Kolozsvár', letter: 'K', color: '#d6418f' },
-    N: { name: 'Nyugati hódítás', letter: 'N', color: '#6f3fc4' }
+    N: { name: 'Nyugati hódítás', letter: 'N', color: '#6f3fc4' },
+    U: { name: 'Mátyás udvara és kincstára', letter: 'U', color: '#d79a00' },
+    B: { name: 'Az Oszmán Birodalom', letter: 'B', color: '#8a5a2b' }
   };
 
   const connectors = {
@@ -38,7 +40,9 @@
     O2: { thread: 'O', slot: 2, star: true, name: 'Az Oszmán Birodalom és ami hozzá tartozik' },
     M3: { thread: 'M', slot: -2, star: true, name: 'Mátyás trónja és koronája' },
     V2: { thread: 'V', slot: -2, star: true, name: 'Ostromok' },
-    H3: { thread: 'H', slot: 2, star: true, name: 'Győzelem és vereség a Balkánon' }
+    H3: { thread: 'H', slot: 2, star: true, name: 'Győzelem és vereség a Balkánon' },
+    U: { thread: 'U', corner: true, name: 'Mátyás udvara és kincstára' },
+    B: { thread: 'B', corner: true, name: 'Az Oszmán Birodalom' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -49,17 +53,17 @@
 
   const cards = [
     // --- személyek ---
-    card('matyas', 'I. (Hunyadi) Mátyás', 'személy', 'politika', 2, 'F1:+ H2- M2+:3 K-:3 M3+:+', 'kozpontositas',
+    card('matyas', 'I. (Hunyadi) Mátyás', 'személy', 'politika', 0, 'F1:+ H2- M2+:3 K-:3 M3+:+', 'kozpontositas',
       'I. (Hunyadi) Mátyás 1458 és 1490 között volt magyar király.',
       'Mátyás a királyi hatalom megerősítésére törekedett, és hivatalaiba köznemeseket és polgárokat is kinevezett.', { tags: ['király', 'uralkodó'] }),
-    card('hunyadi_janos', 'Hunyadi János', 'személy', 'hadi', 1, 'H1 H2+:+ K- H3-:3', 'torokvero',
+    card('hunyadi_janos', 'Hunyadi János', 'személy', 'hadi', 1, 'H1 H2+:+ H3-:3', 'torokvero',
       'Hunyadi János a XV. század legsikeresebb magyar hadvezére volt.',
       'Hunyadi János köznemesi származásból az ország leggazdagabb földbirtokosa lett.', { tags: ['uralkodó'] }),
     // --- fogalmak ---
     card('kormanyzo', 'Kormányzó', 'fogalom', 'politika', 3, 'H2-:3 M3-', 'helyettes',
       'A kormányzó a király távollétében vagy kiskorúsága idején irányította az országot.',
       'A kormányzó jogköre korlátozott volt, nagyobb birtokokat például nem adományozhatott.', { tags: ['uralkodó'] }),
-    card('szultan', 'Szultán', 'fogalom', 'politika', 1, 'H1 O1+:3 V2-:+', 'parancs',
+    card('szultan', 'Szultán', 'fogalom', 'politika', 1, 'H1 O1+:3 V2-:+ B', 'parancs',
       'A szultán az oszmán állam korlátlan hatalmú uralkodója volt.',
       'A szultán rendelkezett az állam földjeivel és hadseregével is.', { tags: ['oszmán', 'uralkodó', 'szultán'] }),
     card('szent_korona', 'Szent Korona', 'fogalom', 'politika', 3, 'M2-:+ M3+', 'koronazas',
@@ -68,25 +72,25 @@
     card('szekervar', 'Szekérvár', 'fogalom', 'hadi', 2, 'V1 F2 H2-:3 F3-', 'erod',
       'A szekérvár egymáshoz láncolt harci szekerekből álló, mozgatható erődítmény volt.',
       'A szekérvár védelméből a gyalogosok lőfegyverekkel és íjakkal harcoltak a lovasság ellen.'),
-    card('szpahi', 'Szpáhi', 'fogalom', 'hadi', 3, 'O1-:+ O2-', 'portya',
+    card('szpahi', 'Szpáhi', 'fogalom', 'hadi', 3, 'O1-:+ O2- B', 'portya',
       'A szpáhi oszmán lovas katona volt.',
       'A szpáhik szolgálati birtokát tímárnak nevezték, ez nem öröklődött automatikusan.', { tags: ['oszmán'] }),
-    card('janicsar', 'Janicsár', 'fogalom', 'hadi', 2, 'O1+ V2+:3', 'elit',
+    card('janicsar', 'Janicsár', 'fogalom', 'hadi', 2, 'O1+ V2+:3 B', 'elit',
       'A janicsár az oszmán állandó gyalogság katonája volt.',
       'A janicsárok egy részét keresztény családoktól gyermekként elvett fiúkból nevelték.', { tags: ['oszmán'] }),
     card('fekete_sereg', 'Fekete sereg', 'fogalom', 'hadi', 1, 'F1:3 F3+ A-', 'allando',
       'A fekete sereg Mátyás király állandó hadserege volt.',
       'A fekete sereg nevét csak Mátyás halála után kezdték használni.'),
-    card('zsoldos', 'Zsoldos', 'fogalom', 'hadi', 1, 'F1:+ F2 H2-', 'zsold',
+    card('zsoldos', 'Zsoldos', 'fogalom', 'hadi', 2, 'F1:+ F2 H2-', 'zsold',
       'A zsoldos pénzért harcoló, hivatásos katona volt.',
       'A zsoldosok fizetése nagy terhet jelentett, de a király így nem függött a nemesi hadaktól.'),
-    card('corvina', 'Corvina', 'fogalom', 'kultúra', 2, 'M1 M2-:+ O2-', 'konyvtar',
+    card('corvina', 'Corvina', 'fogalom', 'kultúra', 1, 'M1 M2-:+ O2- U', 'konyvtar',
       'A corvinák díszes, kézzel írt kódexek voltak, amelyek a budai királyi könyvtárba készültek.',
       'A Corvina-könyvtár 2000–2500 kötetével Európa egyik legnagyobb gyűjteménye volt.'),
-    card('hadiado', 'Rendkívüli hadiadó', 'fogalom', 'gazdaság', 3, 'F1:+ A-:3', 'hadikassza',
+    card('hadiado', 'Rendkívüli hadiadó', 'fogalom', 'gazdaság', 2, 'F1:+ A-:3 U', 'hadikassza',
       'A rendkívüli hadiadó az országgyűlés által megszavazott, jobbágytelkenként fizetett adó volt.',
       'A rendkívüli hadiadó összege telkenként egy aranyforint volt, és néha évente kétszer is beszedték.'),
-    card('fustpenz', 'Füstpénz', 'fogalom', 'gazdaság', 2, 'F1 F3- A+:+ K-', 'tuzhely',
+    card('fustpenz', 'Füstpénz', 'fogalom', 'gazdaság', 2, 'F1 F3- A+:+ K- U', 'tuzhely',
       'A füstpénz háztartásonként fizetett állami adó volt.',
       'A füstpénzt 1467-ben vezették be, és ez alól a korábbi mentességek sem adtak kibúvót.'),
     // --- évszámok ---
@@ -99,17 +103,17 @@
     card('e1453', '1453', 'évszám', 'hadi', 3, 'O1-:+ O2- V2-', 'agyu',
       '1453-ban Konstantinápoly elestével megszűnt a Bizánci Birodalom.',
       'Az 1453-as ostromnál óriási ágyúkkal törték a városfalakat.'),
-    card('e1456', '1456', 'évszám', 'hadi', 2, 'H2- V2+:+', 'harangszo',
+    card('e1456', '1456', 'évszám', 'hadi', 3, 'H2- V2+:+', 'harangszo',
       '1456-ban hét évtizedre megállították az oszmánok magyarországi előrenyomulását.',
       'Az 1456-os győzelem emlékéhez kötjük a déli harangszót.'),
     card('e1458', '1458–90', 'évszám', 'politika', 1, 'M1 M2+ M3-:3', 'hosszu_uralkodas',
       '1458 és 1490 között a késő középkori Magyar Királyság egyik legerősebb időszaka zajlott.',
       'Az 1458–90 közötti időszakban a királyi jövedelmek jelentősen megnőttek.'),
     // --- helyszínek ---
-    card('kolozsvar', 'Kolozsvár', 'helyszín', 'kultúra', 2, 'H2- A- K+:+', 'alruhas',
+    card('kolozsvar', 'Kolozsvár', 'helyszín', 'kultúra', 1, 'A- K+:+ U', 'alruhas',
       'Kolozsvár Erdély egyik legjelentősebb városa volt.',
       'Kolozsvár gazdag kereskedő- és iparosváros volt, Szent Mihály-temploma ma is áll.', { tags: ['magyar hely'] }),
-    card('varna', 'Várna', 'helyszín', 'hadi', 2, 'O1- H3+:3', 'vesztett',
+    card('varna', 'Várna', 'helyszín', 'hadi', 3, 'O1- H3+:3', 'vesztett',
       'Várna fekete-tengeri kikötőváros a mai Bulgáriában.',
       'Várnánál a keresztény sereg jelentős túlerővel nézett szembe.'),
     card('nandorfehervar', 'Nándorfehérvár', 'helyszín', 'hadi', 2, 'H2-:3 O1- O2- V2-:3', 'kapu',
@@ -118,21 +122,18 @@
     card('kenyermezo', 'Kenyérmező', 'helyszín', 'hadi', 3, 'M2- K- O2-:+', 'diadal',
       'Kenyérmező dél-erdélyi síkság a Maros mentén, itt zajlott az 1479-es csata.',
       'Kenyérmezőnél Kinizsi Pál csapatai hátulról támadtak, ez döntötte el a csatát.'),
-    card('oszman', 'Oszmán Birodalom', 'helyszín', 'politika', 1, 'O1- O2+:3 H3-', 'terjeszkedes',
+    card('oszman', 'Oszmán Birodalom', 'helyszín', 'politika', 1, 'O1- O2+:3 H3- B', 'terjeszkedes',
       'Az Oszmán Birodalom Kis-Ázsiából és a Balkánról kiinduló, hódító muszlim nagyhatalom volt.',
       'Az Oszmán Birodalom jövedelme a XV. században több mint kétszerese volt a magyar királyénak.', { tags: ['oszmán'] }),
     card('csehorszag', 'Csehország', 'helyszín', 'politika', 2, 'N:3 F2 F3- M2-', 'fogsag',
       'Csehország a Német-római Birodalom keleti részén fekvő királyság volt.',
       'Csehország koronájához Morvaország és Szilézia is hozzátartozott.'),
-    card('osztrak', 'Osztrák tartományok', 'helyszín', 'politika', 2, 'N:+ F3- M2- M3-', 'uj_szekhely',
+    card('osztrak', 'Osztrák tartományok', 'helyszín', 'politika', 1, 'N:+ F3- M2- M3-', 'uj_szekhely',
       'Az osztrák tartományok a Habsburg-család törzsterületei voltak.',
-      'Az osztrák tartományok közül Alsó-Ausztria, Stájerország és Karintia egy része került magyar kézre.'),
-    card('visegrad', 'Visegrád', 'helyszín', 'kultúra', 2, 'M1 M2-', 'szekhely',
-      'Visegrád Duna menti királyi székhely és vár volt.',
-      'Visegrádon Mátyás idején vörösmárvány kutak és reneszánsz kert díszítette a palotát.', { tags: ['magyar hely'] })
+      'Az osztrák tartományok közül Alsó-Ausztria, Stájerország és Karintia egy része került magyar kézre.')
   ];
 
-  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy csoporthoz kapcsolódik.
+  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy kint lévő laphoz kapcsolódik.
   const effects = {
     kozpontositas: { name: 'Központosítás', text: 'Használd újra egy érintett lap képességét.',
       kind: 'reuse', of: '*' },
@@ -146,19 +147,19 @@
       bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
     erod: { name: 'Mozgó erőd', text: 'Pajzs: kivédi a következő ellened irányuló hatást, és a támadó kimarad egy körből.',
       kind: 'shield', counter: true },
-    portya: { name: 'Portya', text: 'Párbaj 2-es erővel. Ha győzöl, elveszed a célpont lapját, és a következő körödben nem húzol.',
+    portya: { name: 'Portya', text: 'Párbaj 2-es erővel. Ha győzöl, a célpont lapját félreteszed.',
       kind: 'duel', power: 2, steal: true },
     elit: { name: 'Elit gyalogság', text: 'Párbaj 2-es erővel, a szultán mellett 3-assal.',
       kind: 'duel', power: 2, near: { n: 1, of: ['szultán'] } },
-    allando: { name: 'Állandó hadsereg', text: 'Párbaj 2-es erővel, gazdaság lap mellett 3-assal.',
-      kind: 'duel', power: 2, near: { n: 1, of: ['gazdaság'] } },
-    zsold: { name: 'Zsoldfizetés', text: 'Párbaj 1-es erővel. Előtte +1 erőt vehetsz @HIRE@ pontért, legfeljebb kétszer.',
-      kind: 'duel', power: 1, hire: true },
-    konyvtar: { name: 'Könyvtár', text: 'Nézd meg a pakli felső 3 lapját, és tedd vissza bármilyen sorrendben.',
-      kind: 'top' },
-    hadikassza: { name: 'Hadikassza', text: 'Kétszer számít körülötte a hadi lapok értéke, a sarkoknál is.',
+    allando: { name: 'Állandó hadsereg', text: 'Párbaj 3-as erővel, gazdaság lap mellett 4-essel.',
+      kind: 'duel', power: 3, near: { n: 1, of: ['gazdaság'] } },
+    zsold: { name: 'Zsoldfizetés', text: 'Párbaj 2-es erővel. Előtte +1 erőt vehetsz @HIRE@ pontért, legfeljebb kétszer.',
+      kind: 'duel', power: 2, hire: true },
+    konyvtar: { name: 'Könyvtár', text: 'Tegyél félre egy lapot a dobópakliból.',
+      kind: 'salvage' },
+    hadikassza: { name: 'Hadikassza', text: 'Kétszer számít az érintett hadi lapok értéke.',
       bonus: [{ double: ['hadi'] }] },
-    tuzhely: { name: 'Tűzhelyenként', text: 'Kétszer számít körülötte a helyszínek értéke, a sarkoknál is.',
+    tuzhely: { name: 'Tűzhelyenként', text: 'Kétszer számít az érintett helyszínek értéke.',
       bonus: [{ double: ['helyszín'] }] },
     hosszu_hadjarat: { name: 'Hosszú hadjárat', text: 'Párbaj 2-es erővel. Ha győzöl, 1-es erővel egy másik ellenfelet is megtámadhatsz.',
       kind: 'duel', power: 2, chain: 1 },
@@ -166,10 +167,10 @@
       kind: 'execute', of: ['uralkodó'] },
     agyu: { name: 'Faltörő ágyú', text: 'Párbaj 2-es erővel. A célpont pajzsa nem véd, és el is vész.',
       kind: 'duel', power: 2, ignoreShield: true },
-    harangszo: { name: 'Déli harangszó', text: 'Pajzsot kapsz a következő hatás ellen, és +1 pontot a csoport minden hadi lapjáért.',
-      kind: 'shield', bonus: [{ n: 1, of: ['hadi'], where: 'group' }] },
-    hosszu_uralkodas: { name: 'Hosszú uralkodás', text: 'Húzz, és azonnal játssz ki még egy lapot.',
-      kind: 'extra' },
+    harangszo: { name: 'Déli harangszó', text: '+1 pont minden érintett hadi lapért.',
+      bonus: [{ n: 1, of: ['hadi'], where: 'touch' }] },
+    hosszu_uralkodas: { name: 'Hosszú uralkodás', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.',
+      kind: 'extra', nodraw: true },
     alruhas: { name: 'Álruhás király', text: 'Nézd meg egy ellenfél lapját.',
       kind: 'look' },
     vesztett: { name: 'Vesztett csata', text: 'Te és a célpont felfeditek a lapotokat. Akié kisebb értékű, kiesik. Döntetlennél semmi.',
@@ -178,14 +179,12 @@
       kind: 'immune' },
     diadal: { name: 'Kinizsi rohama', text: 'Párbaj 2-es erővel. Ha a célpont lapja oszmán, 3-assal.',
       kind: 'duel', power: 2, vs: { n: 1, of: ['oszmán'] } },
-    terjeszkedes: { name: 'Terjeszkedés', text: '+1 pont a csoport minden helyszínéért és oszmán lapjáért.',
-      bonus: [{ n: 1, of: ['helyszín', 'oszmán'], where: 'group' }] },
+    terjeszkedes: { name: 'Terjeszkedés', text: '+1 pont minden érintett helyszínért és oszmán lapért.',
+      bonus: [{ n: 1, of: ['helyszín', 'oszmán'], where: 'touch' }] },
     fogsag: { name: 'Prágai fogság', text: 'A célpont kimarad a következő köréből.',
       kind: 'skip' },
     uj_szekhely: { name: 'Új székhely', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.',
-      kind: 'move' },
-    szekhely: { name: 'Királyi székhely', text: '+1 pont a csoport minden király lapjáért is.',
-      bonus: [{ n: 1, of: ['király'], where: 'group' }] }
+      kind: 'move' }
   };
 
   const L = {};
@@ -253,16 +252,16 @@
   link('szent_korona', 'kormanyzo', 'Kormányzóra azért volt szükség, mert a gyermek V. László és a Szent Korona is III. Frigyesnél volt.');
   link('fekete_sereg', 'osztrak', 'A fekete sereg fontos szerepet játszott az osztrák tartományok elfoglalásában.');
   link('hunyadi_janos', 'matyas', 'I. Mátyás Hunyadi János kisebbik fia volt.');
-  link('hunyadi_janos', 'kolozsvar', 'Kolozsváron született Hunyadi János kisebbik fia.');
   link('matyas', 'kolozsvar', 'Mátyás Kolozsváron született.');
   link('hunyadi_janos', 'kormanyzo', '1446-ban Hunyadi Jánost kormányzóvá választották.');
   link('matyas', 'kormanyzo', 'A fiatal Mátyás mellé 1458-ban nagybátyját, Szilágyi Mihályt választották kormányzónak.');
   link('corvina', 'oszman', 'Buda kifosztása után a megmaradt corvinák egy része oszmán hadizsákmányként Isztambulba került.');
   link('fustpenz', 'kolozsvar', 'Az 1467-ben bevezetett füstpénz miatt is fellázadtak az erdélyiek, akiket Mátyás Kolozsvárnál fékezett meg.');
   link('kolozsvar', 'kenyermezo', 'Kolozsvár főterén Mátyás szobránál a kenyérmezei csata két hőse, Kinizsi Pál és Báthory István is ott áll.');
-  link('corvina', 'visegrad', 'A corvinák és a visegrádi palota egyaránt Mátyás reneszánsz udvarának fényét hirdették.');
-  link('matyas', 'visegrad', 'Mátyás reneszánsz stílusban építtette át a visegrádi palotát.');
-  link('e1458', 'visegrad', 'Az 1458–90 közötti uralkodás idején élte fénykorát a visegrádi reneszánsz palota.');
+  link('corvina', 'kolozsvar', 'A Corvina-könyvtár megalapítója, Mátyás király Kolozsváron született.');
+  link('corvina', 'hadiado', 'A Corvina-könyvtár drága kódexeit Mátyás a megnövelt adóbevételekből, köztük a rendkívüli hadiadóból is fizette.');
+  link('corvina', 'fustpenz', 'A Corvina-könyvtár gyarapítását is a füstpénzzel megnövelt királyi jövedelem tette lehetővé.');
+  link('kolozsvar', 'hadiado', 'Kolozsvár környékének jobbágyai is fizették a rendkívüli hadiadót.');
 
   // Esszéfeladatok: a kulcslapok csak emlékeztetők, nem hivatalos pontozás.
   const essays = [
@@ -282,10 +281,10 @@
       ] },
     { id: 'udvar', title: 'Mátyás reneszánsz udvara',
       prompt: 'Mutasd be Mátyás király udvarát és emlékét!',
-      keys: ['matyas', 'corvina', 'visegrad', 'e1458', 'kolozsvar'],
+      keys: ['matyas', 'corvina', 'e1458', 'kolozsvar'],
       sample: [
-        ['matyas', 'corvina', 'visegrad', 'e1458'],
-        ['kolozsvar', 'kenyermezo', null, null]
+        ['e1458', 'matyas', 'corvina', 'kolozsvar'],
+        ['kenyermezo', null, null, null]
       ] }
   ];
 
@@ -320,11 +319,10 @@
     kenyermezo: { title: 'Kenyérmezői csata', by: 'Eduard Gurk', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Keny%C3%A9rmez%C5%91i_csata.jpg' },
     oszman: { title: 'Fatih Sultan Mehmed und Ali Kuşçu', by: 'ismeretlen szerző', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Fatih_Sultan_Mehmed_und_Ali_Ku%C5%9F%C3%A7u.jpg' },
     csehorszag: { title: 'Jiří of Poděbrady and Matthias Corvinus by Mikoláš Aleš', by: 'Mikoláš Aleš', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Ji%C5%99%C3%AD_of_Pod%C4%9Bbrady_and_Matthias_Corvinus_by_Mikol%C3%A1%C5%A1_Ale%C5%A1.jpg' },
-    osztrak: { title: 'Nuremberg chronicles f 098v99r 1', by: 'Michel Wolgemut, Wilhelm Pleydenwurff', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Nuremberg_chronicles_f_098v99r_1.png' },
-    visegrad: { title: 'Herkules kút, díszudvar', by: 'EtelkaCsilla', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Herkules_k%C3%BAt,_d%C3%ADszudvar.JPG', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' }
+    osztrak: { title: 'Nuremberg chronicles f 098v99r 1', by: 'Michel Wolgemut, Wilhelm Pleydenwurff', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Nuremberg_chronicles_f_098v99r_1.png' }
   };
 
-  const deck = { id: 'hunyadiak', title: 'A Hunyadiak', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: 'hunyadiak', title: 'A Hunyadiak', main: 'matyas', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,9 @@
 // [connector id, thread, name] in the order of the solution rows
+// quads: négyesek (negyedkörök a sarkokban). A társadalom lapjai maguktól négyest alkotnak (T).
 module.exports = {
   anjouk: {
     sol: 'sol_a.json',
+    quads: { P: ['A király és a földesúr jövedelmei', '#0e9db3', ['aranyforint', 'regálé', 'kapuadó', 'kilenced']] },
     threads: { K: ['I. Károly kora', '#1f63c4'], L: ['Nagy Lajos kora', '#2b8a3e'], Z: ['Zsigmond kora', '#b3142c'], S: ['Szent Korona', '#6f3fc4'],
       G: ['Gazdaság', '#e4631c'], B: ['Bandérium', '#d6418f'], T: ['Társadalom', '#d79a00'] },
     rows: [['L1', 'L', 'Nagy Lajos udvara'], ['G1', 'G', 'A király bevételei'], ['K1', 'K', 'A visegrádi királytalálkozó'], ['L2', 'L', 'Az 1351-es törvények'],
@@ -10,6 +12,8 @@ module.exports = {
   },
   hunyadiak: {
     sol: 'sol_h2.json',
+    quads: { U: ['Mátyás udvara és kincstára', '#d79a00', ['Corvina', 'Kolozsvár', 'rendkívüli hadiadó', 'füstpénz']],
+      B: ['Az Oszmán Birodalom', '#8a5a2b', ['janicsár', 'szpáhi', 'szultán', 'Oszmán Birodalom']] },
     threads: { H: ['Hunyadi János', '#1f63c4'], M: ['Mátyás kora', '#2b8a3e'], F: ['Fekete sereg', '#3b4252'], O: ['Oszmánok', '#b3142c'],
       V: ['Harcmodor', '#e4631c'], A: ['Adók', '#0e9db3'], K: ['Kolozsvár', '#d6418f'], N: ['Nyugati hódítás', '#6f3fc4'] },
     rows: [['F1', 'F', 'Mátyás hadserege és jövedelmei'], ['H1', 'H', 'A csata vezérei'], ['V1', 'V', 'Szekérvár a hadjáratban'], ['M1', 'M', 'A reneszánsz udvar'],

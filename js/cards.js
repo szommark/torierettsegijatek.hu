@@ -69,11 +69,13 @@
   /** A lap pontszabálya és különleges képessége. */
   function effectHTML(id) {
     const c = byId[id], fx = c.effect && deck.effects[c.effect];
-    const base = c.hub ? `<b>${c.hub.name}.</b> ${c.hub.text}`
-      : c.cat === 'kultúra' ? `+${Engine.RULES.culturePerCard} pont a csoport minden kultúra lapjáért.`
-      : c.cat === 'társadalom' ? 'A sarkainál is illeszthető. A találkozó negyedek bónuszt érnek.'
-        : !fx ? 'Nincs külön képessége, de csoportokat köthet össze.' : '';
-    return [base, fx && `<b>${fx.name}.</b> ${fxText(fx)}`].filter(Boolean).join(' ');
+    const quad = Engine.quadOf(c);
+    return [
+      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> A négyes lapjai a sarkuknál is illeszthetők.`,
+      c.cat === 'kultúra' && `+${Engine.RULES.culturePerCard} pont ezért és minden érintett kultúra lapért.`,
+      fx && `<b>${fx.name}.</b> ${fxText(fx)}`,
+      !quad && c.cat !== 'kultúra' && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
+    ].filter(Boolean).join(' ');
   }
 
   const picture = id => (deck.images[id] ? `img/${deck.id}/${id}.jpg` : '');
@@ -127,7 +129,10 @@
   const creditsHTML = licensed => Object.entries(deck.images).filter(([, p]) => !licensed || p.licenseUrl).map(([id, p]) => `${esc(byId[id].name)}: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.by)}, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>, kivágva` : esc(p.license)}`).join('; ') + '.';
 
   // ---- A szabályok közös részei (Szabályok fül és nyomtatható lap) ----
-  const has = f => deck.cards.some(f), hub = deck.cards.find(c => c.hub);
+  const has = f => deck.cards.some(f);
+  /** A pakli négyesei: szál -> lapok. */
+  const quads = Object.entries(deck.threads).map(([k, th]) => ({ th, cards: deck.cards.filter(c => Engine.quadOf(c) === k) })).filter(q => q.cards.length);
+  const quadList = () => quads.map(q => `<span class="sw" style="background:${q.th.color}">${q.th.letter}</span><b>${esc(q.th.name)}:</b> ${q.cards.map(c => esc(c.name)).join(', ')}`).join('<br>');
   const fxKinds = new Set(Object.values(deck.effects).map(f => f.kind));
 
   /** A pontozás sorai; csak azok, amelyek ebben a pakliban előfordulnak. */
@@ -135,11 +140,11 @@
     const R = Engine.RULES, b = R.structureBonus;
     return [
       ['Minden lap', 'A lap saját értéke, és azoknak a lapoknak az értéke, amelyekhez közvetlenül hozzáér.'],
+      ['Azonos kategória', `Ha a lap egyik kint lévőhöz sem illik, de az oldalával egy ugyanolyan kategóriájú lap mellé teheted, leteheted. Ilyenkor a saját értékét és +${R.sameCat} pontot kapod, akárhány ilyen lap mellé kerül; a szomszédok értéke nem számít. Képessége és más bónusza ilyenkor nincs. Ha a lap illeszkedik egy másikhoz, és mellette nem illő, azonos kategóriájú lap is van, azért is összesen +${R.sameCat} pont jár.`],
       ['Kiemelt pár', `+${R.pairBonus} pont, ha egy <b>+</b> és egy <b>3</b> jelű félkör áll össze teljes körré. Mindegy, melyik lap került le előbb.`],
-      has(c => c.cat === 'kultúra') && [`${icon('kultúra')} Kultúra`, `+${R.culturePerCard} pont a csoport minden kultúra lapjáért, a most letettet is számolva.`],
-      has(c => c.cat === 'társadalom') && [`${icon('társadalom')} Társadalom`, `A sarkokban negyedkörök vannak, ezért ezek a lapok sarokkal is összeérhetnek. Két negyed +${b[2]}, három negyed +${b[3]}, a teljes kör +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös. Egy csoportban minden fokozat csak egyszer ér pontot.`],
-      has(c => c.cat === 'gazdaság') && [`${icon('gazdaság')} Gazdaság`, 'Lerakáskor kétszer számít a lapon megnevezett lapok értéke a körülötte lévő nyolc helyen. A sarkánál fekvő lapokhoz nem kell illeszkednie: azok értéke is kétszer számít.'],
-      hub && [`${icon('helyszín')} ${esc(hub.name)}`, `+${R.hubPerCard} pont a csoport minden olyan lapjáért is, amely illik hozzá (kék buborékos), de nem ér hozzá.`]
+      has(c => c.cat === 'kultúra') && [`${icon('kultúra')} Kultúra`, `+${R.culturePerCard} pont a most letett kultúra lapért, és ugyanennyi minden érintett kultúra lapért.`],
+      quads.length && ['Négyesek', `A négyes lapjainak sarkaiban azonos színű negyedkörök vannak: ezek a lapok egymáshoz sarokkal is illeszkednek. Csak a teljes négyes ér pontot: ha a most letett lap egyik sarkában mind a négy negyed összeáll, +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös.<br>${quadList()}`],
+      has(c => (deck.effects[c.effect] || {}).bonus?.some(x => x.double)) && [`${icon('gazdaság')} Kétszeres érték`, 'Lerakáskor a lapon megnevezett érintett lapok értéke még egyszer számít.']
     ].filter(Boolean).map(([a, t]) => `<tr><th>${a}</th><td>${t}</td></tr>`).join('');
   };
 
@@ -150,7 +155,11 @@
     ['Kiesés', 'A játékos a forduló végéig nem játszik, a lapja a pakli aljára kerül, a pontjai megmaradnak. Ha már csak ketten játszanak, kiesés helyett kimaradás jár.'],
     ['Pajzs', 'A következő ellened irányuló hatás nem érvényesül, utána a pajzs elvész.'],
     fxKinds.has('immune') && ['Védettség', 'A következő köröd kezdetéig semmilyen hatás nem érhet.'],
-    ['Érintett lap', 'Amelyhez a lap az oldalával hozzáér, és illik hozzá. <b>Csoport:</b> az összes lap, amely egymáshoz érve összefügg vele.']
+    ['Érintett lap', `Amelyhez a lap az oldalával hozzáér, és illik hozzá, vagy a négyesének egy lapja, amelyhez a sarkával ér. Csak az érintett lapok számítanak a pontozásban. A lap olyan lap mellé is kerülhet, amelyhez nem illik, ha legalább egy másikhoz illeszkedik; a nem illő szomszéd értéke nem számít (ha azonos kategóriájú, összesen +${Engine.RULES.sameCat} pont jár).`],
+    fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel. Az új helyén újra pontot ér neked, mintha most tetted volna le (a pontot adó képessége is számít, más képessége nem lép életbe). Az asztal nem eshet két részre.'],
+    ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.'],
+    (fxKinds.has('salvage') || Object.values(deck.effects).some(f => f.keep || f.steal)) && ['Félreteszed', 'Képpel lefelé magad elé teszed. A következő köröd elején húzás helyett ezt veszed kézbe. Így a köreid között mindig csak egy lap van a kezedben, a párbajban is azt kell felfedned.'],
+    Object.values(deck.effects).some(f => f.nodraw) && ['Nem húzol', 'A következő köröd elején nem húzol, a kezedben lévő egy lapot játszod ki.']
   ].filter(Boolean);
   const termsHTML = () => terms().map(([a, t]) => `<b>${a}:</b> ${t}`).join(' ');
 
@@ -175,5 +184,5 @@
   });
   for (const ev of ['mousedown', 'dragstart', 'scroll']) document.addEventListener(ev, hidePeek, true);
 
-  window.UI = { deck, byId, esc, icon, joined, fitDemo, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect, creditsHTML, scoringRows, termsHTML, hasSociety: has(c => c.cat === 'társadalom') };
+  window.UI = { deck, byId, esc, icon, joined, fitDemo, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect, creditsHTML, scoringRows, termsHTML, quadList };
 })();

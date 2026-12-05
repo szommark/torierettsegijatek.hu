@@ -8,7 +8,7 @@ const partners = (deck, a) => deck.cards.filter(c => c !== a && E.match(a, c).le
 const keyPairs = deck => deck.cards.flatMap((a, i) => deck.cards.slice(i + 1).filter(b => E.match(a, b).some(m => m.key)).map(b => [a.id, b.id].sort().join('|'))).sort();
 
 // ---------- Minden pakli ----------
-const SIZE = { gorogorszag: [22, 63, 17], anjouk: [26, 69, 19], hunyadiak: [26, 73, 19] };
+const SIZE = { gorogorszag: [22, 67, 17], anjouk: [26, 71, 19], hunyadiak: [25, 73, 19] };
 for (const deck of Object.values(DECKS)) {
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c])), [cards, links, pairs] = SIZE[deck.id];
   label = deck.title + ': ';
@@ -82,14 +82,14 @@ for (const deck of Object.values(DECKS)) {
         if (s.phase === 'roundover') { E.startRound(s); continue; }
         if (s.phase === 'choose') E.choose(s, E.botChoose(s));
         else { const m = E.botMove(s); assert(E.play(s, m.cardId, m.x, m.y).ok); }
-        const gone = s.log.slice(s.log.map(e => e.type).lastIndexOf('round')).filter(e => e.type === 'stuck').length;
         const looking = s.phase === 'choose' && ['keep', 'order'].includes(s.pending.step) ? [...s.pending.options, ...s.pending.picked] : [];
-        const all = [...Object.values(s.board).map(b => b.id), ...s.draw, ...looking, ...s.players.flatMap(p => p.hand)];
-        assert.equal(new Set(all).size, all.length, 'seed ' + g); assert.equal(all.length + gone, cards, 'seed ' + g);
-        s.players.forEach(p => {
+        const all = [...Object.values(s.board).map(b => b.id), ...s.draw, ...looking, ...s.discard, ...s.players.flatMap(p => [...p.hand, ...p.aside])];
+        assert.equal(new Set(all).size, all.length, 'seed ' + g); assert.equal(all.length, cards, 'seed ' + g);
+        s.players.forEach((p, i) => {
           assert(p.hand.length <= 2);
-          // Aki nincs soron, annak egy lapja van; kettő csak akkor marad, ha egy képesség adta.
-          if (p.out) assert.equal(p.hand.length, 0);
+          // Aki nincs soron, annak legfeljebb egy lap van a kezében (amit egy képesség ad, az félre kerül).
+          if (i !== s.current && s.phase !== 'over' && s.phase !== 'roundover') assert(p.hand.length <= 1, 'két lap a körön kívül, seed ' + g);
+          if (p.out) assert.equal(p.hand.length + p.aside.length, 0);
         });
       }
     }
@@ -107,7 +107,8 @@ const setup = (board, hand, { hands = [], ...extra } = {}) => {
   for (const [k, id] of Object.entries(board)) s.board[k] = { id, by: 0 };
   const used = [...Object.values(board), ...hand, ...hands.flat()], rest = others(...used);
   s.players.forEach((p, i) => { p.hand = i ? hands[i - 1] || [rest.shift()] : hand; });
-  s.draw = rest;
+  s.draw = rest; s.discard = [];
+  s.phase = 'play'; s.pending = null;                                       // a kezdő állás (fő lap, dobás) helyett a megadott
   return s;
 };
 const last = s => [...s.log].reverse().find(e => e.result);
@@ -116,12 +117,30 @@ const withValue = (v, not = () => false, skip = []) => deck.cards.find(c => c.va
 
 // ---------- Görögország: pontozás és alapszabályok ----------
 use('gorogorszag');
-test('az értékek a képletből jönnek: kapcsolatok száma, kultúra -1, három kivétel', () => {
-  const fix = { periklesz: 1, herodotosz: 1, falanx: -1 };
-  deck.cards.forEach(c => {
-    const d = partners(deck, c).length, base = d <= 4 ? 3 : d <= 6 ? 2 : d <= 9 ? 1 : 0;
-    assert.equal(c.value, base - (c.cat === 'kultúra' ? 1 : 0) + (fix[c.id] || 0), c.id);
-  });
+test('az értékek a kapcsolatok számából jönnek: csak a fő lap 0, a többi 1-3, a hangolás legfeljebb ±1', () => {
+  const V = require('./ertekek.js');
+  for (const [id, dk] of Object.entries(DECKS)) {
+    assert.deepEqual(dk.cards.filter(c => c.value === 0).map(c => c.id), [V.MAIN[id]], id);
+    dk.cards.forEach(c => {
+      assert.equal(c.value, V.finalValue(dk, c), id + ' ' + c.id);
+      assert(Math.abs(V.FIX[id][c.id] || 0) <= 1, id + ' ' + c.id);
+    });
+  }
+});
+test('négyesek: a négy lap mind illik egymáshoz, és csak egymáshoz illik sarokkal', () => {
+  const Q = { gorogorszag: [['polisz', 'arisztokracia', 'demosz', 'demokracia'], ['nagy_sandor', 'falanx', 'alexandria', 'hellenizmus'], ['platon', 'arisztotelesz', 'filozofia', 'herodotosz']],
+    anjouk: [['nemesseg', 'szabad_kiralyi', 'banyavaros', 'mezovaros'], ['aranyforint', 'regale', 'kapuado', 'kilenced']],
+    hunyadiak: [['corvina', 'kolozsvar', 'hadiado', 'fustpenz'], ['janicsar', 'szpahi', 'szultan', 'oszman']] };
+  for (const [id, sets] of Object.entries(Q)) {
+    const dk = DECKS[id], by = Object.fromEntries(dk.cards.map(c => [c.id, c]));
+    assert.deepEqual(dk.cards.filter(c => E.quadOf(c)).map(c => c.id).sort(), sets.flat().sort(), id);
+    for (const set of sets) {
+      assert.equal(new Set(set.map(x => E.quadOf(by[x]))).size, 1, set.join());
+      for (const a of set) for (const b of set) if (a !== b) assert(E.match(by[a], by[b]).length, a + '-' + b);
+    }
+    const colors = sets.map(set => dk.threads[E.quadOf(by[set[0]])].color);
+    assert.equal(new Set(colors).size, sets.length, id + ': a négyesek színe különbözik');
+  }
 });
 test('Athén és Nagy Sándor a megadott lapokhoz illeszkedik', () => {
   assert.deepEqual(partners(deck, byId.athen), ['ev490', 'ev508', 'ev5sz', 'akropolisz', 'periklesz', 'kleiszthenesz', 'polisz',
@@ -141,41 +160,103 @@ test('a kiemelt párok a megadottak, és +3-at érnek', () => {
   assert.equal(E.preview(s, 'akropolisz', 3, 2).total, 3 + 0 + 3);
   assert.equal(E.preview(s, 'ev508', 3, 2).pair, 0);
 });
-test('pontozás: saját érték + érintett lapok; új csoport csak saját érték', () => {
+test('pontozás: saját érték + érintett lapok; csak a forduló első lapja állhat magában', () => {
   const s = setup({ '2,2': 'athen', '3,2': 'periklesz' }, ['demokracia', 'ev508']);
-  assert.equal(E.preview(s, 'ev508', 2, 3).total, 2);
-  assert.equal(E.preview(s, 'demokracia', 3, 3).total, 3);
-  assert.equal(E.preview(s, 'ev508', 3, 3).ok, false);
-  assert.equal(E.preview(s, 'ev508', 7, 2).total, 2);
+  assert.equal(E.preview(s, 'ev508', 2, 3).total, value('ev508') + value('athen'));
+  assert.equal(E.preview(s, 'demokracia', 3, 3).total, value('demokracia') + value('periklesz'));
+  const q = E.preview(s, 'ev508', 3, 3);                                      // Periklész is politikai: buborék nélkül, azonos kategória
+  assert(q.ok && q.byCat); assert.equal(q.total, value('ev508') + 1); assert.equal(q.power, 0);
+  const p = E.preview(s, 'ev508', 7, 2);
+  assert.equal(p.ok, false); assert.equal(p.alone, true);
+  const t = setup({}, ['ev508', 'athen']);
+  assert.equal(E.preview(t, 'ev508', 7, 2).total, value('ev508'));
 });
-test('kultúra: +1 a csoport minden kultúra lapjáért, a távoliakért is', () => {
+test('dobópakli: ha egyik lap sem illeszthető, egy lap a dobópakliba kerül, és véget ér a kör', () => {
+  const t = setup({ '2,2': 'nagy_sandor' }, ['athen', 'polisz']);
+  assert.equal(E.play(t, 'athen', 9, 5).ok, false);                          // magában nem állhat
+  assert.equal(t.players[0].hand.length, 2);
+  // Csak két üres hely marad; a következő játékos egyik lapja sem illik a mellettük lévő Platónhoz.
+  const u = setup({}, ['arisztotelesz', 'akropolisz'], { hands: [['athen']] });
+  for (let y = 0; y < E.RULES.rows; y++) for (let x = 0; x < E.RULES.cols; x++) u.board[E.key(x, y)] = { id: 'platon' };
+  delete u.board['0,0']; delete u.board['9,5']; u.board['1,0'] = { id: 'filozofia' };
+  u.draw = u.draw.filter(id => id !== 'ev490').concat('ev490');                // hadi: a kultúra Platón mellé kategória szerint sem tehető
+  assert(E.play(u, 'arisztotelesz', 0, 0).ok);
+  assert.equal(u.phase, 'choose'); assert.equal(u.pending.step, 'discard'); assert.deepEqual(u.pending.options.sort(), ['athen', 'ev490']);
+  E.choose(u, 'athen');
+  assert.deepEqual(u.discard, ['athen']); assert.deepEqual(u.players[1].hand, ['ev490']); assert.equal(u.current, 2);
+});
+test('visszavétel a dobópakliból (javasolt képesség)', () => {
+  const dk = { ...deck, effects: { ...deck.effects, vissza: { name: 'Történetírás', text: 'Vegyél kézbe egy lapot a dobópakliból.', kind: 'salvage' } },
+    cards: deck.cards.map(c => (c.id === 'herodotosz' ? { ...c, effect: 'vissza' } : c)) };
+  const s = E.createGame({ deck: dk, players: [{ name: 'A' }, { name: 'B' }], seed: 1 });
+  s.board = { '2,2': { id: 'filozofia' } }; s.players[0].hand = ['herodotosz', 'athen']; s.discard = ['ev490', 'platon'];
+  s.draw = s.draw.filter(id => !['filozofia', 'herodotosz', 'athen', 'ev490', 'platon'].includes(id));
+  E.play(s, 'herodotosz', 3, 2);
+  assert.deepEqual(s.pending.options, ['ev490', 'platon', null]);
+  assert.equal(E.botChoose(s), value('ev490') >= value('platon') ? 'ev490' : 'platon');
+  E.choose(s, 'platon');
+  // A visszavett lap félre kerül: a körén kívül csak egy lap van a kezében, és a párbajban is csak azt fedheti fel.
+  assert.deepEqual(s.players[0].hand, ['athen']); assert.deepEqual(s.players[0].aside, ['platon']); assert.deepEqual(s.discard, ['ev490']);
+  while (s.current !== 0 && s.phase !== 'over') {
+    if (s.phase === 'play') { const m = E.botMove(s); E.play(s, m.cardId, m.x, m.y); } else E.choose(s, E.botChoose(s));
+    if (s.current !== 0) assert.equal(s.players[0].hand.length, 1);
+  }
+  assert.deepEqual(s.players[0].hand.sort(), ['athen', 'platon']); assert.deepEqual(s.players[0].aside, []);  // húzás helyett ezt vette kézbe
+});
+test('elég egy laphoz illeszkedni: mellette nem illő lap is lehet, de az nem ér pontot', () => {
+  const s = setup({ '4,2': 'athen', '6,2': 'platon' }, ['akropolisz', 'ev490']);
+  const p = E.preview(s, 'akropolisz', 5, 2);                                // Athénhoz illik, Platónhoz nem
+  assert(p.ok); assert.deepEqual(p.bad, ['platon']); assert.deepEqual(p.links.map(l => l.id), ['athen']);
+  assert.equal(p.total, value('akropolisz') + value('athen') + 3);
+  const q = setup({ '2,2': 'nepgyules', '4,2': 'athen' }, ['periklesz', 'ev490']);
+  const c = E.preview(q, 'periklesz', 3, 2);
+  if (!c.links.length) assert.equal(c.ok, false);                            // csak azonos kategória miatt: nem illő szomszéd nem lehet
+});
+test('kultúra: +1 a lerakott lapért és minden érintett kultúra lapért, a távoliakért nem', () => {
   const s = setup({ '2,2': 'platon', '3,2': 'filozofia', '4,2': 'alexandria' }, ['arisztotelesz', 'hellenizmus']);
-  const p = E.preview(s, 'arisztotelesz', 3, 1);
-  assert.equal(p.culture, 3); assert.equal(p.total, 2 + 1 + 3 + 3);
-  assert.equal(E.preview(s, 'hellenizmus', 5, 2).culture, 3);
+  const p = E.preview(s, 'arisztotelesz', 3, 1);                             // oldalt a filozófia, sarokkal Platón (görög tudomány)
+  assert.deepEqual(p.links.map(l => l.id).sort(), ['filozofia', 'platon']);
+  assert.equal(p.culture, 3); assert.equal(p.level, 3); assert.equal(p.structure, 0); // három negyed még nem teljes kör
+  assert.equal(p.total, value('arisztotelesz') + value('filozofia') + value('platon') + 3 + 3);
+  assert.equal(E.preview(s, 'hellenizmus', 5, 2).culture, 1);                 // csak az Alexandria érinti
 });
-test('Athén: +1 minden hozzá illő lapért, amely csak közvetve kapcsolódik', () => {
-  const s = setup({ '2,2': 'periklesz', '3,2': 'nepgyules', '4,2': 'demosz', '2,3': 'herodotosz', '8,5': 'ev490' }, ['athen', 'polisz']);
-  const p = E.preview(s, 'athen', 1, 2);
-  assert.equal(p.touched, 2); assert.equal(p.hub, 2); assert.equal(p.total, 4);
-  assert.equal(E.preview(s, 'athen', 7, 1).hub, 0);
+test('makedón négyes: sarokkal is illeszkedik, a teljes kör +5', () => {
+  const s = setup({ '2,2': 'nagy_sandor', '3,3': 'alexandria', '3,2': 'hellenizmus' }, ['falanx', 'athen']);
+  const p = E.preview(s, 'falanx', 2, 3);
+  assert(p.ok); assert.equal(p.level, 4); assert.equal(p.structure, 5);
+  assert(p.links.some(l => l.id === 'hellenizmus' && l.corner));
 });
-test('társadalom: két negyed +1, három +2, teljes kör +5; sarokkal is illeszthető', () => {
+test('társadalom: csak a teljes kör ér pontot (+5); sarokkal is illeszthető', () => {
   const s = setup({ '2,2': 'polisz' }, ['demosz', 'arisztokracia']);
-  assert.equal(E.preview(s, 'demosz', 3, 2).structure, 1);
-  assert.equal(E.preview(s, 'demosz', 3, 3).structure, 1);
+  assert.equal(E.preview(s, 'demosz', 3, 2).structure, 0);
+  assert.equal(E.preview(s, 'demosz', 3, 3).structure, 0);
   assert.equal(E.preview(s, 'demosz', 3, 3).links[0].corner, true);
   s.board['3,3'] = { id: 'demosz' };
-  assert.equal(E.preview(s, 'arisztokracia', 3, 2).structure, 2);
+  assert.equal(E.preview(s, 'arisztokracia', 3, 2).structure, 0);
   s.board['3,2'] = { id: 'arisztokracia' };
   assert.equal(E.preview(s, 'demokracia', 2, 3).structure, 5);
 });
 test('kézben: mindenkinek egy lap, a soron lévőnek kettő', () => {
-  const s = E.createGame({ deck, players: 'ABCD'.split('').map(x => ({ name: x })), seed: 3 });
+  const plain = g => g.players[0].hand.find(id => !(E.powerOf(g, id) || {}).kind && E.legalMoves(g, id).length);
+  let seed = 1; while (!plain(E.createGame({ deck, players: 'ABCD'.split('').map(x => ({ name: x })), seed }))) seed++;
+  const s = E.createGame({ deck, players: 'ABCD'.split('').map(x => ({ name: x })), seed });
   assert.deepEqual(s.players.map(p => p.hand.length), [2, 1, 1, 1]);
-  const a = s.players[0].hand[0];
-  E.play(s, a, 4, 3);
+  const a = plain(s), m = E.legalMoves(s, a)[0];
+  E.play(s, a, m.x, m.y);
   assert.deepEqual(s.players.map(p => p.hand.length), [1, 2, 1, 1]);
+});
+test('a fő lap (Athén) a forduló elején középen kint van, és nincs a pakliban', () => {
+  const s = E.createGame({ deck, players: 'ABC'.split('').map(x => ({ name: x })), seed: 5 });
+  assert.deepEqual(s.board, { '4,2': { id: 'athen', by: null } });
+  assert(!s.draw.includes('athen') && s.players.every(p => !p.hand.includes('athen')));
+  assert.equal(E.preview(s, s.players[0].hand[0], 8, 5).ok, false);        // magában nem állhat
+});
+test('a fő lappal kezdés kikapcsolható: üres asztal, a fő lap a pakliban van', () => {
+  const s = E.createGame({ deck, players: 'ABC'.split('').map(x => ({ name: x })), seed: 5, mainFirst: false });
+  assert.deepEqual(s.board, {});
+  assert(s.draw.includes('athen') || s.players.some(p => p.hand.includes('athen')));
+  assert.equal(s.draw.length + s.players.reduce((n, p) => n + p.hand.length, 0), deck.cards.length);
+  assert(E.preview(s, s.players[0].hand[0], 8, 5).ok);                      // az első lap bárhová kerülhet
 });
 const duel = (card, board, at, target, extra) => {
   const s = setup(board, [card, others(card, target, ...Object.values(board)).pop()], { hands: [[target]], ...extra });
@@ -187,15 +268,17 @@ const duel = (card, board, at, target, extra) => {
 };
 const alex = { '2,2': 'alexandria' };
 test('párbaj: 2 vagy több különbség kiesés, 1 kimaradás, 0 kivédve', () => {
-  assert.equal(last(duel('nagy_sandor', alex, [3, 2], 'demosz')).result, 'out');
-  const s = duel('nagy_sandor', alex, [3, 2], 'polisz');
+  const two = withValue(2, c => ['alexandria', 'nagy_sandor'].includes(c.id)), power = byId.nagy_sandor && deck.effects.hoditas.power;
+  assert.equal(power, 3);
+  assert.equal(last(duel('nagy_sandor', alex, [3, 2], withValue(1))).result, 'out');
+  const s = duel('nagy_sandor', alex, [3, 2], two);
   assert.equal(last(s).result, 'skip');
   assert.equal(s.current, 2); assert.equal(s.players[1].skip, false);       // a kimaradó köre már el is telt
-  assert.deepEqual(s.players[1].hand, ['polisz']);                           // nem húzott
-  assert.equal(last(duel('nagy_sandor', alex, [3, 2], 'ev490')).result, 'held');
+  assert.deepEqual(s.players[1].hand, [two]);                                // nem húzott
+  assert.equal(last(duel('nagy_sandor', alex, [3, 2], withValue(3, c => ['alexandria', 'nagy_sandor'].includes(c.id)))).result, 'held');
 });
 test('két játékosnál kiesés helyett kimaradás jár', () => {
-  const s = duel('nagy_sandor', alex, [3, 2], 'demosz', { players: 2 });
+  const s = duel('nagy_sandor', alex, [3, 2], withValue(1), { players: 2 });
   assert.equal(s.players[1].out, false); assert.equal(last(s).result, 'skip'); assert.equal(s.current, 0);
 });
 test('sztratégosz: minden érintett hadi lap +1 erő', () => {
@@ -208,80 +291,177 @@ test('cserépszavazás: a célpont lapja a pakli aljára kerül, újat húz, és
   assert.equal(last(s).dropped, 'platon'); assert.equal(s.draw[0], 'platon');
   assert.equal(s.current, 2); assert.equal(s.players[1].hand.length, 1);
 });
-test('képesség csak csoporthoz kapcsolva lép életbe; a pajzs egy hatást kivéd', () => {
-  const s = setup(alex, ['nagy_sandor', 'athen']);
-  E.play(s, 'nagy_sandor', 7, 2);
-  assert.equal(s.phase, 'play'); assert.equal(s.current, 1);
+test('képesség csak kint lévő laphoz kapcsolva lép életbe; a pajzs egy hatást kivéd', () => {
+  const s = setup({}, ['nagy_sandor', 'athen']);
+  E.play(s, 'nagy_sandor', 7, 2);                                            // a forduló első lapja: nincs mihez kapcsolódnia
+  assert.equal(s.current, 1); assert(s.phase === 'play' || s.pending.step === 'discard');
   const t = setup(alex, ['nagy_sandor', 'athen'], { hands: [['demosz']] });
   t.players[1].shield = { counter: false };
   E.play(t, 'nagy_sandor', 3, 2); E.choose(t, 1);
   assert.equal(last(t).result, 'shield'); assert.equal(t.players[1].shield, null); assert.equal(t.players[1].out, false);
 });
-test('Periklész: húzás, és azonnal még egy lap', () => {
-  const s = setup({ '2,2': 'demokracia' }, ['periklesz', 'athen']);
+test('Periklész: húzás, és azonnal még egy lap; a következő körében nem húz', () => {
+  const s = setup({ '2,2': 'demokracia' }, ['periklesz', 'athen'], { players: 2 });
   E.play(s, 'periklesz', 3, 2);
-  assert.equal(s.current, 0); assert.equal(s.players[0].hand.length, 2);
+  assert.equal(s.current, 0); assert.equal(s.players[0].hand.length, 2); assert.equal(s.players[0].nodraw, 'periklesz');
+  E.play(s, 'athen', 2, 3);
+  while (s.current !== 0 && s.phase !== 'over') {
+    if (s.phase === 'play') { const m = E.botMove(s); E.play(s, m.cardId, m.x, m.y); } else E.choose(s, E.botChoose(s));
+  }
+  assert.equal(s.players[0].hand.length, 1); assert.equal(s.players[0].nodraw, false);
+  assert.equal(s.log.filter(e => e.type === 'nodraw' && e.player === 0).length, 1);
+});
+test('Periklész után kimaradás: a kimaradt kör viszi a húzás tilalmát, utána újra két lapból játszik', () => {
+  const s = setup({ '2,2': 'demokracia' }, ['periklesz', 'athen'], { players: 2 });
+  E.play(s, 'periklesz', 3, 2); E.play(s, 'athen', 2, 3);
+  s.players[0].skip = true;
+  let turns = 0;
+  while (turns < 2 && s.phase !== 'over') {
+    const was = s.current;
+    if (s.phase === 'play') { const m = E.botMove(s); E.play(s, m.cardId, m.x, m.y); } else E.choose(s, E.botChoose(s));
+    if (s.current === 0 && was !== 0) { turns++; if (turns === 1) break; }
+  }
+  assert(s.log.some(e => e.type === 'skipped' && e.player === 0));
+  assert.equal(s.players[0].nodraw, false); assert.equal(s.players[0].hand.length, 2);
+});
+test('azonos kategória: buborék nélkül is lerakható; összesen +1, a szomszédok számától és értékétől függetlenül, képesség nélkül', () => {
+  const s = setup({ '2,2': 'nepgyules', '3,2': 'periklesz' }, ['kleiszthenesz', 'athen']);
+  const p = E.preview(s, 'kleiszthenesz', 4, 2);                             // a Periklész nem illik hozzá, de ő is politikai
+  assert(p.ok && p.byCat); assert.equal(p.same, 1); assert.equal(p.total, value('kleiszthenesz') + 1);
+  assert.equal(E.preview(s, 'athen', 4, 1).ok, false);                       // magában nem állhat
+  E.play(s, 'kleiszthenesz', 4, 2);
+  assert(!s.log.some(e => e.type === 'pass')); assert.equal(s.players[0].score, value('kleiszthenesz') + 1);
+  const big = setup({}, ['kleiszthenesz', 'athen']);                       // hat politikai lap egy sorban: akkor is csak +1
+  for (let x = 0; x < 6; x++) big.board[E.key(x, 0)] = { id: 'periklesz' };
+  const q = E.preview(big, 'kleiszthenesz', 6, 0);
+  assert(q.byCat); assert.equal(q.same, 1); assert.equal(q.total, value('kleiszthenesz') + 1);
+  const t = setup({ '3,2': 'demosz', '5,2': 'periklesz' }, ['kleiszthenesz', 'athen']);   // a démoszhoz illik, a Periklészhez nem
+  const r = E.preview(t, 'kleiszthenesz', 4, 2);
+  assert(r.ok && !r.byCat); assert.deepEqual(r.cats, ['periklesz']); assert.equal(r.same, 1);
+  assert.equal(r.total, value('kleiszthenesz') + value('demosz') + r.pair + 1);   // a Periklész értéke nem számít
+});
+test('kirakó: pontozás a lerakás sorrendjében, vagy mintha minden lap utolsó lenne; a szabálytalan lap 0', () => {
+  const cells = [{ id: 'athen', x: 4, y: 2 }, { id: 'akropolisz', x: 5, y: 2 }, { id: 'platon', x: 4, y: 3 }, { id: 'ev490', x: 0, y: 0 }];
+  const o = E.scoreLayout(deck, cells, 'order');
+  assert.deepEqual(o.rows.map(r => r.p.total), [value('athen'), value('akropolisz') + value('athen') + 3, 0, 0]);
+  assert.deepEqual(o.rows[2].p.bad, ['athen']); assert.equal(o.rows[3].p.alone, true);
+  assert.equal(o.total, value('athen') + value('akropolisz') + value('athen') + 3);
+  const l = E.scoreLayout(deck, cells, 'last');
+  // utolsóként Athén mellett Platón is ott van, és nem illik hozzá; az Akropolisz miatt mégis szabályos, ugyanannyit ér
+  assert.equal(l.rows[0].p.ok, true); assert.deepEqual(l.rows[0].p.bad, ['platon']);
+  assert.equal(l.rows[0].p.total, E.scoreLayout(deck, cells.slice(0, 2), 'last').rows[0].p.total);
+  assert.equal(E.scoreLayout(deck, cells.slice(0, 2), 'last').rows[0].p.total, value('athen') + value('akropolisz') + 3);
+});
+test('kézi húzás: az ember maga húz a pakliból, a gép azonnal', () => {
+  const s = E.createGame({ deck, players: [{ name: 'A' }, { name: 'B', bot: true }, { name: 'C', bot: true }], seed: 3, manualDraw: true });
+  assert.equal(s.current, 0); assert.equal(s.phase, 'draw'); assert.equal(s.players[0].hand.length, 1);
+  assert.throws(() => E.play(s, s.players[0].hand[0], 0, 0));
+  const n = s.draw.length; E.drawCard(s);
+  assert.equal(s.players[0].hand.length, 2); assert.equal(s.draw.length, n - 1); assert.notEqual(s.phase, 'draw');
+  for (let t = 0; t < 50 && !(s.current === 0 && s.phase === 'draw') && s.phase !== 'over'; t++) {
+    if (s.phase === 'choose') E.choose(s, E.botChoose(s)); else { const m = E.botMove(s); E.play(s, m.cardId, m.x, m.y); }
+    if (s.current !== 0) assert.notEqual(s.phase, 'draw');                    // a gép nem vár
+  }
+  assert.equal(s.phase, 'draw'); assert.equal(s.players[0].hand.length, 1);
+});
+test('áthelyezés bárhová: a lap új helyén újra pontot ér, az asztal egy csoport marad; of: csak ilyen lap', () => {
+  const dk = { ...deck, effects: { ...deck.effects, athelyez: { name: 'Áthelyezés', text: '', kind: 'move', anywhere: true } },
+    cards: deck.cards.map(c => (c.id === 'platon' ? { ...c, effect: 'athelyez' } : c)) };
+  const s = setup({ '4,2': 'athen', '5,2': 'akropolisz', '6,2': 'herodotosz' }, ['platon', 'ev490']);
+  s.deck = dk; s.byId = Object.fromEntries(dk.cards.map(c => [c.id, c]));
+  const m = E.legalMoves(s, 'platon').find(q => q.p.links.length && q.p.links.every(l => l.id === 'herodotosz'));
+  assert(m, 'Platón Hérodotosz mellé tehető');
+  E.play(s, 'platon', m.x, m.y);
+  assert.equal(s.pending.step, 'move');
+  const opts = s.pending.options.filter(Boolean);
+  assert(opts.length > 0);
+  const without = k => { const b = { ...s.board }; delete b[k]; return E.connected(s, b); };
+  assert.equal(without('5,2'), false); assert(!opts.some(o => o.id === 'akropolisz'));   // az Akropolisz nélkül szétesne az asztal
+  assert(opts.every(o => without(o.from) && o.p.links.length > 0 && o.p.links.every(l => l.id !== o.id)));
+  const before = s.players[0].score, o = opts[0];
+  E.choose(s, s.pending.options.indexOf(o));
+  assert.equal(s.board[E.key(o.x, o.y)].id, o.id); assert(!s.board[o.from]);
+  assert.equal(s.players[0].score, before + o.p.total); assert(E.connected(s, s.board));
+  const t = setup({ '4,2': 'athen', '5,2': 'akropolisz', '6,2': 'herodotosz', '3,2': 'ev490' }, ['platon', 'polisz']);
+  t.deck = { ...dk, effects: { ...dk.effects, athelyez: { ...dk.effects.athelyez, of: ['kultúra'] } } }; t.byId = s.byId;
+  const m2 = E.legalMoves(t, 'platon').find(q => q.p.links.length && q.p.links.every(l => l.id === 'herodotosz'));
+  E.play(t, 'platon', m2.x, m2.y);
+  if (t.phase === 'choose') assert(t.pending.options.filter(Boolean).every(o => t.byId[o.id].cat === 'kultúra'));
+});
+test('Nagy Sándor: értéke 3, de párbajban 0-val védekezik', () => {
+  assert.equal(value('nagy_sandor'), 3);
+  const s = duel('falanx', alex, [3, 2], 'nagy_sandor');
+  assert.equal(last(s).def, 0); assert.equal(last(s).result, 'out');
 });
 test('vizsga mód: rossz illesztés -1 pont, a lap kézben marad', () => {
   const s = setup(alex, ['athen', 'platon'], { exam: true });
-  assert.equal(E.play(s, 'athen', 3, 2).ok, false);
+  assert.equal(E.play(s, 'platon', 3, 2).ok, false);                       // Athén illene: az Alexandria is helyszín
   assert.equal(s.players[0].score, -1); assert.equal(s.players[0].hand.length, 2);
 });
 
 // ---------- Anjouk ----------
 use('anjouk');
-test('gazdaság: kétszeres érték a nyolc szomszédból, sarkon kapcsolat nélkül is', () => {
-  // A kapuadó I. Károlyhoz ér; a bányaváros csak a sarkánál van.
-  const s = setup({ '3,2': 'karoly', '4,3': 'banyavaros' }, ['kapuado', 'regale']);
+test('gazdaság: az érintett lapok értéke kétszer számít, a sarkon fekvő más négyesé nem', () => {
+  const s = setup({ '3,2': 'mezovaros', '4,2': 'banyavaros' }, ['kapuado', 'regale']);
   const p = E.preview(s, 'kapuado', 3, 3);
-  assert.equal(p.ok, false);                                                  // a bányaváros oldalával is érintkezne
-  s.board = { '3,2': { id: 'karoly' }, '4,2': { id: 'banyavaros' } };
-  const q = E.preview(s, 'kapuado', 3, 3);
-  assert.equal(q.power, 2 * value('banyavaros'));
-  assert.equal(q.total, value('kapuado') + value('karoly') + 3 + 2 * value('banyavaros'));
-  s.board = { '3,2': { id: 'mezovaros' } };
-  assert.equal(E.preview(s, 'kapuado', 3, 3).power, value('mezovaros'));      // az érintett lap egyszer már számított
-  assert.equal(E.preview(s, 'kapuado', 8, 3).power, 0);
+  assert.equal(p.power, value('mezovaros'));
+  assert.equal(p.total, value('kapuado') + value('mezovaros') + p.pair + value('mezovaros'));
+  s.board = { '3,2': { id: 'karoly' } };
+  assert.equal(E.preview(s, 'kapuado', 3, 3).power, 0);
+  assert.equal(E.preview(s, 'kapuado', 8, 3).ok, false);
 });
-test('regálé: királyok és a Szent Korona lapok', () => {
-  const s = setup({ '3,2': 'karoly', '4,2': 'szent_korona', '2,2': 'lajos' }, ['regale', 'kilenced']);
-  assert.equal(E.preview(s, 'regale', 3, 3).power, value('karoly') + 2 * value('szent_korona') + 2 * value('lajos'));
+test('regálé: az érintett bányaváros és gazdaság lapok kétszer', () => {
+  const s = setup({ '3,2': 'banyavaros', '2,2': 'kapuado', '4,2': 'karoly' }, ['regale', 'e1301']);
+  assert.equal(E.preview(s, 'regale', 3, 3).power, value('banyavaros') + value('kapuado'));   // a kapuadó sarokkal érint
 });
-test('kilenced: nemesség, nemesi jogok, bandérium; aranyforint: bármely legfeljebb 4 lap', () => {
-  const s = setup({ '3,2': 'nemesseg', '2,2': 'nemesi_jogok', '4,2': 'banderium' }, ['kilenced', 'aranyforint']);
-  assert.equal(E.preview(s, 'kilenced', 3, 3).power, value('nemesseg') + 2 * value('nemesi_jogok') + 2 * value('banderium'));
-  const ids = ['e1301', 'karoly', 'e1335', 'e1308', 'vegvar', 'e1396'], at = ['2,2', '3,2', '4,2', '2,4', '4,4', '9,5'];
-  const t = setup(Object.fromEntries(ids.map((id, i) => [at[i], id])), ['aranyforint', 'kilenced']);
-  assert.equal(E.preview(t, 'aranyforint', 3, 3).power, [2 * value('e1301'), 2 * value('e1335'), 2 * value('e1308'), 2 * value('vegvar')].reduce((a, b) => a + b));
+test('aranyforint: legfeljebb 4 érintett lap, a gazdasági négyes sarka is érint', () => {
+  const t = setup({ '3,2': 'regale', '4,3': 'kapuado', '2,3': 'banyavaros', '3,4': 'karoly', '2,2': 'kilenced' }, ['aranyforint', 'e1301']);
+  const p = E.preview(t, 'aranyforint', 3, 3);
+  assert.equal(p.links.length, 5);
+  assert.equal(p.power, ['regale', 'kapuado', 'banyavaros', 'karoly', 'kilenced'].map(value).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b));
 });
-test('I. Károly, Szent Korona, Szent Korona-tan, Visegrád, Képes Krónika pontjai', () => {
+test('I. Károly, Szent Korona, Szent Korona-tan pontjai; Képes Krónika: vissza a dobópakliból', () => {
   let s = setup({ '2,3': 'aranyforint', '4,3': 'kapuado' }, ['karoly', 'e1301']);
   assert.equal(E.preview(s, 'karoly', 3, 3).power, 4);
   s = setup({ '2,3': 'karoly', '4,3': 'zsigmond' }, ['szent_korona', 'e1301']);
   assert.equal(E.preview(s, 'szent_korona', 3, 3).power, 6);
   s = setup({ '2,3': 'karoly', '3,3': 'szent_korona' }, ['korona_tan', 'e1301']);
-  assert.equal(E.preview(s, 'korona_tan', 4, 3).power, 3);                    // magát is számolva
-  s = setup({ '2,3': 'karoly', '2,2': 'lajos' }, ['visegrad', 'kepes_kronika']);
-  assert.equal(E.preview(s, 'visegrad', 3, 3).power, 2);
-  s = setup({ '2,3': 'karoly', '2,4': 'e1308' }, ['visegrad', 'kepes_kronika']);
-  assert.equal(E.preview(s, 'kepes_kronika', 3, 3).power, 1);
+  assert.equal(E.preview(s, 'korona_tan', 4, 3).power, 1);                    // csak az érintett Szent Korona
+  s = setup({ '2,3': 'karoly' }, ['kepes_kronika', 'e1301']);
+  s.discard = ['e1308'];
+  E.play(s, 'kepes_kronika', 3, 3); E.choose(s, 'e1308');
+  assert.deepEqual(s.players[0].hand, ['e1301']); assert.deepEqual(s.players[0].aside, ['e1308']);
 });
-test('perszonálunió: egy király az asztalról kézbe; a következő körben nincs húzás', () => {
-  const s = setup({ '2,3': 'lajos' }, ['perszonalunio', 'e1301']);
+test('perszonálunió: egy kint lévő politikai lapot maga mellé tesz, ha hozzá illik, és újra pontot ér', () => {
+  const s = setup({ '2,3': 'lajos', '1,3': 'aranyforint', '2,4': 'zsigmond' }, ['perszonalunio', 'e1301']);
   E.play(s, 'perszonalunio', 3, 3);
-  assert.deepEqual(s.pending.options, ['lajos', null]);
-  E.choose(s, 'lajos');
-  assert.deepEqual(s.players[0].hand, ['e1301', 'lajos']); assert(!s.board['2,3']);
+  assert.equal(s.pending.step, 'move');
+  const opts = s.pending.options.filter(Boolean);
+  assert(opts.length && opts.every(o => o.id === 'zsigmond'));             // az aranyforint nem politikai, Lajos már mellette van
+  assert(opts.every(o => o.p.links.some(l => l.id === 'perszonalunio')));
+  const before = s.players[0].score, i = s.pending.options.indexOf(opts[0]);
+  E.choose(s, i);
+  assert(!s.board['2,4']); assert.equal(s.board[E.key(opts[0].x, opts[0].y)].id, 'zsigmond'); assert.equal(s.players[0].score, before + opts[0].p.total);
 });
-test('végvár: védettség a következő saját körig; 1335: a szövetségesnek is', () => {
+test('1335 és Visegrád: gazdasági vagy társadalmi lapot tesz maga mellé, elég az új helyén egy szomszédhoz illenie', () => {
+  const s = setup({ '2,3': 'karoly', '2,2': 'regale', '1,3': 'aranyforint', '1,2': 'nemesseg' }, ['e1335', 'e1301']);
+  E.play(s, 'e1335', 3, 3);
+  assert.equal(s.pending.step, 'move');
+  const opts = s.pending.options.filter(Boolean);
+  assert.deepEqual(opts.map(o => [o.id, o.x, o.y]), [['aranyforint', 3, 2]]);   // a regálé mellé, az 1335-höz nem kell illenie
+  assert(!opts[0].p.links.some(l => l.id === 'e1335'));
+  assert.equal(byId.visegrad.effect, byId.e1335.effect);
+  assert.equal(byId.visegrad.value, 2);                                       // kultúra lap, de nincs kultúra miatti levonás
+});
+test('végvár: védettség a következő saját körig', () => {
   const s = setup({ '2,3': 'zsigmond' }, ['vegvar', 'e1301']);
   E.play(s, 'vegvar', 3, 3);
   assert.equal(s.players[0].immune, 0); assert.equal(s.current, 1);
-  const t = setup({ '2,3': 'karoly' }, ['e1335', 'e1301']);
-  E.play(t, 'e1335', 3, 3); E.choose(t, 2);
-  assert.deepEqual(t.players.map(p => p.immune), [0, null, 0, null]);
-  for (let i = 0; i < 3; i++) E.play(t, t.players[t.current].hand[0], 8, 2 * i);  // új csoportok
-  assert.equal(t.current, 0); assert.deepEqual(t.players.map(p => p.immune), [null, null, null, null]);
+  while (s.current !== 0) {
+    if (s.phase === 'choose') E.choose(s, E.botChoose(s));
+    else { const m = E.botMove(s); E.play(s, m.cardId, m.x, m.y); }
+  }
+  assert.equal(s.current, 0); assert.equal(s.players[0].immune, null);
 });
 test('1301: a legkisebb értékű lap kiesik, holtversenynél senki', () => {
   const s = setup({ '2,3': 'karoly' }, ['e1301', 'e1308'], { hands: [['e1351'], ['lajos'], ['vegvar']] });
@@ -297,7 +477,7 @@ test('1308: három lapból egyet kézbe, a többi a választott sorrendben vissz
   E.play(s, 'e1308', 3, 3);
   assert.deepEqual(s.pending.options, top);
   E.choose(s, top[1]); E.choose(s, top[2]);
-  assert(s.players[0].hand.includes(top[1]));
+  assert.deepEqual(s.players[0].aside, [top[1]]); assert.equal(s.players[0].hand.length, 1);
   assert.deepEqual([s.players[1].hand[1], s.draw.at(-1)], [top[2], top[0]]);  // a következő játékos már felhúzta a felsőt
 });
 test('1351: nem politikai lap mellől a pakli aljára kerül', () => {
@@ -314,30 +494,34 @@ test('1396: ha nem győz, ő marad ki; bandérium: +1 minden érintett királyé
   const s = duel('e1396', { '2,3': 'zsigmond' }, [3, 3], 'e1308');
   assert.equal(last(s).result, 'held'); assert.equal(s.players[0].skip, true);
   const t = setup({ '2,3': 'karoly', '4,3': 'nemesseg' }, ['banderium', 'e1301']);
-  E.play(t, 'banderium', 3, 3); assert.equal(t.pending.power, 3);
+  E.play(t, 'banderium', 3, 3); assert.equal(t.pending.power, 4);               // 2-es alaperő + király + nemesség
 });
-test('Nikápoly: csak hadi lapra hat; Lengyelország: megnézés és csere', () => {
+test('Nikápoly: csak hadi lapra hat; Lengyelország: visszavétel a dobópakliból', () => {
   const s = duel('nikapoly', { '2,3': 'zsigmond' }, [3, 3], 'vegvar');
   assert.equal(last(s).dropped, 'vegvar'); assert.equal(s.current, 2);
   assert.equal(last(duel('nikapoly', { '2,3': 'zsigmond' }, [3, 3], 'e1308')).result, 'missed');
-  const t = duel('lengyelorszag', { '2,3': 'lajos' }, [3, 3], 'vegvar');
-  assert.equal(t.pending.step, 'swap'); assert.equal(t.pending.seen, 'vegvar');
-  const mine = t.players[0].hand[0];
-  E.choose(t, true);
-  assert.deepEqual([t.players[0].hand, t.players[1].hand[0]], [['vegvar'], mine]);
+  const t = setup({ '2,3': 'lajos' }, ['lengyelorszag', 'e1301']);
+  t.discard = ['vegvar'];
+  E.play(t, 'lengyelorszag', 3, 3);
+  assert.deepEqual(t.pending.options, ['vegvar', null]);
+  E.choose(t, 'vegvar');
+  assert.deepEqual(t.players[0].hand, ['e1301']); assert.deepEqual(t.players[0].aside, ['vegvar']); assert.deepEqual(t.discard, []);
 });
 
 // ---------- Hunyadiak ----------
 use('hunyadiak');
-test('Visegrád: Corvina, Mátyás, 1458–90; Corvina és Kolozsvár új kapcsolatai', () => {
-  assert.deepEqual(partners(deck, byId.visegrad), ['corvina', 'e1458', 'matyas']);
+test('Visegrád nincs a pakliban; Corvina és Kolozsvár kapcsolatai', () => {
+  assert(!byId.visegrad);
   assert(partners(deck, byId.corvina).includes('oszman'));
   assert(partners(deck, byId.kolozsvar).includes('fustpenz') && partners(deck, byId.kolozsvar).includes('kenyermezo'));
 });
-test('hadiadó: hadi lapok kétszer; füstpénz: helyszínek kétszer', () => {
+test('hadiadó: érintett hadi lapok kétszer; füstpénz: érintett helyszínek kétszer', () => {
   const s = setup({ '3,2': 'fekete_sereg', '2,2': 'szekervar', '4,2': 'csehorszag' }, ['hadiado', 'fustpenz']);
-  assert.equal(E.preview(s, 'hadiado', 3, 3).power, value('fekete_sereg') + 2 * value('szekervar'));
-  assert.equal(E.preview(s, 'fustpenz', 3, 3).power, 2 * value('csehorszag'));
+  assert.equal(E.preview(s, 'hadiado', 3, 3).power, value('fekete_sereg'));
+  assert.equal(E.preview(s, 'fustpenz', 3, 3).power, 0);
+  s.board = { '3,2': { id: 'kolozsvar' }, '2,2': { id: 'corvina' } };
+  const p = E.preview(s, 'fustpenz', 3, 3);                                  // a Corvina sarokkal érint (négyes)
+  assert.equal(p.power, value('kolozsvar')); assert.equal(p.level, 3); assert.equal(p.structure, 0); // három negyed még nem teljes kör
 });
 test('Hunyadi János: oszmán lappal mindenképp győz; janicsár a szultán mellett 3-as', () => {
   assert.equal(last(duel('hunyadi_janos', { '2,3': 'szekervar' }, [3, 3], 'szpahi')).result, 'out');
@@ -352,12 +536,12 @@ test('szekérvár pajzsa: a támadó kimarad; 1453: a pajzs nem véd, és elvés
   const t = setup({ '2,3': 'szultan' }, ['e1453', 'varna'], { hands: [['hunyadi_janos']] });
   t.players[1].shield = { counter: true };
   E.play(t, 'e1453', 3, 3); E.choose(t, 1);
-  assert.equal(t.players[1].shield, null); assert.equal(last(t).broke, true); assert.equal(last(t).result, 'skip');
+  assert.equal(t.players[1].shield, null); assert.equal(last(t).broke, true); assert.equal(last(t).result, 2 - value('hunyadi_janos') >= 2 ? 'out' : 'skip');
 });
 test('szpáhi: győzelemnél elveszi a lapot', () => {
   const s = duel('szpahi', { '2,3': 'szultan' }, [3, 3], 'hunyadi_janos');
-  assert.equal(last(s).result, 'stolen'); assert(s.players[0].hand.includes('hunyadi_janos'));
-  assert.equal(s.players[0].hand.length, 2); assert.equal(s.players[1].hand.length, 2);  // ő húzott helyette, és most ő jön
+  assert.equal(last(s).result, 'stolen'); assert.deepEqual(s.players[0].aside, ['hunyadi_janos']);
+  assert.equal(s.players[0].hand.length, 1); assert.equal(s.players[1].hand.length, 2);  // az elvett lap félre kerül; ő húzott helyette, és most ő jön
 });
 test('zsoldos: pontért vehető erő', () => {
   const s = setup({ '2,3': 'fekete_sereg' }, ['zsoldos', 'varna'], { hands: [['hunyadi_janos']] });
@@ -365,18 +549,18 @@ test('zsoldos: pontért vehető erő', () => {
   E.play(s, 'zsoldos', 3, 3);
   const before = s.players[0].score;
   assert.deepEqual(s.pending.options, [0, 1, 2]);
-  E.choose(s, 2); assert.equal(s.pending.power, 3); assert.equal(before - s.players[0].score, 2 * E.RULES.hirePrice);
+  E.choose(s, 2); assert.equal(s.pending.power, 4); assert.equal(before - s.players[0].score, 2 * E.RULES.hirePrice);
   E.choose(s, 1); assert.equal(last(s).result, 'out');
   const t = setup({ '2,3': 'fekete_sereg' }, ['zsoldos', 'varna']);
   t.players[0].score = -20; E.play(t, 'zsoldos', 3, 3); assert.equal(t.pending.step, 'target');
 });
 test('1443–44: győzelem után még egy ellenfél 1-es erővel', () => {
-  const s = setup({ '2,3': 'szekervar' }, ['e1443', 'varna'], { hands: [['matyas'], ['hunyadi_janos'], ['e1444']] });
+  const s = setup({ '2,3': 'szekervar' }, ['e1443', 'varna'], { hands: [['matyas'], ['szultan'], ['e1444']] });
   byId.matyas && E.play(s, 'e1443', 3, 3);
   E.choose(s, 2);                                                             // 2 - 1 = 1: győzelem
   assert.equal(last(s).result, 'skip');
   assert.deepEqual([s.pending.options, s.pending.power, s.pending.second], [[1, 3], 1, true]);
-  E.choose(s, 3); assert.equal(last(s).result, 'held'); assert.equal(s.phase, 'play');
+  E.choose(s, 3); assert.equal(last(s).result, 'held'); assert(s.phase === 'play' || s.pending.step === 'discard');
 });
 test('1444: csak uralkodóra hat; Várna: a kisebb lap esik ki, akár a sajátod', () => {
   assert.equal(last(duel('e1444', { '2,3': 'varna' }, [3, 3], 'kormanyzo')).result, 'out');
@@ -386,13 +570,13 @@ test('1444: csak uralkodóra hat; Várna: a kisebb lap esik ki, akár a sajátod
   assert.equal(last(s).loser, 0); assert.equal(s.players[0].out, true); assert.equal(s.current, 1);
 });
 test('Mátyás: egy érintett lap képessége újra; a pontot érő képesség is', () => {
-  const s = setup({ '2,3': 'csehorszag', '3,2': 'fustpenz', '4,1': 'varna' }, ['matyas', 'szpahi']);
+  const s = setup({ '2,3': 'csehorszag', '3,2': 'fustpenz', '3,1': 'kolozsvar' }, ['matyas', 'szpahi']);
   const p = E.preview(s, 'matyas', 3, 3); assert(p.ok);
   E.play(s, 'matyas', 3, 3);
   assert.deepEqual(s.pending.options.slice().sort(), ['csehorszag', 'fustpenz']);
   E.choose(s, 'fustpenz');
   const pts = s.log.find(e => e.type === 'reuse').pts;
-  assert.equal(pts, 2 * value('varna') + 2 * value('csehorszag'));
+  assert.equal(pts, value('kolozsvar'));
   assert.equal(s.players[0].score, p.total + pts); assert.equal(s.current, 1);
 });
 test('osztrák tartományok: egy lap új helyre, és újra pontot ér', () => {
@@ -404,22 +588,23 @@ test('osztrák tartományok: egy lap új helyre, és újra pontot ér', () => {
   assert(!s.board['7,1']); assert.equal(s.board[E.key(o.x, o.y)].id, 'csehorszag');
   assert.equal(s.players[0].score, before + o.p.total); assert(o.p.total >= value('csehorszag') + value('osztrak') + 3);
 });
-test('szultán: mindenki új lapot kap; Corvina: három lap sorba rakva; Kolozsvár: megnézés', () => {
+test('szultán: mindenki új lapot kap; Corvina: visszavétel a dobópakliból; Kolozsvár: megnézés', () => {
   const s = setup({ '2,3': 'janicsar' }, ['szultan', 'varna'], { hands: [['szpahi']] });
   E.play(s, 'szultan', 3, 3);
   assert(s.players.every(p => !p.hand.includes('varna') && !p.hand.includes('szpahi')));
-  const t = setup({ '2,3': 'matyas' }, ['corvina', 'varna']), top = t.draw.slice(-3).reverse();
-  E.play(t, 'corvina', 3, 3); E.choose(t, top[2]); E.choose(t, top[0]);
-  assert.deepEqual([t.players[1].hand[1], t.draw.at(-1), t.draw.at(-2)], [top[2], top[0], top[1]]);
+  const t = setup({ '2,3': 'matyas' }, ['corvina', 'varna']);
+  t.discard = ['e1444']; t.draw = t.draw.filter(id => id !== 'e1444');
+  E.play(t, 'corvina', 3, 3); assert.deepEqual(t.pending.options, ['e1444', null]);
+  E.choose(t, 'e1444'); assert.deepEqual(t.players[0].hand, ['varna']); assert.deepEqual(t.players[0].aside, ['e1444']);
   const u = duel('kolozsvar', { '2,3': 'matyas' }, [3, 3], 'szpahi');
   assert.deepEqual([u.pending.step, u.pending.seen], ['look', 'szpahi']); E.choose(u, true); assert.equal(u.current, 1);
 });
-test('1456 és Oszmán Birodalom: pont a csoport lapjaiért', () => {
+test('1456 és Oszmán Birodalom: pont az érintett lapokért', () => {
   const s = setup({ '2,3': 'hunyadi_janos', '2,2': 'szekervar' }, ['e1456', 'varna']);
-  assert.equal(E.preview(s, 'e1456', 3, 3).power, 3);                         // Hunyadi János, szekérvár és maga
-  E.play(s, 'e1456', 3, 3); assert(s.players[0].shield);
+  assert.equal(E.preview(s, 'e1456', 3, 3).power, 1);                         // csak Hunyadi János érinti
+  E.play(s, 'e1456', 3, 3); assert(!s.players[0].shield);                    // pajzs már nincs
   const t = setup({ '2,3': 'szultan', '2,2': 'szpahi' }, ['oszman', 'varna']);
-  assert.equal(E.preview(t, 'oszman', 3, 3).power, 3);
+  assert.equal(E.preview(t, 'oszman', 3, 3).power, 2);                        // a szpáhi sarokkal érint (oszmán négyes)
 });
 
 label = '';

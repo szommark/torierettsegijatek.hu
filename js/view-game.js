@@ -11,10 +11,11 @@
   let timer = null;
   let notice = '';
   let animated = null;     // az utoljára animált lerakás
+  let showPile = false;    // a dobópakli lapjai látszanak
   const setup = {
     // Minden férőhelynek van neve és típusa; a játékba az első "count" darab kerül.
     seats: Array.from({ length: R.maxPlayers }, (_, i) => ({ name: (i ? 'Gép ' : 'Játékos ') + (i + 1), bot: i > 0 })),
-    count: 4, rounds: 1, exam: false
+    count: 4, rounds: 1, exam: false, mainFirst: R.mainFirst
   };
   let quitAsked = false;   // az Új játék gomb egyszer rákérdez
 
@@ -24,7 +25,7 @@
     root.innerHTML = `
       <form class="panel" id="setupForm">
         <h2>Új játék</h2>
-        <p>Kapcsold össze a lapokat úgy, hogy összefüggő történelmi csoportok jöjjenek létre. Mindenki ugyanazon a képernyőn játszik.</p>
+        <p>Kapcsold a lapjaidat a kint lévő lapokhoz úgy, hogy valódi történelmi kapcsolatok jöjjenek létre. Mindenki ugyanazon a képernyőn játszik.</p>
         <label class="rounds">Témakör ${deckSelect()}</label>
         <fieldset class="pcount"><legend>Játékosok száma</legend><div>
           ${Array.from({ length: R.maxPlayers - R.minPlayers + 1 }, (_, i) => R.minPlayers + i).map(n => `<label><input type="radio" name="count" value="${n}"${n === setup.count ? ' checked' : ''}><span>${n}</span></label>`).join('')}
@@ -40,6 +41,9 @@
           <label><input type="radio" name="exam" value="0"${setup.exam ? '' : ' checked'}> <span><b>Tanuló</b><br>A buborékok és a lehetséges helyek látszanak.</span></label>
           <label><input type="radio" name="exam" value="1"${setup.exam ? ' checked' : ''}> <span><b>Vizsga</b><br>Nincs segítség. A rossz illesztés ${R.wrongPenalty} pont levonás.</span></label>
         </fieldset>
+        ${deck.main ? `<fieldset class="opts"><legend>Kezdés</legend>
+          <label><input type="checkbox" name="mainFirst"${setup.mainFirst ? ' checked' : ''}> <span><b>${esc(byId[deck.main].name)} középen kezd</b><br>Minden forduló elején ez a lap képpel felfelé középen van, és nincs a pakliban. Így ritkábban kell lapot eldobni. Kikapcsolva az első lap bárhová kerülhet.</span></label>
+        </fieldset>` : ''}
         <label class="rounds">Fordulók száma
           <select name="rounds">${[1, 2, 3].map(n => `<option${n === setup.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <button class="primary">Játék indítása</button>
@@ -60,11 +64,12 @@
       }
       if (name === 'exam') setup.exam = value === '1';
       if (name === 'rounds') setup.rounds = +value;
+      if (name === 'mainFirst') setup.mainFirst = e.target.checked;
     };
     form.onsubmit = e => {
       e.preventDefault();
-      s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam });
-      selected = revealed = null; notice = ''; quitAsked = false;
+      s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam, mainFirst: setup.mainFirst, manualDraw: true });
+      selected = revealed = null; showPile = false; notice = ''; quitAsked = false;
       render(); next();
     };
   }
@@ -85,10 +90,10 @@
     const cn = id => `<b>${esc(byId[id].name)}</b>`;
     if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.</p>`;
     if (e.type === 'play') {
-      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['kultúra', p.culture], ['szerkezet', p.structure], ['vonzáskör', p.hub], ['képesség', p.power]]
+      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['kultúra', p.culture], ['négyes', p.structure], ['azonos kategória', p.same], ['képesség', p.power]]
         .filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' + ');
       const facts = p.links.map(l => Engine.linkText(deck, e.card, l.id)).map(t => `<li>${esc(t)}</li>`).join('');
-      return `<p class="pts">+${p.total}</p><p>${who}: ${cn(e.card)}${p.links.length ? '' : ' (új csoport)'}</p>
+      return `<p class="pts">+${p.total}</p><p>${who}: ${cn(e.card)}${p.links.length ? '' : p.byCat ? ' (azonos kategóriájú lap mellé, képesség nélkül)' : ' (a forduló első lapja)'}</p>
         ${parts ? `<p class="sum">${parts}</p>` : ''}${facts ? `<ul>${facts}</ul>` : `<ul><li>${esc(byId[e.card].def)}</li></ul>`}`;
     }
     if (e.type === 'wrong') return `<p class="pts bad">−${R.wrongPenalty}</p><p>${who}: ${cn(e.card)} nem illeszkedik ide: ${e.bad.map(cn).join(', ')}.</p>`;
@@ -101,14 +106,16 @@
     if (e.type === 'refresh') return `<p>${fx}mindenki a pakli aljára tette a lapját, és újat húzott.</p>`;
     if (e.type === 'lowest') return `<p>${fx}${e.shown.map(q => `${name(q.p)}: ${cn(q.card)} (${q.v})`).join(', ')}. ${e.target == null ? 'Holtverseny, senki sem esik ki.'
       : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}.`}</p>`;
-    if (e.type === 'top') return `<p>${fx}megnézte a pakli felső lapjait${e.keep ? ', és egyet kézbe vett' : ''}.</p>`;
-    if (e.type === 'take') return `<p>${fx}${cn(e.took)} az asztalról a kezébe került.</p>`;
+    if (e.type === 'top') return `<p>${fx}megnézte a pakli felső lapjait${e.keep ? ', és egyet félretett a következő körére' : ''}.</p>`;
+    if (e.type === 'take') return `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
     if (e.type === 'reuse') return `${gain(e.pts)}<p>${fx}${cn(e.used)} képességét használja.</p>`;
     if (e.type === 'move') return `${gain(e.p.total)}<p>${fx}${cn(e.moved)} új helyre került.</p>`;
     if (e.type === 'hire') return `<p class="pts bad">−${e.cost}</p><p>${fx}+${e.n} erőt vett.</p>`;
     if (e.type === 'dropped') return `<p>${who}: ${cn(e.card)} nem politikai lap mellett volt, ezért a pakli aljára került, és újat húzott helyette.</p>`;
     if (e.type === 'skipped') return `<p>${who} kimarad.</p>`;
-    if (e.type === 'stuck') return `<p>${who} egyik lapja sem tehető le, ezért ${cn(e.card)} kikerül a játékból.</p>`;
+    if (e.type === 'nodraw') return `<p>${who} ebben a körben nem húz (${cn(e.card)} miatt).</p>`;
+    if (e.type === 'discard') return `<p>${who} egyik lapja sem illeszthető, ezért ${cn(e.card)} a dobópakliba került.</p>`;
+    if (e.type === 'salvage') return `<p>${fx}a dobópakliból félretette ezt a lapot: ${cn(e.took)}. A következő körében húzás helyett ezt veszi kézbe.</p>`;
     if (e.type === 'roundover' || e.type === 'over') return '<p>Vége a fordulónak.</p>';
     if (e.type === 'effect') {
       const t = `<b>${name(e.target)}</b>`, loser = e.loser == null ? t : `<b>${name(e.loser)}</b>`;
@@ -119,7 +126,7 @@
         exile: `${e.dropped ? `${cn(e.dropped)} a pakli aljára került, ` : ''}${t} kimarad a következő köréből.`,
         skip: `${loser} kimarad a következő köréből.`, out: `${loser} kiesett a fordulóból.`,
         held: e.mine ? 'Döntetlen, nem történik semmi.' : `${t} kivédte${e.self ? `, ezért ${who} kimarad a következő köréből` : ''}.`,
-        stolen: `${who} elvette ${t} lapját.`, missed: `${t} lapjára nem érvényes.`, looked: `${who} megnézte ${t} lapját.`, ally: `${who} és ${t} szövetséges lett, egyiküket sem érheti hatás.`
+        stolen: `${who} elvette ${t} lapját, és félretette a következő körére.`, missed: `${t} lapjára nem érvényes.`, looked: `${who} megnézte ${t} lapját.`, ally: `${who} és ${t} szövetséges lett, egyiküket sem érheti hatás.`
       }[e.result];
       return `<p>${fx}${duel}${end}</p>`;
     }
@@ -142,7 +149,7 @@
         const p = Engine.preview(s, selected, x, y);
         if (s.exam) h += `<button class="cell drop" ${pos} data-x="${x}" data-y="${y}" aria-label="${y + 1}. sor, ${x + 1}. oszlop"></button>`;
         else if (p.ok) h += `<button class="cell drop ${p.links.length ? 'fit' : 'fresh'}" ${pos} data-x="${x}" data-y="${y}"
-          aria-label="${y + 1}. sor, ${x + 1}. oszlop: ${p.total} pont${p.links.length ? '' : ', új csoport'}"><span>+${p.total}</span></button>${pairSeams(selected, x, y, p.links)}`;
+          aria-label="${y + 1}. sor, ${x + 1}. oszlop: ${p.total} pont"><span>+${p.total}</span></button>${pairSeams(selected, x, y, p.links)}`;
       }
     }
     return h + seams((x, y) => (s.board[Engine.key(x, y)] || {}).id, R.cols, R.rows);
@@ -160,14 +167,17 @@
       case 'target': return box(`${fx.name}: kit választasz?`, pd.second ? `Győztél, ezért még egy ellenfelet megtámadhatsz ${pd.power}-es erővel.` : `${fxText(fx)}${pd.power == null ? '' : ` Most az erőd ${pd.power}.`}`,
         btns(pd.options.map((id, i) => [i, `${name(id)} (${[s.players[id].score + ' pont', s.players[id].shield && 'pajzs'].filter(Boolean).join(', ')})`])));
       case 'hire': return box(`${fx.name}: fizetsz zsoldot?`, '', btns(pd.options.map((n, i) => [i, n ? `${n * R.hirePrice} pontért ${pd.power + n}-es erő` : `Nem fizetek, marad ${pd.power}-es erő`, !n])));
-      case 'keep': return box('Melyik lapot veszed kézbe?', '', pick(cards));
+      case 'keep': return box('Melyik lapot teszed félre?', 'A következő körödben húzás helyett ezt veszed kézbe.', pick(cards));
       case 'order': return box(pd.picked.length ? 'Melyik legyen a következő?' : 'Melyik lap legyen a pakli tetején?', '', pick(cards));
-      case 'take': return box('Melyik királyt veszed kézbe?', '', pick(cards) + btns([[none, 'Egyiket sem', true]]));
+      case 'take': { const held = s.players[s.current].hand; return box('Melyik királyt veszed kézbe?', fx.drop && held.length ? `Ha felveszel egy királyt, a kezedben lévő ${held.map(id => '<b>' + esc(byId[id].name) + '</b>').join(', ')} a dobópakliba kerül.` : '', pick(cards) + btns([[none, 'Egyiket sem', true]])); }
+      case 'discard': return box('Egyik lapod sem illeszthető', 'Melyiket teszed a dobópakliba? A köröd ezzel véget ér.', pick(cards));
+      case 'salvage': return box('Melyik lapot teszed félre a dobópakliból?', 'A következő körödben húzás helyett ezt veszed kézbe.', pick(cards) + btns([[none, 'Egyiket sem', true]]));
       case 'reuse': return box('Melyik lap képességét használod?', '', pick(cards));
       case 'move': {
-        const at = o => (o.x < pd.x ? 'bal oldalra' : o.x > pd.x ? 'jobb oldalra' : o.y < pd.y ? 'fölé' : 'alá');
-        const first = pd.options.map((o, i) => [o, i]).filter(([o], i) => o && pd.options.findIndex(q => q && q.id === o.id) === i);
-        return box('Melyik lapot teszed ide?', fxText(fx), btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)}, ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
+        // Laponként a legtöbb pontot érő hely (legfeljebb 8 lap), a mellette lévő illő lapokkal leírva.
+        const first = pd.options.map((o, i) => [o, i]).filter(([o], i) => o && pd.options.findIndex(q => q && q.id === o.id) === i).slice(0, 8);
+        const at = o => o.p.links.map(l => esc(byId[l.id].name)).join(', ') + ' mellé';
+        return box('Melyik lapot viszed új helyre?', fxText(fx) + ' Az új helyén újra megkapod érte a pontokat.', btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)} → ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
@@ -187,16 +197,36 @@
     const v = viewer();
     if (!v && !c.bot) return `<div class="msg"><h2>${esc(c.name)} következik</h2><p>Add át a gépet, hogy más ne lássa a lapokat.</p><div class="btns"><button class="primary" data-act="reveal">Mutasd a lapjaimat</button></div></div>`;
     if (!v) return `<div class="msg"><h2>${esc(c.name)} gondolkodik…</h2></div>`;
-    const my = v === c && s.phase === 'play';
-    const fits = my && selected && !s.exam && Engine.legalMoves(s, selected).some(m => m.p.links.length);
+    const my = v === c && s.phase === 'play', drawing = v === c && s.phase === 'draw';
+    const noDraw = my && (() => { for (let i = s.log.length - 1; i >= 0; i--) { const e = s.log[i]; if (e.player !== v.id) continue; if (e.type === 'nodraw') return e; if (e.type === 'play') return null; } return null; })();
+    const fits = my && selected && !s.exam && Engine.legalMoves(s, selected).length;
     const hint = notice || (v.out ? 'Kiestél ebből a fordulóból. A pontjaid megmaradnak.'
+      : drawing ? 'Húzz egy lapot: kattints a paklira.'
       : !my ? `${esc(c.name)} gondolkodik…`
-        : selected ? (s.exam ? 'Válassz helyet az asztalon. Minden érintkező lapnak illeszkednie kell.' : fits ? 'Tedd egy bekeretezett helyre. A szám a pontodat mutatja.'
-          : Object.keys(s.board).length ? 'Ez a lap most egyik kint lévő laphoz sem illik. Válaszd a másikat, vagy kezdj vele új csoportot egy világos helyen.'
-            : 'Kezdj vele új csoportot: kattints bármelyik helyre.')
-          : 'Válassz egy lapot a kezedből.');
+        : selected ? (s.exam ? 'Válassz helyet az asztalon. Legalább egy érintkező laphoz illeszkednie kell.' : fits ? 'Tedd egy bekeretezett helyre. A szám a pontodat mutatja.'
+          : Object.keys(s.board).length ? 'Ez a lap most egyik kint lévő laphoz sem illik, és azonos kategóriájú lap mellé sem tehető. Válaszd a másikat.'
+            : 'Ez a forduló első lapja: kattints bármelyik helyre.')
+          : noDraw ? `Ebben a körödben nem húzol, mert az előző körödben kijátszottad: ${esc(byId[noDraw.card].name)} (${esc(deck.effects[byId[noDraw.card].effect].name)}). Játszd ki a kezedben lévő lapot.` : 'Válassz egy lapot a kezedből.');
     return `<div class="hand">${v.hand.map(id => `<button class="pick${selected === id ? ' on' : ''}" data-card="${id}" draggable="${my}" ${my ? '' : 'disabled'} aria-pressed="${selected === id}">${cardHTML(id, { big: true, hideBubbles: s.exam })}</button>`).join('')}</div>
-      <p class="hint" role="status"><b>${my ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}${my && selected ? `<span class="info">${effectHTML(selected)}</span>` : ''}</p>`;
+      <p class="hint" role="status"><b>${my || drawing ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}${my && selected ? `<span class="info">${effectHTML(selected)}</span>` : ''}${(v.aside || []).length ? `<span class="info">Félretéve a következő körödre: ${v.aside.map(id => `<b>${esc(byId[id].name)}</b>`).join(', ')}</span>` : ''}</p>`;
+  }
+
+  /** A pakli (képpel lefelé) és a dobópakli (a legfelső lap képpel felfelé). */
+  function pilesHTML() {
+    const v = viewer(), canDraw = s.phase === 'draw' && v && v === cur(), top = s.discard[s.discard.length - 1];
+    return `<div class="piles">
+      <button class="pile deckpile${canDraw ? ' ready' : ''}" data-act="draw"${canDraw ? '' : ' disabled'} aria-label="Pakli: ${s.draw.length} lap${canDraw ? '. Kattints a húzáshoz.' : ''}">
+        ${s.draw.length ? '<span class="back"></span>' : '<span class="empty"></span>'}<span class="cnt">${s.draw.length}</span><span class="lbl">Pakli</span></button>
+      <button class="pile discardpile${showPile ? ' on' : ''}" data-act="pile" aria-expanded="${showPile}" aria-label="Dobópakli: ${s.discard.length} lap. Kattints, hogy lásd a lapjait.">
+        ${top ? cardHTML(top, { hideBubbles: s.exam }) : '<span class="empty"></span>'}<span class="cnt">${s.discard.length}</span><span class="lbl">Dobópakli</span></button>
+    </div>`;
+  }
+
+  function pileListHTML() {
+    return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length} lap</h2>
+      ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni. A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
+        <div class="hand">${s.discard.slice().reverse().map(id => cardHTML(id, { big: true, hideBubbles: s.exam })).join('')}</div>` : '<p>Még üres. Ide kerül a lap, ha valaki egyik lapját sem tudja letenni.</p>'}
+      <div class="btns"><button class="primary" data-act="pile">Bezár</button></div></div>`;
   }
 
   function render() {
@@ -208,12 +238,12 @@
       <aside class="side">
         <ol class="players">${s.players.map((p, i) => `<li class="${i === s.current && !ended ? 'now' : ''}${p.out ? ' out' : ''}">
           <span class="pn">${esc(p.name)}</span>
-          <span class="st">${p.out ? 'kiesett' : [p.skip && 'kimarad', p.shield && 'pajzs', p.immune != null && 'védett'].filter(Boolean).join(', ')}</span>
+          <span class="st">${p.out ? 'kiesett' : [p.skip && 'kimarad', p.aside && p.aside.length && 'félretett lap', p.shield && 'pajzs', p.immune != null && 'védett'].filter(Boolean).join(', ')}</span>
           <span class="sc">${p.score}</span></li>`).join('')}</ol>
-        <p class="meta"><span>Forduló: ${s.round}/${s.rounds}</span><span>Pakli: ${s.draw.length} lap</span><button class="quiet" data-act="quit">${quitAsked ? 'Biztos? A parti elvész.' : 'Új játék'}</button></p>
+        <p class="meta"><span>Forduló: ${s.round}/${s.rounds}</span><button class="quiet" data-act="quit">${quitAsked ? 'Biztos? A parti elvész.' : 'Új játék'}</button></p>
         <div class="log" aria-live="polite">${s.log.slice(-14).reverse().map((e, i) => `<div class="ev ${e.type}${i ? '' : ' new'}">${logHTML(e)}</div>`).join('')}</div>
       </aside>
-      <div class="tray">${handHTML()}</div>`;
+      <div class="tray">${pilesHTML()}${showPile ? pileListHTML() : handHTML()}</div>`;
     root.querySelector('.boardwrap').scrollLeft = scroll;
     root.querySelector('.choose')?.scrollIntoView({ block: 'nearest' });
   }
@@ -253,6 +283,8 @@
       if (s.current !== who) revealed = null;
       render(); next();
     } else if (d.act === 'reveal') { revealed = s.current; render(); }
+    else if (d.act === 'draw') { if (s.phase === 'draw') { Engine.drawCard(s); notice = ''; render(); next(); } }
+    else if (d.act === 'pile') { showPile = !showPile; render(); }
     else if (d.act === 'round') { Engine.startRound(s); revealed = selected = null; render(); next(); }
     else if (d.act === 'again') { s = null; renderSetup(); }
     else if (d.act === 'quit') {

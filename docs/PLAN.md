@@ -4,15 +4,15 @@ Three decks are playable:
 
 | Deck | Cards | Links | Key pairs | Address |
 |---|---|---|---|---|
-| Az ókori Görögország | 22 | 63 | 17 | `index.html?pakli=gorogorszag` |
-| Az Anjouk és Luxemburgi Zsigmond | 26 | 69 | 19 | `index.html?pakli=anjouk` |
-| A Hunyadiak | 26 | 73 | 19 | `index.html?pakli=hunyadiak` |
+| Az ókori Görögország | 22 | 67 | 17 | `index.html?pakli=gorogorszag` |
+| Az Anjouk és Luxemburgi Zsigmond | 26 | 71 | 19 | `index.html?pakli=anjouk` |
+| A Hunyadiak | 25 | 73 | 19 | `index.html?pakli=hunyadiak` |
 
 To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`.
 
 ## 1. How cards attach: half-bubbles on the sides and corners
 
-Every card is a square. Half-bubbles sit on its four sides, and society cards also have quarter circles in their corners.
+Every card is a square. Half-bubbles sit on its four sides, and the cards of a quadlet also have quarter circles in their corners.
 
 **The one rule: put two cards side by side. If the touching sides make at least one full circle of one colour, they fit.** Other half-bubbles on those sides don't matter. Cards are not rotated.
 
@@ -22,7 +22,17 @@ Each side has five places, numbered -2 to 2 (left to right, or top to bottom). E
 
 - **Equals** use the same place on all four sides, so every card in the set fits every other one.
 - **Centre and members** (Athén, Nagy Sándor) use mirrored places. A member's half meets the centre's half, but two members' halves slide past each other. So Kr. e. 490 and Kleiszthenész both fit Athén, but not each other.
-- **Society corners** are quarter circles. Two society cards always fit, also corner to corner, and four of them make the full circle.
+- **Quadlets** are sets of four cards with quarter circles of one colour in their corners. Two cards of a quadlet always fit, also corner to corner, and the four together make the full circle, which scores +5. Every quadlet has its own colour:
+
+| Deck | Quadlet | Cards |
+|---|---|---|
+| Greek | Τ Athén társadalma | Polisz, Arisztokrácia, Démosz, Demokrácia |
+| Greek | Μ Makedón uralom | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
+| Greek | Ε Görög tudomány | Hérodotosz, Platón, Arisztotelész, Filozófia |
+| Anjou | Társadalom | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros |
+| Anjou | A király és a földesúr jövedelmei | Aranyforint, Regálé, Kapuadó, Kilenced |
+| Hunyadi | Mátyás udvara és kincstára | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz |
+| Hunyadi | Az Oszmán Birodalom | Szultán, Szpáhi, Janicsár, Oszmán Birodalom |
 
 The Greek connections are below. Those of the other two decks are listed in the **Szabályok** tab.
 
@@ -42,8 +52,10 @@ The Greek connections are below. Those of the other two decks are listed in the 
 | Φ Filozófia | Gondolatok az államról | 1 | Platón, Arisztotelész, Polisz |
 | Η Hellenizmus | Nagy Sándor és öröksége | ±2, mirrored | **Nagy Sándor** (centre) with: Arisztotelész, Falanx, Hellenizmus, Alexandria |
 | Η Hellenizmus | Hellenisztikus műveltség | 1 | Filozófia, Hellenizmus, Alexandria |
+| Μ Makedón uralom | Makedón uralom | corners | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
+| Ε Görög tudomány | Görög tudomány | corners | Hérodotosz, Platón, Arisztotelész, Filozófia |
 
-This gives 63 valid pairs, each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
+This gives 67 valid pairs, each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
 
 Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nagy Sándor list is used exactly as you gave it.
 
@@ -64,20 +76,23 @@ Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nag
 
 ## 2. Rules
 
-1. 2–6 players, chosen on the start screen (4 by default). Everyone holds **one** card. At the start of your turn you draw a second one and play one of the two. If you already hold two, you don't draw.
-2. Attach the card to cards on the table, or place it apart to start a new group. If its sides touch several cards, it must fit **all** of them.
-3. **Score** = the card's own value + the values of the cards it touches directly + bonuses. Then use the card's power.
-4. A player who loses their card because of an effect draws a new one at once.
+1. 2–6 players, chosen on the start screen (4 by default). Everyone holds **one** card. At the start of your turn you draw a second one and play one of the two. Outside your turn you always hold exactly one card: a card you gain from a power (taken back from the discard pile, kept from the top of the deck, won in a duel) is **set aside** face down, and at your next turn you take it into your hand instead of drawing. So a duel target never chooses between two cards.
+2. Each round starts with the deck's main card (Athén, I. Károly, Mátyás) face up in the middle. It is not in the deck. This can be switched off on the start screen (`mainFirst`); then the main card is shuffled in and the first card goes anywhere.
+3. Attach the card to a card on the table. There are no new groups. It only has to fit **one** touching card; it may also touch cards it does not fit, but those score nothing (`RULES.fitOne`).
+4. If it fits nowhere, but its sides touch only cards of the **same category**, you may still place it. It then scores its own value +1 (once, however many same-category cards it touches; their values do not count), and it has no power and no other bonus. A card that fits by a bubble and also touches a same-category card it does not fit gets the same +1, once.
+5. If none of your cards can be placed, put one of them face up on the **discard pile** (dobópakli). Your turn ends. Some powers take a card back from it.
+6. **Score** = the card's own value + the values of the cards it touches + bonuses + the points of its power. Only touching cards count: the 4 side neighbours, and a corner neighbour from the same quadlet. Cards further away in the same group do not count.
+7. A player who loses their card because of an effect draws a new one at once.
 
 | Category | Bonus |
 |---|---|
 | Key pair | +3 for each + and 3 that meet |
-| Kultúra | +1 for every culture card in the group, this one included |
-| Társadalom | Quarter circles in the corners, so society cards can also join corner to corner. 2 quarters +1, 3 quarters +2, full circle +5. The full circle shows a 5. Each step scores once in a group |
-| Gazdaság | Doubles the value of the named cards on the 8 places around it. Cards at its corners need no connection |
-| Athén | When placed: +1 for every card in the group that fits Athén but does not touch it |
+| Kultúra | +1 for this card and +1 for every culture card it touches |
+| Quadlet | Only a full circle scores: +5 when the card just played completes all four same-colour quarters at one of its corners. The full circle shows a 5 |
+| Same category | +1 once, if the card touches a same-category card it does not fit (with or without a bubble link elsewhere) |
+| Gazdaság | Doubles the value of the named cards it touches |
 
-Powers only work when the card is attached to a group. Every power is printed on its card. The decisions are in `kepessegek.md`.
+Every power counts only the cards that touch the card just played. The score screen shows the points from powers separately, without the base points. Every power is printed on its card. The decisions are in `kepessegek.md`.
 
 **Duel:** the target shows their card. Strength minus its value: 2 or more = **out**, 1 = **skips**, 0 or less = held off.
 
@@ -87,35 +102,45 @@ Powers only work when the card is attached to a group. Every power is printed on
 
 ## 3. Card values (0–3)
 
-The fewer connections a card has, the harder it is to place, so the more it is worth:
+Only the main card of each deck is 0: Athén, I. (Anjou) Károly, I. (Hunyadi) Mátyás. It fits the most cards. Every other card is worth 1 to 3. The more cards a card fits, the easier it is to place and the more neighbours it scores with, so it is worth less:
 
-| Connections | 3–4 | 5–6 | 7–9 | 10+ |
-|---|---|---|---|---|
-| Value | 3 | 2 | 1 | 0 |
+| Links | at most 4 | 5–6 | 7 or more |
+|---|---|---|---|
+| Value | 3 | 2 | 1 |
 
-Culture cards get −1 because of their group bonus. These were changed by hand after the simulation:
+- Culture cards get −1, but never less than 1, because a culture card also scores +1 for itself and for every touching culture card.
+- The main card should have 3 to 5 more links than the next card. Greek: Athén 13, Periklész and Hérodotosz 9 (gap 4). Anjou: Károly 14, Lajos and nemesség 10 (gap 4). Hunyadi: Mátyás 13, Hunyadi János 10 (gap 3, after cutting Hunyadi János – Kolozsvár).
+- Nagy Sándor is worth 3, but defends with 0 in a duel.
+- Exam importance does not raise a value. The key pairs already reward the important links.
+- The simulation then moved a card by 1 if it was on the winner's side much more or much less often than its deck's average (by more than 4 percentage points). A value never moves more than 1 away from the link rule, and stays between 1 and 3.
 
-| Deck | Corrections |
-|---|---|
-| Greek | Periklész +1, Hérodotosz +1, falanx −1 |
-| Anjou | I. Károly +2, I. Lajos +1, Zsigmond +1, fő- és köznemesség +1, perszonálunió −1, aranyforint −1 |
-| Hunyadi | Mátyás +2, Hunyadi János +1, 1456 −1 |
+| Deck | −1 (too strong) | +1 (too weak) |
+|---|---|---|
+| Greek | Hellenizmus, Kr. e. 490 | Kleiszthenész, Polisz, Kr. e. V. század |
+| Anjou | perszonálunió, aranyforint, regálé | mezőváros, bandérium, kilenced |
+| Hunyadi | 1458–90, osztrák tartományok | zsoldos, Várna |
+
+Every value and its reason is in the **Értékek** sheet of `kapcsolatok.xlsx`. The charts, the power types and the balancing suggestions are in `docs/egyensuly.html`.
 
 ### What the simulation shows
 
-Computer players, 1500 games per deck with 4 players. They play greedily, so real students will differ.
+Computer players, 3000 games per deck with 4 players. They play greedily, so real students will differ.
 
 | | Greek | Anjou | Hunyadi |
 |---|---|---|---|
-| Average score | 34.8 | 45.7 | 39.7 |
-| Winner's score | 45.6 | 58.3 | 54.4 |
-| Lead over second place | 6.6 | 8.2 | 8.3 |
-| Points from key pairs | 24% | 20% | 20% |
-| Strongest cards (on the winner's side; 25% is average) | Periklész 41%, Kr. e. 490 38%, Nagy Sándor 36% | Perszonálunió 43%, I. Lajos 42%, I. Károly 36% | 1456 44%, 1458–90 38%, Oszmán Birodalom 36% |
+| Average score (first version) | 34.9 (26.4) | 41.6 (25.5) | 38.2 (24.9) |
+| Lead over second place | 6.8 | 7.9 | 8.4 |
+| Cards played per game | 20.8 | 24.6 | 23.8 |
+| Of them placed by category | 0.6 | 1.0 | 1.2 |
+| Cards discarded per game (first version) | 0.5 (5.5) | 0.9 (10.5) | 0.4 (8.4) |
+| Strongest cards (share of their plays made by the winner; deck average about 31–34%) | Kr. e. 490 41%, Hellenizmus 39% | 1351 44%, 1308 37%, Nikápoly 37% | Szekérvár 43%, Oszmán Birodalom 39% |
+| Weakest | Polisz 26% | Képes Krónika, Kilenced, 1301, Mezőváros 27% | 1458–90 28% |
 
-Perszonálunió, I. Lajos, Periklész and 1458–90 are strong because they give an extra card. If they feel too strong in class, lower their values first.
+The same-category bonus is now a flat +1 (`RULES.sameCat`), once per placed card. Before it was +1 for every card of the same-category area, capped at +5 and then +3 (the history below). Without the cap, the large Anjou politika area (12 cards) and Hunyadi hadi area (13 cards) gave +6.7 points on average for a category placement, up to +12. The cap brings category placements down from 5.4 to 3.7 (Anjou) and from 6.3 to 3.9 (Hunyadi) per game, with the same number of discards. "One fitting side is enough" then cut discards from 0.75 to 0.42 (Greek), 2.05 to 0.82 (Anjou) and 0.58 to 0.43 (Hunyadi) per game, and category placements to 0.7, 3.1 and 3.1, because more cards fit by bubbles. Lowering the cap from +5 to +3 then brought category placements down to 0.7, 1.8 and 1.8 and the average score by about 1 point (Anjou 42.6 → 41.7, Hunyadi 39.4 → 38.2), with the same number of discards. Setting gained cards aside changed the scores by less than 0.1 point. The flat +1 then halved category placements in the Anjou deck (1.8 → 1.0) and cut them in the Hunyadi deck (1.8 → 1.2); average scores stayed the same, discards rose slightly (Anjou 0.83 → 0.91). The other suggestions are in `docs/egyensuly.html`.
 
-All general numbers are in `RULES` at the top of `js/engine.js`.
+The earlier power suggestions are applied (extra-card cards skip their next draw, 1456 lost its shield, stronger duels for Bandérium, Fekete sereg and Zsoldos, three cards take a card back from the discard pile). Perszonálunió, 1335 and Visegrád now move a card on the table (see `docs/kepessegek.md`); each sits at 33–34% on the winner's side. Changing a value by 1 moves a card's win rate by only 1–3 percentage points.
+
+Tools: `node tools/balance.js anjouk 1500 4` (points per card: average, lowest, highest), `node tools/calibrate.js <folder>` (repeats the calibration), `node tools/report.js <before> <after> [variants]` (writes the report), `--rules '{"catPlace":false}'` on balance.js tries a rule variant, `node tools/ertekek.js` (checks the values against the rule; `--write` writes the Greek values). All general numbers are in `RULES` at the top of `js/engine.js`.
 
 ## 4. Essay mode (Esszéíró)
 
@@ -127,6 +152,16 @@ All general numbers are in `RULES` at the top of `js/engine.js`.
 - There are three tasks with a sample layout each, and a checklist (date, place, person, terms, paragraphs, coherence, missing key cards). The checklist is a reminder, not official exam scoring.
 - After a game, **Esszé ebből az asztalból** turns the finished table into an essay.
 
+## 4b. Free layout (Kirakó)
+
+- Any card can go anywhere on the 10 × 6 board, by clicking or dragging. Dropping a card on another swaps them; dropping it back on the card list takes it off.
+- Every card shows its points in its corner, counted with the game rules (`Engine.scoreLayout` in `js/engine.js`). The list on the right gives the breakdown and the link sentences, and the total.
+- **Scoring order:** by default in the order the cards were placed, like in the game (a moved card becomes the latest). The other option scores every card as if it were placed last, with all its neighbours already there; that total counts neighbour values twice.
+- A card that would be illegal in the game (it does not fit a neighbour, or touches nothing) is outlined in red, scores 0, and the list says why.
+- Only point-giving powers count (doubled values, points per touching card). Duels, shields and the other powers do nothing here.
+- **Az összes lap kirakása** puts the main card in the middle and then always the card and place worth the most points, until no card fits.
+- The layout is saved in the browser, one per deck.
+
 ## 5. Files
 
 | File | Content |
@@ -135,16 +170,17 @@ All general numbers are in `RULES` at the top of `js/engine.js`.
 | `img/anjouk`, `img/hunyadiak` | card pictures (640 × 384) |
 | `js/engine.js` | rules, with every general number in `RULES` at the top |
 | `js/essay.js` | essay generator |
-| `js/cards.js`, `js/view-*.js`, `css/style.css` | drawing and screens |
+| `js/cards.js`, `js/view-*.js`, `css/style.css` | drawing and screens (`view-free.js` is the Kirakó) |
 | `nyomtatas.html?pakli=…`, `kartyak-*.pdf` | printable cards (6 × 6 cm), tokens, helper cards, short rules and score sheet |
 | `tools/test.js` | `node tools/test.js` checks the rules, the powers, that the drawn half-bubbles give exactly the listed pairs, and that every pair has a sentence |
 | `tools/simulate.js` | `node tools/simulate.js anjouk 1500 4` gives the balance report |
+| `tools/balance.js`, `tools/calibrate.js`, `tools/report.js`, `tools/kategoriak.js`, `tools/ertekek.js` | points per card (base, bonus, power), value calibration, the chart report `docs/egyensuly.html`, the power types, and the value rule with the ±1 corrections |
 | `tools/serve.js` | small local server for testing |
-| `tools/paklik/` | the source of the two newer decks. `content.js` has the texts, powers and essay tasks, `fix.json` the value corrections, `user_links.json` the links from the Excel file. `node gen.js ../..` in that folder writes `data/anjouk.js` and `data/hunyadiak.js` again and **overwrites changes made directly in them** |
+| `tools/paklik/` | the source of the two newer decks. `content.js` has the texts, powers and essay tasks, `fix.json` the value corrections (the Greek ones are in `gorog_fix.json`), `conns.js` the quadlets, `user_links.json` the links from the Excel file. `node gen.js ../..` in that folder writes `data/anjouk.js` and `data/hunyadiak.js` again and **overwrites changes made directly in them** |
 
 ### Pictures
 
-They come from Wikimedia Commons. The textbook site (nkp.hu) blocks downloads, and many of its photos are licensed to the publisher only. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád (both decks) and Kolozsvár are CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet. The Greek deck has no pictures yet.
+They come from Wikimedia Commons. The textbook site (nkp.hu) blocks downloads, and many of its photos are licensed to the publisher only. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád and Kolozsvár are CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet. The Greek deck has no pictures yet.
 
 ## 6. Adding the next topic
 

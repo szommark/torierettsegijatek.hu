@@ -1,34 +1,34 @@
 # Special powers: decisions
 
-Doubling works on all 8 neighbours. A card that only touches at the corner needs no connection.
+Every power counts only the cards that **touch** the card just played: the 4 side neighbours, plus a corner neighbour from the same quadlet. Doubling adds the values of those touching cards once more.
 
 | Deck | Card | Power |
 |---|---|---|
-| both | rendkívüli hadiadó | doubles hadi cards around it |
-| both | füstpénz | doubles location cards around it |
-| Anjou | regálé | doubles king cards and the Szent Korona cards around it |
-| Anjou | kilenced | doubles bandérium, sarkalatos nemesi jogok, fő- és köznemesség around it |
-| Anjou | kapuadó | doubles settlement types and Hungarian locations (Visegrád) around it |
-| Anjou | aranyforint | doubles any card around it, at most 4 |
+| Hunyadi | rendkívüli hadiadó | doubles the touching hadi cards |
+| Hunyadi | füstpénz | doubles the touching location cards |
+| Anjou | regálé | doubles the touching bányaváros and economy cards (changed: only Károly, value 0, could touch the kings) |
+| Anjou | kilenced | doubles the touching bandérium, sarkalatos nemesi jogok, fő- és köznemesség |
+| Anjou | kapuadó | doubles the touching settlement types and Visegrád |
+| Anjou | aranyforint | doubles at most 4 touching cards (the highest values) |
 | Anjou | I. Károly | +2 points for every economic card next to it |
-| Anjou | I. Lajos | Két korona: draw and play another card at once |
-| all | társadalom | quarters: 2 = +1, 3 = +2, full circle = +5, the full circle shows a 5 |
+| Anjou | I. Lajos | Két korona: draw and play another card at once; no draw at your next turn |
+| all | quadlets | the four cards of a quadlet fit each other at the sides and at the corners. Only the full circle scores: +5 |
 | Anjou | Zsigmond | Végvárrendszer: shield against the next effect |
-| Anjou | perszonálunió | if a king is on the table, you can take it into your hand |
+| Anjou | perszonálunió | Közös uralkodó: move a politika card on the table next to it, if it fits this card; you score it again |
 | Anjou | sarkalatos nemesi jogok | Nemesi kiváltság: shield against the next effect |
 | both | Szent Korona | Koronázás: +3 for every king card it touches |
-| Anjou | Szent Korona-tan | A korona tagjai: +1 for every politika card in the group |
-| Anjou | bandérium | Zászló alatt: duel 1, +1 for each king or nobility card it touches |
+| Anjou | Szent Korona-tan | A korona tagjai: +1 for every touching politika card |
+| Anjou | bandérium | Zászló alatt: duel 2, +1 for each king or nobility card it touches |
 | Anjou | végvár | Védelmi vonal: no effect can hit you until the start of your next turn |
 | Anjou | 1301 | everyone shows their strongest card, the lowest is out |
 | Anjou | 1308 | Királyválasztás: look at the top 3 cards, keep one, put the others back in any order |
-| Anjou | 1335 | Királytalálkozó: choose an ally, neither of you can be a target until your next turn |
+| Anjou | 1335 | Kereskedelem és városok: move a gazdaság or társadalom card on the table next to it; it must fit one of its new neighbours (not necessarily 1335); you score it again |
 | Anjou | 1351 | if your other card is not politika, 1351 goes under the deck without points and you draw another |
 | Anjou | 1396 | Keresztes hadjárat: duel 3, if you lose or draw you miss your next turn |
 | Anjou | Nikápoly | Vereség: if the target holds a hadi card, it goes under the deck and they skip |
-| Anjou | Lengyelország | Szövetséges: look at an opponent's hand, you may swap one card |
-| both | Visegrád | Királyi székhely: culture bonus, and +1 for every king card in the group |
-| Anjou | Képes Krónika | Krónikás: culture bonus, and +1 for every évszám card in the group |
+| Anjou | Lengyelország | Szövetséges: take a card back from the discard pile |
+| Anjou | Visegrád | Kereskedelem és városok, like 1335. Value 2: no culture -1 for Visegrád (the Hunyadi deck has no Visegrád now) |
+| Anjou | Képes Krónika | Krónikás: take a card from the discard pile into your hand (changed: no date can touch it) |
 | Hunyadi | Mátyás | Központosítás: use the power of one card he touches again |
 | Hunyadi | Hunyadi János | Törökverő: duel 3, an Ottoman card always loses |
 | Hunyadi | kormányzó | use the effect of any politika card it touches |
@@ -36,6 +36,26 @@ Doubling works on all 8 neighbours. A card that only touches at the corner needs
 | Hunyadi | szekérvár | Mozgó erőd: shield, and the attacker misses their next turn |
 | Hunyadi | szpáhi | raid: duel, if you win you steal the card, keep it, and don't draw at your next turn |
 | Hunyadi | janicsár | Elit gyalogság: duel 2, or 3 next to the szultán |
+
+## Discard pile (all decks)
+
+Each round starts with the main card face up in the middle (this can be switched off on the start screen). A card must fit at least one card already on the table (it may also touch cards it does not fit; they score nothing), or go next to cards of the same category only (side to side). A card placed only by category scores its own value +1 (once, however many same-category cards it touches; their values do not count), and has no power. A card that fits another card and also touches a same-category card it does not fit gets the same +1, once. If you cannot place any card, put one of your cards on the discard pile; your turn ends. Cards that take a card back: Hérodotosz (Greek), Képes Krónika and Lengyelország (Anjou), Corvina (Hunyadi).
+
+A card gained by a power (taken back from the discard pile, kept from the top of the deck by 1308, won in a duel by Szpáhi) is **set aside** face down. At your next turn you take it into your hand instead of drawing. So outside your turn you always hold exactly one card, and a duel target cannot choose between two.
+
+Human players draw by clicking the face-down deck at the start of their turn. The discard pile lies face up next to it; click it to see every discarded card, newest first.
+
+## Move powers (research)
+
+A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió (politika), 1335 and Visegrád (gazdaság, társadalom). 1335 and Visegrád fit no economic or society card, so for them the moved card only has to fit one of its new neighbours (`fitAny: true`); with "anywhere" they reached 42–43% on the winner's side, with `fitAny` 33–34% (deck average 31.5%).
+
+## Greek deck
+
+| Card | Power |
+|---|---|
+| Nagy Sándor | Hódítás: duel 3. Value 3, but when a player holding him is attacked in a duel, he defends with 0 |
+| Periklész | Napidíj: draw and play another card at once; no draw at your next turn |
+| Hérodotosz | Történetírás: take a card back from the discard pile |
 
 ## Hand rule (correction, all decks)
 
@@ -47,19 +67,19 @@ A player who loses their card draws a new one at once.
 
 | Deck | Card | Power |
 |---|---|---|
-| Hunyadi | fekete sereg | Állandó hadsereg: duel 2, +1 if it touches an economic card |
-| Hunyadi | zsoldos | Zsoldfizetés: duel 1, pay points for +1 strength, at most +2. Price: **3 points** for each +1 (see below) |
-| Hunyadi | Corvina | Könyvtár: culture bonus, look at the top 3 cards and put them back in any order |
+| Hunyadi | fekete sereg | Állandó hadsereg: duel 3, +1 if it touches an economic card |
+| Hunyadi | zsoldos | Zsoldfizetés: duel 2, pay points for +1 strength, at most +2. Price: **3 points** for each +1 (see below) |
+| Hunyadi | Corvina | Könyvtár: take a card back from the discard pile |
 | Hunyadi | 1443–44 | Hosszú hadjárat: duel 2, if you win you may attack another opponent with strength 1 |
 | Hunyadi | 1444 | A király eleste: if the target holds a king card, they are out |
 | Hunyadi | 1453 | Faltörő ágyú: duel 2, ignores and destroys shields |
-| Hunyadi | 1456 | Déli harangszó: shield, and +1 for every hadi card in the group |
-| Hunyadi | 1458–90 | Hosszú uralkodás: draw and play another card at once |
-| Hunyadi | Kolozsvár | Álruhás király: culture bonus, look at the card of one opponent |
+| Hunyadi | 1456 | Déli harangszó: +1 for every touching hadi card (no shield any more) |
+| Hunyadi | 1458–90 | Hosszú uralkodás: draw and play another card at once; no draw at your next turn |
+| Hunyadi | Kolozsvár | Álruhás király: look at the card of one opponent |
 | Hunyadi | Várna | Vesztett csata: you and the target show your cards, the lower one is out (can be you), tie: nothing |
 | Hunyadi | Nándorfehérvár | Az ország kapuja: no effect can hit you until the start of your next turn |
 | Hunyadi | Kenyérmező | duel 2, +1 if the target shows an Ottoman card |
-| Hunyadi | Oszmán Birodalom | Terjeszkedés: +1 for every location card and every Ottoman card in the group |
+| Hunyadi | Oszmán Birodalom | Terjeszkedés: +1 for every touching location card and Ottoman card |
 | Hunyadi | Csehország | Prágai fogság: the target misses their next turn |
 | Hunyadi | osztrák tartományok | Új székhely: move a card that is already on the table next to it if it fits, and score that card again with its bonuses |
 | Hunyadi | 1444 | counts as ruler: Mátyás, kormányzó, szultán, Hunyadi János |

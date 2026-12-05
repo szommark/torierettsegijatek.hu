@@ -1,0 +1,110 @@
+{
+ "method": [
+  "1. Only the main card of each deck is 0: Athén, I. (Anjou) Károly and I. (Hunyadi) Mátyás. They fit the most cards, and each round now starts with the main card face up in the middle, so nobody plays it (Károly only comes back into play through Perszonálunió). Every other card is worth 1 to 3.",
+  "2. The base value comes from the number of links. At most 4 links 3, 5–6 links 2, 7 or more links 1. Culture cards get −1, but never less than 1, because a culture card also scores +1 for itself and for every touching culture card.",
+  "3. Exam importance does not raise a value. The key pairs (+3) already reward the important links.",
+  "4. The earlier simulation moved a card by 1 if it was on the winner's side much more or much less often than the average of its deck (more than 4 percentage points). A value never moves more than 1 away from the link rule, and it stays between 1 and 3. Nagy Sándor's correction was removed, so he is worth 3 by the rule. The other values were not recalibrated for the new rules yet.",
+  "5. A card that fits by bubbles scores its own value, the values of the touching cards, the key pairs, +1 for each touching culture card, +5 for a full quadlet, and the points of its power. A card only has to fit one touching card; touching cards it does not fit are allowed but score nothing. A card placed only next to a card of the same category (all its touching cards must be of that category) scores its own value and +1 for every other card in the same-category area it joins (connected side to side), at most +3. It has no power and no other bonus.",
+  "6. Points per play are split into three parts. Base: the card's own value plus the values of the touching cards. Bonus: key pairs, culture, full quadlets and same-category points. Power: points from the card's power (doubled values, points per touching card, a power used again, a moved card).",
+  "Tools: node tools/balance.js <deck> gives the statistics per card (--rules '{\"catPlace\":false}' tries a rule variant), node tools/calibrate.js <folder> repeats the calibration, node tools/ertekek.js checks the values against the rule. The values and their reasons are in the Értékek sheet of kapcsolatok.xlsx."
+ ],
+ "changes": [
+  [
+   "gorogorszag",
+   "nagy_sandor",
+   "Value 3. Duel 3 when he attacks; when a player holding him is attacked, he defends with 0."
+  ],
+  [
+   "gorogorszag",
+   "periklesz",
+   "Extra card, then no draw at the next turn."
+  ],
+  [
+   "gorogorszag",
+   "herodotosz",
+   "New power: take a card back from the discard pile. The card is set aside and taken into the hand at the next turn instead of drawing."
+  ],
+  [
+   "anjouk",
+   "perszonalunio",
+   "The card left in your hand goes to the discard pile; the king takes its place."
+  ],
+  [
+   "anjouk",
+   "lajos",
+   "Extra card, then no draw at the next turn."
+  ],
+  [
+   "anjouk",
+   "banderium",
+   "Duel 1 → 2."
+  ],
+  [
+   "anjouk",
+   "lengyelorszag",
+   "Take a card back from the discard pile (was: look at a hand and swap). The card is set aside and taken into the hand at the next turn instead of drawing."
+  ],
+  [
+   "hunyadiak",
+   "e1458",
+   "Extra card, then no draw at the next turn."
+  ],
+  [
+   "hunyadiak",
+   "e1456",
+   "Shield removed; +1 for every touching hadi card kept."
+  ],
+  [
+   "hunyadiak",
+   "fekete_sereg",
+   "Duel 2 → 3 (4 next to an economy card)."
+  ],
+  [
+   "hunyadiak",
+   "zsoldos",
+   "Duel 1 → 2."
+  ],
+  [
+   "hunyadiak",
+   "corvina",
+   "Take a card back from the discard pile (was: put the top 3 cards in order). The card is set aside and taken into the hand at the next turn instead of drawing."
+  ],
+  [
+   "hunyadiak",
+   "hunyadi_janos",
+   "Link to Kolozsvár cut: 10 links, gap to Mátyás 3."
+  ],
+  [
+   "anjouk",
+   "kepes_kronika",
+   "Take a card back from the discard pile: now set aside until the next turn (was: straight into the hand)."
+  ],
+  [
+   "anjouk",
+   "e1308",
+   "Look at the top 3 cards and keep one: now set aside until the next turn (was: straight into the hand)."
+  ],
+  [
+   "hunyadiak",
+   "szpahi",
+   "Duel 2; a won card is set aside until the next turn (was: straight into the hand, no draw next turn)."
+  ]
+ ],
+ "suggestions": [
+  "Two rule fixes in this version. (1) Outside your turn you hold exactly one card. Before, a card gained by a power (taking a card back from the discard pile, keeping one of the top 3 cards, a card won in a duel) went straight into the hand, so the player held two cards until their next turn, and when they were attacked the stronger one was shown. In 400 test games this happened in 33 of 1018 Greek, 95 of 764 Anjou and 61 of 2722 Hunyadi duels. Now the gained card is set aside and taken into the hand at the next turn instead of drawing. In the simulation this changed the scores by less than 0.1 point. (2) A card only has to fit one touching card; it may also touch cards it does not fit, and those score nothing.",
+  "Effect of \"one fitting side is enough\" per game: discards Greek 0.75 → 0.42, Anjou 2.05 → 0.82, Hunyadi 0.58 → 0.43; category placements Greek 0.96 → 0.73, Anjou 3.7 → 3.1, Hunyadi 3.9 → 3.1, because more cards now fit by bubbles; average score Greek 33.3 → 34.9, Anjou 39.3 → 42.6, Hunyadi 38.4 → 39.4 (with the +5 cap). Compared with the very first version, discards fell from 5.8 to 0.4 (Greek), 10.8 to 0.8 (Anjou) and 8.8 to 0.4 (Hunyadi).",
+  "The same-category bonus is now at most +3 (was +5). With the new placement rules: category placements per game Greek 0.73 → 0.65, Anjou 3.1 → 1.8, Hunyadi 3.1 → 1.8; discards unchanged (0.43, 0.83, 0.42); average score Anjou 42.6 → 41.7, Hunyadi 39.4 → 38.2; spread between the strongest and weakest card Anjou 27–46% → 27–44%, Hunyadi 27–40% → 28–40%. The last row of the rule-variant table shows the +5 cap for comparison.",
+  "Cards that stand out now (deck averages 31–33%):",
+  [
+   "1351 (44%) is still the strongest Anjou card. With 4 links it is often placed by category next to the politika area. Suggestion: value 3 → 2.",
+   "I. (Anjou) Károly (43%, was 48% before the set-aside fix): Perszonálunió can still take him into a hand. Suggestion stays: Perszonálunió may not take the main card.",
+   "Kr. e. 490 (43%) and Szekérvár (40%): the shield is worth a lot in a long game. Suggestion: Szekérvár value 2 → 1; for Kr. e. 490 (already at the lowest value, 2) the shield would have to go, for example +1 for every touching hadi card instead.",
+   "1458–90 (27%) and Periklész (27%) stay weak with \"no draw next turn\". Suggestion: remove it for 1458–90, or raise its value to 2; keep it for I. (Nagy) Lajos (35%).",
+   "Nagy Sándor (39%) and Hellenizmus (38%) stay above the Greek average; the Macedonian quadlet carries him.",
+   "The cards that set a card aside stay near the average: Hérodotosz 31%, Képes Krónika 31%, Lengyelország 30%, Corvina 33%, 1308 37%, Szpáhi 35%. The fix took away the hidden duel defence but not their value.",
+   "The quadlet cards gained a little from the looser placement (Kilenced 27% → 31%, Kolozsvár 30% → 32%, Bányaváros 25% → 27%). If they stay weak in class, raise the full quadlet from +5 to +6."
+  ],
+  "Link gap between the main card and the next card (should be 3 to 5): Greek 4, Anjou 4, Hunyadi 3.",
+  "Playtesting with students matters more than these numbers: the computer plays greedily, never plans for defence, and does not remember which cards were shown or discarded."
+ ]
+}

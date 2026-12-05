@@ -144,6 +144,20 @@ fieldset { border: 0; padding: 0; margin: 18px 0; } legend { font-weight: 600; p
 .ev .sum { color: var(--ink-2); font-size: 12.500px; } .ev ul { margin: 4px 0 0; padding-left: 17px; }
 .tray { display: flex; gap: 20px; align-items: center; min-height: 240px; }
 .hand { display: flex; gap: 12px; }
+/* Pakli és dobópakli a kéz mellett. */
+.piles { display: flex; gap: 14px; flex: none; padding-bottom: 20px; }
+.pile { --cell: 100px; position: relative; width: 100px; height: 100px; padding: 0; border: 0; background: none; color: inherit; }
+.pile .back { position: absolute; inset: 0; border-radius: 3px; border: 3px solid var(--card); box-shadow: 3px 3px 0 #6f7867, 6px 6px 0 #4c5547;
+  background: repeating-linear-gradient(45deg, #2f3a2c 0 6px, #3b4837 6px 12px); }
+.pile .empty { position: absolute; inset: 0; border: 2px dashed #6f7867; border-radius: 3px; }
+.pile .cnt { position: absolute; top: -9px; right: -9px; z-index: 4; min-width: 26px; padding: 2px 6px; border-radius: 99px; background: var(--ink); color: var(--card); font: 700 13px/1.2 var(--ui); }
+.pile .lbl { position: absolute; left: -10px; right: -10px; bottom: -21px; font: 600 12px var(--ui); color: var(--ink-2); text-align: center; }
+.pile.ready .back { outline: 3px solid var(--ink); outline-offset: 3px; animation: pilepulse 1.2s ease-in-out infinite alternate; }
+.pile.ready { cursor: pointer; } .pile:disabled { cursor: default; }
+.discardpile { cursor: pointer; } .discardpile.on .card, .discardpile.on .empty { outline: 3px solid var(--ink); outline-offset: 3px; }
+@keyframes pilepulse { to { transform: translate(-2px, -3px); } }
+@media (prefers-reduced-motion: reduce) { .pile.ready .back { animation: none; } }
+.pilelist .hand { flex-wrap: wrap; max-height: 460px; overflow: auto; }
 .pick { border: 0; padding: 0; background: none; border-radius: 4px; transition: transform .12s; text-align: inherit; }
 .pick:hover:not(:disabled), .pick.on { transform: translateY(-5px); }
 .pick.on .card { outline: 3px solid var(--ink); }
@@ -169,6 +183,19 @@ fieldset { border: 0; padding: 0; margin: 18px 0; } legend { font-weight: 600; p
 .check { list-style: none; padding: 0; margin: 0; } .check li { display: flex; gap: 8px; padding: 2px 0; }
 .check .mark { width: 1.200em; font-weight: 700; color: var(--hot); } .check .ok .mark { color: var(--good); }
 
+/* ---- Kirakó ---- */
+#view-free { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; padding: 16px 20px 32px; align-items: start; }
+#view-free .board { --cell: clamp(72px, min((100vw - 500px) / 10, (100vh - 330px) / 6), 112px); }
+#view-free .work .chips { margin-top: 12px; }
+#view-free .cell.filled { cursor: grab; }
+.cell .score { position: absolute; right: 3px; top: 3px; z-index: 4; min-width: 26px; padding: 1px 6px; border-radius: 10px; background: var(--good); color: #fff; font: 700 13px/18px var(--ui); text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.cell .score.bad { background: var(--hot); }
+.cell.badfit .card { outline: 3px solid var(--hot); outline-offset: -1px; }
+.side-free { position: sticky; top: 12px; padding: 14px 0 0; display: flex; flex-direction: column; max-height: calc(100vh - 100px); }
+.side-free .bar { padding: 0 16px 10px; } .side-free .total { font: 400 17px var(--display); } .side-free .total b { font-size: 30px; }
+.side-free .log { overflow: auto; } .side-free .ev { cursor: pointer; } .side-free .nr { color: var(--ink-2); }
+.warn { color: var(--hot); }
+
 /* ---- Kapcsolatok, szabályok ---- */
 #view-links, .rules { max-width: 1080px; margin: 0 auto; padding: 22px 20px 48px; }
 .ref { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
@@ -190,7 +217,7 @@ tbody th { white-space: nowrap; } td.b { width: 84px; } td.b div { display: flex
   .hand { gap: 8px; flex: none; } .hand .card.big { width: 128px; height: 128px; padding: 14px 12px; gap: 6px; aspect-ratio: auto; }
   .hand .card.big .fx { display: none; } .hand .card.big .name { font-size: 14px; } .hand .card.big .icon { width: 22px; height: 22px; } .hand .card.big .val { font-size: 24px; }
   .playing .hint { font-size: 14px; line-height: 1.35; } .playing .hint > b { font-size: 17px; } .info { display: block; margin-top: 4px; color: var(--ink-2); font-size: 13px; }
-  #view-essay { grid-template-columns: minmax(0, 1fr); }
+  #view-essay, #view-free { grid-template-columns: minmax(0, 1fr); } #view-free .board { --cell: clamp(60px, calc((100vw - 70px) / 10), 84px); } .side-free { position: static; max-height: none; }
 }
 @media (max-width: 600px) {
   .tray { flex-direction: column-reverse; align-items: stretch; gap: 10px; } .card.big { width: 100%; height: auto; aspect-ratio: 1; padding: 14px 13px; gap: 5px; }

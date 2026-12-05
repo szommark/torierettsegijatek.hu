@@ -1,6 +1,6 @@
 /* Kapcsolatok (ellenőrző nézet) és Szabályok. */
 (function () {
-  const { deck, byId, esc, icon, joined, fitDemo, cardHTML, effectHTML, scoringRows, termsHTML, creditsHTML, hasSociety } = UI;
+  const { deck, byId, esc, icon, joined, fitDemo, cardHTML, effectHTML, scoringRows, termsHTML, creditsHTML } = UI;
   const R = Engine.RULES;
 
   // ---------- Kapcsolatok ----------
@@ -41,14 +41,17 @@
 
       <h2>Egy kör</h2>
       <ol>
-        <li>Mindenkinek egy lap van a kezében. A köröd elején húzol egy másodikat, és a kettő közül az egyiket kijátszod. Ha már két lapod van, nem húzol.</li>
-        <li>Illeszd egy kint lévő laphoz, vagy tedd külön, és kezdj vele új csoportot. Ha a lapod több lapot is érint, mindegyikhez illeszkednie kell.</li>
+        <li>Mindenkinek egy lap van a kezében. A köröd elején húzol egy másodikat, és a kettő közül az egyiket kijátszod. A köreid között mindig csak egy lap van a kezedben: ha egy képesség miatt lapot kapsz, azt félreteszed, és a következő köröd elején húzás helyett veszed kézbe.</li>
+        <li>A forduló elején ${esc(byId[deck.main] ? byId[deck.main].name : 'a fő lap')} képpel felfelé középen van, ehhez kapcsolódik az első lap. Ez a kezdőképernyőn kikapcsolható: akkor az első lap bárhová kerülhet.</li>
+        <li>Illeszd egy kint lévő laphoz. Elég, ha egy laphoz illeszkedik: mellette lehetnek olyan lapok is, amelyekhez nem illik, de ezek nem érnek pontot.</li>
+        <li>Ha nem illik sehová, de az oldalával azonos kategóriájú lap mellé teheted, leteheted; ilyenkor minden szomszédja azonos kategóriájú legyen. Ilyenkor csak a saját értékét és +${R.sameCat} pontot kapod (akárhány ilyen szomszédja van, a szomszédok értéke nem számít), képessége nincs. Ha egy illeszkedő lap mellett nem illő, azonos kategóriájú lap is van, azért is összesen +${R.sameCat} jár.</li>
+        <li>Ha egyik lapod sem tehető le, az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.</li>
         <li>Megkapod a pontokat, majd érvényesül a lap különleges képessége. A másik lap a kezedben marad.</li>
         <li>Ha egy hatás miatt elveszíted a lapodat, azonnal húzol helyette egyet.</li>
       </ol>
 
       <h2>Mikor illeszkedik két lap?</h2>
-      <p>A lapok szélén fél buborékok vannak. Tedd egymás mellé a két lapot: ha az összeérő oldalakon <b>egy teljes, egyszínű kör</b> áll össze, illeszkednek. Egy teljes kör elég, a többi félkör nem számít. ${hasSociety ? 'A társadalmi lapok a sárga sarkaik miatt mindig illenek egymáshoz.' : ''} A lapokat ne forgasd el.</p>
+      <p>A lapok szélén fél buborékok vannak. Tedd egymás mellé a két lapot: ha az összeérő oldalakon <b>egy teljes, egyszínű kör</b> áll össze, illeszkednek. Egy teljes kör elég, a többi félkör nem számít. Egy négyes lapjai az azonos színű sarkaik miatt mindig illenek egymáshoz, sarokkal is. A lapokat ne forgasd el.</p>
       <div class="fits">
         <p>${fitDemo('full')}<b>Illeszkedik.</b> A két félkör egy teljes kört ad ki.</p>
         <p>${fitDemo('color')}<b>Nem illeszkedik.</b> A két félkör színe különböző.</p>
@@ -65,8 +68,8 @@
       <table class="keys"><tbody>${keyRows}</tbody></table>
 
       <h2>Különleges képességek</h2>
-      <p>A képesség csak akkor érvényesül, ha a lap egy csoporthoz kapcsolódik.</p>
-      <table><tbody>${deck.cards.filter(c => c.effect || c.hub).map(c => `<tr><th>${icon(c.cat)} ${esc(c.name)} (${c.value})</th><td>${effectHTML(c.id)}</td></tr>`).join('')}</tbody></table>
+      <p>A képesség csak akkor érvényesül, ha a lap illeszkedik egy kint lévő laphoz. Azonos kategória miatt letett lapnak nincs képessége.</p>
+      <table><tbody>${deck.cards.filter(c => c.effect).map(c => `<tr><th>${icon(c.cat)} ${esc(c.name)} (${c.value})</th><td>${effectHTML(c.id)}</td></tr>`).join('')}</tbody></table>
       <p>${termsHTML()}</p>
 
       <h2>A forduló vége</h2>

@@ -5,8 +5,8 @@
  * A kapcsolatok és a kiemelt párok pontosan egyeznek a táblázattal: node tools/test.js
  *
  * Különleges képességek ("effects"):
- *   bonus   pont lerakáskor. n: ennyi pont laponként, of: milyen lapokért, where: 'touch' = érintett, 'group' = a csoportban;
- *           double: ezeknek a lapoknak az értéke kétszer számít a nyolc szomszéd közül
+ *   bonus   pont lerakáskor. n: ennyi pont minden érintett lapért, of: milyen lapokért;
+ *           double: ezeknek az érintett lapoknak az értéke kétszer számít (max: legfeljebb ennyi lapé)
  *   kind    mi történik a lerakás után (lásd usePower a js/engine.js fájlban)
  * Az "of" kategória, típus vagy a lapok "tags" listájának eleme, '*' = bármi.
  */
@@ -18,7 +18,8 @@
     S: { name: 'Szent Korona', letter: 'S', color: '#6f3fc4' },
     G: { name: 'Gazdaság', letter: 'G', color: '#e4631c' },
     B: { name: 'Bandérium', letter: 'B', color: '#d6418f' },
-    T: { name: 'Társadalom', letter: 'T', color: '#d79a00' }
+    T: { name: 'Társadalom', letter: 'T', color: '#d79a00' },
+    P: { name: 'A király és a földesúr jövedelmei', letter: 'P', color: '#0e9db3' }
   };
 
   const connectors = {
@@ -35,7 +36,8 @@
     B: { thread: 'B', slot: 1, star: true, name: 'Bandérium és ami hozzá tartozik' },
     K2: { thread: 'K', slot: 2, star: true, name: 'I. Károly és ami hozzá tartozik' },
     Z2: { thread: 'Z', slot: -2, star: true, name: 'Zsigmond és ami hozzá tartozik' },
-    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' }
+    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' },
+    P: { thread: 'P', corner: true, name: 'A király és a földesúr jövedelmei' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -46,13 +48,13 @@
 
   const cards = [
     // --- személyek ---
-    card('karoly', 'I. (Anjou) Károly', 'személy', 'politika', 2, 'K1 B- K2+:+', 'reformok',
+    card('karoly', 'I. (Anjou) Károly', 'személy', 'politika', 0, 'K1 B- K2+:+', 'reformok',
       'I. Károly az Anjou-ház első magyar királya volt, 1308 és 1342 között uralkodott.',
       'I. Károly legyőzte a tartományurakat, majd új, hozzá hű bárói réteget emelt fel.', { tags: ['király'] }),
     card('lajos', 'I. (Nagy) Lajos', 'személy', 'politika', 1, 'L1:+ L2:3 L3:+ K2- Z2-', 'ketkorona',
       'I. (Nagy) Lajos 1342 és 1382 között volt magyar király.',
       'I. Lajos több hadjáratot vezetett Nápoly és a Balkán felé.', { tags: ['király'] }),
-    card('zsigmond', 'Luxemburgi Zsigmond', 'személy', 'politika', 2, 'Z1:3 S2- Z2+:3', 'vegvarrendszer',
+    card('zsigmond', 'Luxemburgi Zsigmond', 'személy', 'politika', 1, 'Z1:3 S2- Z2+:3', 'vegvarrendszer',
       'Luxemburgi Zsigmond 1387 és 1437 között uralkodott Magyarországon.',
       'Zsigmond 1433-ban német-római császár is lett.', { tags: ['király'] }),
     // --- fogalmak ---
@@ -65,7 +67,7 @@
     card('banyavaros', 'Bányaváros', 'fogalom', 'társadalom', 2, 'G2:+ K2- T', null,
       'A bányaváros a nemesfémbányászatból élő, kiváltságos település volt.',
       'A felvidéki bányavárosok közül Körmöcbánya aranyáról, Selmecbánya ezüstjéről volt híres.', { tags: ['település'] }),
-    card('mezovaros', 'Mezőváros', 'fogalom', 'társadalom', 2, 'G3 T', null,
+    card('mezovaros', 'Mezőváros', 'fogalom', 'társadalom', 3, 'G3 T', null,
       'A mezőváros földesúri fennhatóság alatt álló, vásártartási joggal rendelkező település volt.',
       'A mezővárosok lakói jogilag jobbágyok voltak, de több önállóságot élveztek, mint a falvak lakói.', { tags: ['település'] }),
     card('perszonalunio', 'Perszonálunió', 'fogalom', 'politika', 2, 'L3:3 Z2-', 'kozoskiraly',
@@ -80,7 +82,7 @@
     card('korona_tan', 'Szent Korona-tan', 'fogalom', 'politika', 3, 'S2+:3 Z2-', 'tagok',
       'A Szent Korona-tan szerint az államhatalom forrása nem a király személye, hanem a korona.',
       'A Szent Korona-tan a hatalom megosztását fejezte ki a király és a rendek között.', { tags: ['korona'] }),
-    card('banderium', 'Bandérium', 'fogalom', 'hadi', 2, 'Z1 B+:+ K2-', 'zaszlo',
+    card('banderium', 'Bandérium', 'fogalom', 'hadi', 3, 'Z1 B+:+ K2-', 'zaszlo',
       'A bandérium a főurak saját zászlaja alatt harcoló, általuk kiállított katonai egység volt.',
       'A bandériumokat a főurak a királytól kapott tisztségek jövedelméből is fenntarthatták.', { tags: ['bandérium'] }),
     card('vegvar', 'Végvár', 'fogalom', 'hadi', 3, 'Z1 Z2-:+', 'vedvonal',
@@ -89,16 +91,16 @@
     card('kepes_kronika', 'Képes Krónika', 'fogalom', 'kultúra', 2, 'L1:3 K2-', 'kronikas',
       'A Képes Krónika XIV. századi, miniatúrákkal díszített magyar történeti mű.',
       'A Képes Krónika festett képei a korabeli viseletet és fegyverzetet is megmutatják.'),
-    card('aranyforint', 'Aranyforint', 'fogalom', 'gazdaság', 2, 'G1 G2 K2-:3', 'ertekallo',
+    card('aranyforint', 'Aranyforint', 'fogalom', 'gazdaság', 1, 'G1 G2 K2-:3 P', 'ertekallo',
       'Az aranyforint firenzei mintára vert, értékálló magyar aranypénz volt.',
       'Az aranyforint verése 1325 körül kezdődött, és egész Európában elfogadták.'),
-    card('regale', 'Regálé', 'fogalom', 'gazdaság', 3, 'G1 G2:3 K2-', 'kiralyi_jovedelem',
+    card('regale', 'Regálé', 'fogalom', 'gazdaság', 1, 'G1 G2:3 K2- P', 'kiralyi_jovedelem',
       'A regálé a királynak felségjogon járó jövedelem volt.',
       'A regálék közé tartozott a pénzverés, a nemesfémbányászat, a só és a harmincadvám jövedelme.'),
-    card('kapuado', 'Kapuadó', 'fogalom', 'gazdaság', 2, 'G1 G3 K2-:3', 'kapunkent',
+    card('kapuado', 'Kapuadó', 'fogalom', 'gazdaság', 2, 'G1 G3 K2-:3 P', 'kapunkent',
       'A kapuadó az első állandó, egyenes állami adó volt Magyarországon.',
       'A kapuadót jobbágykapunként kellett fizetni, összege évi 18 dénár volt.'),
-    card('kilenced', 'Kilenced', 'fogalom', 'gazdaság', 2, 'L2:3 G3', 'foldesuri',
+    card('kilenced', 'Kilenced', 'fogalom', 'gazdaság', 2, 'L2:3 G3 P', 'foldesuri',
       'A kilenced a jobbágy terményadója volt, amelyet a földesúrnak fizetett.',
       'A kilenced a termés második tizedét jelentette, az egyházi tized után szedték be.'),
     // --- évszámok ---
@@ -111,14 +113,14 @@
     card('e1308', '1308', 'évszám', 'politika', 3, 'S1:3 K2-:3', 'kiralyvalasztas',
       '1308-ban a rákosi országgyűlés új királyt választott.',
       'Az 1308-as választással lezárult a trónkövetelők hosszú küzdelme.'),
-    card('e1335', '1335', 'évszám', 'politika', 3, 'K1:+', 'talalkozo',
+    card('e1335', '1335', 'évszám', 'politika', 3, 'K1:+', 'kereskedelem',
       '1335-ben három közép-európai király egyeztetett egymással.',
       '1335-ben új, Bécset elkerülő kereskedelmi útvonalról is megállapodtak.'),
     card('e1351', '1351', 'évszám', 'politika', 3, 'L2:+', 'torvenyek',
       '1351-ben az országgyűlés a nemesség és a jobbágyság helyzetét is érintő törvényeket fogadott el.',
       'Az 1351-ben bevezetett ősiség szerint a nemesi birtok nem volt eladható, a nemzetségen belül öröklődött.', { keepWith: ['politika'] }),
     // --- helyszínek ---
-    card('visegrad', 'Visegrád', 'helyszín', 'kultúra', 1, 'L1 K1:3', 'szekhely',
+    card('visegrad', 'Visegrád', 'helyszín', 'kultúra', 2, 'L1 K1:3', 'kereskedelem',
       'Visegrád Duna menti királyi székhely és vár volt.',
       'Visegrádon a fellegvár alatt díszes királyi palota épült.', { tags: ['magyar hely'] }),
     card('nikapoly', 'Nikápoly', 'helyszín', 'hadi', 3, 'Z1:+', 'vereseg',
@@ -129,51 +131,49 @@
       'Lengyelország a XIV. században újra egységes királysággá vált.')
   ];
 
-  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy csoporthoz kapcsolódik.
+  // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy kint lévő laphoz kapcsolódik.
   const effects = {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.',
       bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot.',
-      kind: 'extra' },
+    ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.',
+      kind: 'extra', nodraw: true },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.',
       kind: 'shield' },
-    kozoskiraly: { name: 'Közös király', text: 'Kézbe vehetsz egy király lapot az asztalról. Akkor a következő körödben nem húzol.',
-      kind: 'take', of: ['király'] },
+    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél e lap mellé egy kint lévő politikai lapot, ha illik ide. Újra megkapod érte a pontokat.',
+      kind: 'move', of: ['politika'] },
     kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.',
       kind: 'shield' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.',
       bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
-    tagok: { name: 'A korona tagjai', text: '+1 pont a csoport minden politikai lapjáért.',
-      bonus: [{ n: 1, of: ['politika'], where: 'group' }] },
-    zaszlo: { name: 'Zászló alatt', text: 'Párbaj 1-es erővel, +1 minden érintett király és nemesség lapért.',
-      kind: 'duel', power: 1, plus: { n: 1, of: ['király', 'nemesség'] } },
+    tagok: { name: 'A korona tagjai', text: '+1 pont minden érintett politikai lapért.',
+      bonus: [{ n: 1, of: ['politika'], where: 'touch' }] },
+    zaszlo: { name: 'Zászló alatt', text: 'Párbaj 2-es erővel, +1 minden érintett király és nemesség lapért.',
+      kind: 'duel', power: 2, plus: { n: 1, of: ['király', 'nemesség'] } },
     vedvonal: { name: 'Védelmi vonal', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.',
       kind: 'immune' },
-    kronikas: { name: 'Krónikás', text: '+1 pont a csoport minden évszám lapjáért is.',
-      bonus: [{ n: 1, of: ['évszám'], where: 'group' }] },
-    ertekallo: { name: 'Értékálló pénz', text: 'Kétszer számít az értéke legfeljebb 4 lapnak körülötte, a sarkoknál is.',
+    kronikas: { name: 'Krónikás', text: 'Tegyél félre egy lapot a dobópakliból.',
+      kind: 'salvage' },
+    ertekallo: { name: 'Értékálló pénz', text: 'Kétszer számít legfeljebb 4 érintett lap értéke.',
       bonus: [{ double: '*', max: 4 }] },
-    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: 'Kétszer számít körülötte a királyok és a két Szent Korona lap értéke, a sarkoknál is.',
-      bonus: [{ double: ['király', 'korona'] }] },
-    kapunkent: { name: 'Kapunként', text: 'Kétszer számít körülötte a városok és Visegrád értéke, a sarkoknál is.',
+    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: 'Kétszer számít az érintett bányaváros és gazdaság lapok értéke.',
+      bonus: [{ double: ['település', 'gazdaság'] }] },
+    kapunkent: { name: 'Kapunként', text: 'Kétszer számít az érintett városok és Visegrád értéke.',
       bonus: [{ double: ['település', 'magyar hely'] }] },
-    foldesuri: { name: 'Földesúri járandóság', text: 'Kétszer számít körülötte a nemesség, a nemesi jogok és a bandérium értéke, a sarkoknál is.',
+    foldesuri: { name: 'Földesúri járandóság', text: 'Kétszer számít az érintett nemesség, nemesi jogok és bandérium értéke.',
       bonus: [{ double: ['nemesség', 'nemesi jogok', 'bandérium'] }] },
     keresztes: { name: 'Keresztes hadjárat', text: 'Párbaj 3-as erővel. Ha nem győzöl, te maradsz ki a következő körödből.',
       kind: 'duel', power: 3, risk: true },
     tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik. Holtversenynél senki.',
       kind: 'lowest' },
-    kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet vegyél kézbe, a többit tedd vissza bármilyen sorrendben.',
+    kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.',
       kind: 'top', keep: true },
-    talalkozo: { name: 'Királytalálkozó', text: 'Válassz szövetségest. A következő köröd kezdetéig egyikőtöket sem érheti hatás.',
-      kind: 'ally' },
+    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél mellé egy kint lévő gazdasági vagy társadalmi lapot, ha ott illik egy szomszédjához. Újra pontot ér.',
+      kind: 'move', of: ['gazdaság', 'társadalom'], fitAny: true },
     torvenyek: { name: 'Országgyűlési törvény', text: 'Ha a másik lapod nem politikai, ezt tedd a pakli aljára pont nélkül, és húzz helyette.' },
-    szekhely: { name: 'Királyi székhely', text: '+1 pont a csoport minden király lapjáért is.',
-      bonus: [{ n: 1, of: ['király'], where: 'group' }] },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.',
       kind: 'strip', of: ['hadi'] },
-    szovetseges: { name: 'Szövetséges', text: 'Nézd meg egy ellenfél lapját. Ha akarod, cseréljetek.',
-      kind: 'lookswap' }
+    szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.',
+      kind: 'salvage' }
   };
 
   const L = {};
@@ -247,6 +247,8 @@
   link('szabad_kiralyi', 'mezovaros', 'A szabad királyi város a királytól, a mezőváros a földesúrtól függött.');
   link('banyavaros', 'mezovaros', 'A bányaváros a bányászatból, a mezőváros főként a mezőgazdaságból és a vásárokból élt.');
   link('szabad_kiralyi', 'zsigmond', 'Luxemburgi Zsigmond támogatta a városokat, 1405-ben a szabad királyi városok követeit is meghívta az országgyűlésre.');
+  link('aranyforint', 'kilenced', 'Az aranyforint értékálló pénz volt, a kilencedet viszont a jobbágyok terményben fizették a földesúrnak.');
+  link('kilenced', 'regale', 'A kilenced a földesúr, a regálé a király jövedelme volt.');
 
   // Esszéfeladatok: a kulcslapok csak emlékeztetők, nem hivatalos pontozás.
   const essays = [
@@ -308,7 +310,7 @@
     lengyelorszag: { title: 'Kazimierz III Wielki (76845281) (cropped)', by: 'Jan Matejko', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Kazimierz_III_Wielki_(76845281)_(cropped).jpg' }
   };
 
-  const deck = { id: 'anjouk', title: 'Az Anjouk és Luxemburgi Zsigmond', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: 'anjouk', title: 'Az Anjouk és Luxemburgi Zsigmond', main: 'karoly', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);
