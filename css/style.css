@@ -33,7 +33,7 @@ button:disabled { cursor: default; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 11h20V1H6v6h8V4.500' fill='none' stroke='%23c9d3b4' stroke-width='1.500'/%3E%3Cpath d='M20 11h4' stroke='%23c9d3b4' stroke-width='1.500'/%3E%3C/svg%3E");
 }
 .top h1 { font-size: 21px; margin: 0; }
-.top h1 span { font-weight: 400; color: #c9d3b4; margin-left: 8px; }
+.top h1 span { margin-left: 8px; } .top .deckpick { font: 400 16px var(--ui); background: #343b34; color: #fff; border-color: #6f7867; }
 .top nav { display: flex; flex-wrap: wrap; gap: 4px; }
 .top nav button { background: none; border: 0; color: #dfe4d6; padding: 7px 13px; border-radius: 4px; }
 .top nav button:hover { background: #343b34; }
@@ -53,28 +53,45 @@ select, input:not([type=radio]):not([type=checkbox]) { border: 1px solid #8b9484
 
 /* ---- Kártya ---- */
 .icon { width: 1.35em; height: 1.35em; flex: none; vertical-align: -.3em; }
-.bubble { width: var(--b, 21px); height: var(--b, 21px); flex: none; }
-.bubble text { font: 700 12px var(--ui); text-anchor: middle; }
+.bubble { width: var(--b, 22px); height: var(--b, 22px); flex: none; display: block; }
+.bubble text, .edges text { font-family: var(--ui); font-weight: 700; text-anchor: middle; }
 .card {
-  position: relative; width: 100%; height: 100%; background: var(--card); border: 1px solid #6f7867; border-radius: 3px;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 3px 9px; text-align: center; overflow: hidden;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%;
+  background: var(--card); border: 1px solid #6f7867; border-radius: 2px; padding: 8px; text-align: center; overflow: hidden;
 }
+/* Az oldalak félkörei a lap legszéléig érnek, ezért két szomszédos lap között teljes kör áll össze. */
+.edges { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: hidden; pointer-events: none; }
+.edges text { font-size: 5.4px; fill: #fff; }
+.card:not(.big) .edges text:not(.key):not(.five) { display: none; }
+/* Az 5-ös négy lapra van szétosztva: csak a teljes körben olvasható. */
+.edges text.five { font-size: 17px; }
+.edges circle.key { stroke: #1b201c; stroke-width: 1.300; } .edges text.key { font-size: 6.800px; }
+.bubble.key { --b: 30px; } .keys .bubble { display: inline-block; vertical-align: middle; margin-right: 8px; } .seam .bubble.key { --b: calc(var(--cell) * .27); } .seam.plus, .seam.maybe { z-index: 3; }
+.card > span { position: relative; }
 .card .head { display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1; }
-.card .icon { width: 21px; height: 21px; }
-.card .val { font: 700 21px/1 var(--display); font-variant-numeric: lining-nums; }
-.card .name { font: 700 13.500px/1.1 var(--display); }
-.card .name.long { font-size: 12px; letter-spacing: -.02em; }
-.card .bubbles { display: flex; gap: 2px; justify-content: center; min-height: 18px; --b: 18px; }
-.card .q { position: absolute; width: 17px; height: 17px; background: var(--society); }
-.q.tl { left: -1px; top: -1px; border-radius: 0 0 100% 0; } .q.tr { right: -1px; top: -1px; border-radius: 0 0 0 100%; }
-.q.bl { left: -1px; bottom: -1px; border-radius: 0 100% 0 0; } .q.br { right: -1px; bottom: -1px; border-radius: 100% 0 0 0; }
-.card.big { width: 214px; height: 186px; padding: 12px 12px 10px; }
+.card .icon { width: calc(var(--cell, 96px) * .22); height: calc(var(--cell, 96px) * .22); }
+.card .val { font: 700 calc(var(--cell, 96px) * .23)/1 var(--display); font-variant-numeric: lining-nums; }
+.card .name { font: 700 calc(var(--cell, 96px) * .137)/1.08 var(--display); }
+.card.big { width: 206px; height: 206px; padding: 19px 18px; gap: 9px; }
 .card.big .icon { width: 28px; height: 28px; }
 .card.big .val { font-size: 30px; }
 .card.big .name { font-size: 20px; letter-spacing: 0; }
 .card.big .fx { font-size: 12.500px; line-height: 1.32; }
-.card.big .bubbles { --b: 26px; gap: 5px; min-height: 0; }
-.card.big .q { width: 24px; height: 24px; }
+/* Képes lapok: fent a kép, a határán az ikon és az érték, alatta a név és a képesség. */
+.card.pic { display: block; padding: 0; --art: 55%; }
+.card.pic .art { position: absolute; inset: 0 0 auto; width: 100%; height: var(--art); object-fit: cover; }
+.card.pic .edges circle:not(.key) { stroke: var(--card); stroke-width: .9; }
+.card.pic .head { position: absolute; left: 50%; top: var(--art); transform: translate(-50%, -50%); background: var(--card); border: 1px solid var(--ink); border-radius: 99px; padding: .12em .5em; gap: 4px; }
+.card.pic .icon { width: calc(var(--cell, 96px) * .16); height: calc(var(--cell, 96px) * .16); }
+.card.pic .val { font-size: calc(var(--cell, 96px) * .17); }
+.card.pic .name { position: absolute; inset: calc(var(--art) + 9%) 7% 7%; display: grid; place-items: center; font-size: calc(var(--cell, 96px) * .125); line-height: 1; }
+.big.pic { width: 232px; height: 232px; }
+.card.pic.big { --art: 46%; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0; }
+.card.pic.big .art { object-position: 50% 10%; }
+.card.pic.big .icon { width: 20px; height: 20px; } .card.pic.big .val { font-size: 20px; }
+.card.pic.big .name { position: relative; inset: auto; display: block; margin: calc(46% + 12px) 8% 0; font-size: 17px; line-height: 1.1; }
+.card.pic.big .fx { margin: 0 9% 6%; font-size: 11.500px; line-height: 1.22; }
+.peek { position: fixed; z-index: 20; width: 232px; pointer-events: none; filter: drop-shadow(0 6px 18px #0006); } .peek p { margin: 0; padding: 8px 10px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.35; }
 
 /* ---- Asztal ---- */
 .boardwrap { overflow: auto; background: var(--board); border-radius: 6px; padding: 10px; }
@@ -91,11 +108,11 @@ select, input:not([type=radio]):not([type=checkbox]) { border: 1px solid #8b9484
 .cell.drop { isolation: isolate; }
 .drop.fit::before { background: #eef3df; border: 2px solid var(--ink); }
 .drop.fresh { font-size: 14px; font-weight: 400; color: #39432f; }
-.drop.fresh span { opacity: 0; } .drop.fresh:hover span, .drop.fresh:focus-visible span { opacity: 1; }
+.drop.fresh::before { background: #ffffff30; } .drop.fresh span { opacity: 0; } .drop.fresh:hover span, .drop.fresh:focus-visible span { opacity: 1; }
 .drop:hover::before, .drop:focus-visible::before { background: #fff; border: 2px solid var(--ink); }
 .seam {
   position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); transform: translate(-50%, -50%);
-  display: flex; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.500px #fff);
+  --b: calc(var(--cell) * .163); display: flex; pointer-events: none; z-index: 2;
 }
 .seam.broken { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--hot); color: var(--hot); font: 700 13px/16px var(--ui); justify-content: center; }
 
@@ -103,12 +120,15 @@ select, input:not([type=radio]):not([type=checkbox]) { border: 1px solid #8b9484
 #view-game.setup { display: grid; place-items: start center; padding: 28px 16px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px 28px; width: min(520px, 100%); }
 fieldset { border: 0; padding: 0; margin: 18px 0; } legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.pcount div { display: flex; } .pcount label { flex: 1; position: relative; } .pcount input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pcount span { display: block; text-align: center; padding: 8px 0; border: 1.500px solid var(--ink); margin-right: -1.500px; font: 700 18px var(--display); background: #fff; }
+.pcount input:checked + span { background: var(--ink); color: #fff; } .pcount input:focus-visible + span { outline: 3px solid #1f63c4; outline-offset: 2px; } .pcount label:hover input:not(:checked) + span { background: #dde2d3; }
 .prow { display: flex; gap: 8px; margin-bottom: 8px; } .prow input { flex: 1; min-width: 0; }
 .opts label { display: flex; gap: 8px; align-items: start; margin-bottom: 8px; } .opts input { margin-top: 5px; }
 .rounds { display: block; margin-bottom: 20px; font-weight: 600; } .rounds select { margin-left: 8px; }
 
 .playing { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto auto; gap: 12px; padding: 12px 16px; }
-.playing .board { --cell: clamp(84px, min((100vw - 392px) / 10, (100vh - 336px) / 6), 124px); }
+.playing .board { --cell: clamp(84px, min((100vw - 392px) / 10, (100vh - 384px) / 6), 124px); }
 .side { grid-row: 1 / 3; grid-column: 2; display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 90px); }
 .players { list-style: none; margin: 0; padding: 0; }
 .players li { display: flex; align-items: baseline; gap: 8px; padding: 5px 10px; border-radius: 4px; }
@@ -122,14 +142,14 @@ fieldset { border: 0; padding: 0; margin: 18px 0; } legend { font-weight: 600; p
 .ev.effect { border-left: 4px solid var(--hot); }
 .ev .pts { float: right; font: 700 19px/1 var(--display); color: var(--good); margin-left: 8px; } .ev .pts.bad { color: var(--hot); }
 .ev .sum { color: var(--ink-2); font-size: 12.500px; } .ev ul { margin: 4px 0 0; padding-left: 17px; }
-.tray { display: flex; gap: 20px; align-items: center; min-height: 194px; }
+.tray { display: flex; gap: 20px; align-items: center; min-height: 240px; }
 .hand { display: flex; gap: 12px; }
 .pick { border: 0; padding: 0; background: none; border-radius: 4px; transition: transform .12s; text-align: inherit; }
 .pick:hover:not(:disabled), .pick.on { transform: translateY(-5px); }
 .pick.on .card { outline: 3px solid var(--ink); }
 .pick:disabled { color: inherit; } .pick:disabled .card { filter: saturate(.5); opacity: .8; }
-.hint { max-width: 42ch; margin: 0; } .playing .hint b { font: 700 20px var(--display); }
-.msg p { margin: 0 0 12px; max-width: 70ch; } .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { max-width: 42ch; margin: 0; } .info { display: none; } .playing .hint > b { font: 700 20px var(--display); }
+.msg p { margin: 0 0 12px; max-width: 70ch; } .choose .hand { margin-bottom: 10px; } .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- Esszéíró ---- */
 #view-essay { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 24px; padding: 16px 20px 32px; align-items: start; }
@@ -151,24 +171,30 @@ fieldset { border: 0; padding: 0; margin: 18px 0; } legend { font-weight: 600; p
 
 /* ---- Kapcsolatok, szabályok ---- */
 #view-links, .rules { max-width: 1080px; margin: 0 auto; padding: 22px 20px 48px; }
-.ref { display: grid; grid-template-columns: 214px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+.ref { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
 table { border-collapse: collapse; width: 100%; } td, th { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
-tbody th { white-space: nowrap; } td.b { width: 56px; white-space: nowrap; }
+tbody th { white-space: nowrap; } td.b { width: 84px; } td.b div { display: flex; gap: 3px; }
 .rules { max-width: 860px; } .rules h2 { margin-top: 30px; } .rules h2:first-child { margin-top: 0; }
 .rules tbody th { width: 190px; }
-.fits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; --b: 34px; margin-bottom: 12px; }
-.fits p { margin: 0; } .fits span { font-size: 22px; margin: 0 6px; } .fits svg { vertical-align: middle; margin-bottom: 6px; }
+.fits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-bottom: 18px; }
+.fits p { margin: 0; } .demo { display: block; width: 130px; margin-bottom: 6px; }
 .scroll { overflow-x: auto; } .threads { font-size: 14px; min-width: 640px; } .threads tbody th { width: auto; }
 .sw { display: inline-block; width: 21px; height: 21px; border-radius: 50%; color: #fff; text-align: center; line-height: 21px; font-size: 13px; margin-right: 7px; }
 
+@media (min-width: 981px) and (max-height: 900px) { .playing .tray { position: sticky; bottom: 0; z-index: 5; padding: 8px 0; background: var(--page); } }
 @media (max-width: 980px) {
-  .playing { grid-template-columns: minmax(0, 1fr); } .playing .board { --cell: 84px; }
+  .playing { grid-template-columns: minmax(0, 1fr); } .playing .board { --cell: clamp(64px, calc((100vw - 70px) / 10), 84px); } .playing .board .card { padding: 4px; gap: 2px; } .playing .board .name { font-size: calc(var(--cell) * .148); }
   .side { grid-row: auto; grid-column: 1; max-height: none; order: 3; } .log { max-height: 300px; } .tray { order: 2; }
+  /* Kis ablakban a kéz az ablak alján marad, hogy a táblával együtt látszódjon. */
+  .playing .tray { position: sticky; bottom: 0; z-index: 5; min-height: 0; margin: 0 -16px; padding: 12px 16px 10px; background: var(--page); border-top: 2px solid var(--ink); gap: 14px; }
+  .hand { gap: 8px; flex: none; } .hand .card.big { width: 128px; height: 128px; padding: 14px 12px; gap: 6px; aspect-ratio: auto; }
+  .hand .card.big .fx { display: none; } .hand .card.big .name { font-size: 14px; } .hand .card.big .icon { width: 22px; height: 22px; } .hand .card.big .val { font-size: 24px; }
+  .playing .hint { font-size: 14px; line-height: 1.35; } .playing .hint > b { font-size: 17px; } .info { display: block; margin-top: 4px; color: var(--ink-2); font-size: 13px; }
   #view-essay { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .tray { flex-direction: column-reverse; align-items: stretch; gap: 10px; } .hand > * { flex: 1; min-width: 0; } .card.big { width: 100%; height: 218px; padding: 10px 8px; }
-  .card.big .name { font-size: 17px; } .ref { grid-template-columns: minmax(0, 1fr); } .focus .card.big { width: 214px; height: 186px; }
+  .tray { flex-direction: column-reverse; align-items: stretch; gap: 10px; } .card.big { width: 100%; height: auto; aspect-ratio: 1; padding: 14px 13px; gap: 5px; }
+  .card.big .name { font-size: 15px; } .card.big .icon { width: 20px; height: 20px; } .card.big .val { font-size: 22px; } .ref { grid-template-columns: minmax(0, 1fr); } .focus .card.big { width: 206px; }
   .rules tbody th { white-space: normal; width: 120px; } .paper { padding: 14px 16px; } tbody th { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

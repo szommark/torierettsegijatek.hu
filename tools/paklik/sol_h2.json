@@ -1,0 +1,304 @@
+[
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "I. (Hunyadi) Mátyás",
+   "fekete sereg",
+   "zsoldos",
+   "rendkívüli hadiadó",
+   "füstpénz"
+  ],
+  "B": [],
+  "plus": [
+   "I. (Hunyadi) Mátyás",
+   "zsoldos",
+   "rendkívüli hadiadó"
+  ],
+  "three": [
+   "fekete sereg"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Hunyadi János",
+   "szultán",
+   "1444"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "szekérvár",
+   "1443–44"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Corvina",
+   "1458–90",
+   "Visegrád"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Csehország",
+   "osztrák tartományok"
+  ],
+  "B": [],
+  "plus": [
+   "osztrák tartományok"
+  ],
+  "three": [
+   "Csehország"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "szekérvár",
+   "zsoldos",
+   "Csehország"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "Hunyadi János"
+  ],
+  "B": [
+   "I. (Hunyadi) Mátyás",
+   "kormányzó",
+   "szekérvár",
+   "zsoldos",
+   "1443–44",
+   "1456",
+   "Kolozsvár",
+   "Nándorfehérvár"
+  ],
+  "plus": [
+   "Hunyadi János"
+  ],
+  "three": [
+   "Nándorfehérvár",
+   "kormányzó",
+   "szekérvár"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "fekete sereg"
+  ],
+  "B": [
+   "szekérvár",
+   "füstpénz",
+   "Csehország",
+   "osztrák tartományok"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "füstpénz"
+  ],
+  "B": [
+   "fekete sereg",
+   "rendkívüli hadiadó",
+   "Kolozsvár"
+  ],
+  "plus": [
+   "füstpénz"
+  ],
+  "three": [
+   "rendkívüli hadiadó"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "I. (Hunyadi) Mátyás",
+   "1458–90"
+  ],
+  "B": [
+   "Szent Korona",
+   "Corvina",
+   "Visegrád",
+   "Kenyérmező",
+   "Csehország",
+   "osztrák tartományok"
+  ],
+  "plus": [
+   "Corvina",
+   "Szent Korona"
+  ],
+  "three": [
+   "I. (Hunyadi) Mátyás"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "szultán",
+   "janicsár"
+  ],
+  "B": [
+   "szpáhi",
+   "1453",
+   "Várna",
+   "Nándorfehérvár",
+   "Oszmán Birodalom"
+  ],
+  "plus": [
+   "szpáhi",
+   "1453"
+  ],
+  "three": [
+   "szultán"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "Kolozsvár"
+  ],
+  "B": [
+   "I. (Hunyadi) Mátyás",
+   "Hunyadi János",
+   "füstpénz",
+   "Kenyérmező"
+  ],
+  "plus": [
+   "Kolozsvár"
+  ],
+  "three": [
+   "I. (Hunyadi) Mátyás"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "Oszmán Birodalom"
+  ],
+  "B": [
+   "szpáhi",
+   "Corvina",
+   "1443–44",
+   "1453",
+   "Nándorfehérvár",
+   "Kenyérmező"
+  ],
+  "plus": [
+   "Kenyérmező"
+  ],
+  "three": [
+   "Oszmán Birodalom"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "I. (Hunyadi) Mátyás",
+   "Szent Korona"
+  ],
+  "B": [
+   "kormányzó",
+   "1458–90",
+   "osztrák tartományok"
+  ],
+  "plus": [
+   "I. (Hunyadi) Mátyás"
+  ],
+  "three": [
+   "1458–90"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "janicsár",
+   "1456"
+  ],
+  "B": [
+   "szultán",
+   "1453",
+   "Nándorfehérvár"
+  ],
+  "plus": [
+   "1456",
+   "szultán"
+  ],
+  "three": [
+   "Nándorfehérvár",
+   "janicsár"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "1443–44",
+   "Várna"
+  ],
+  "B": [
+   "Hunyadi János",
+   "1444",
+   "Oszmán Birodalom"
+  ],
+  "plus": [
+   "1443–44",
+   "1444"
+  ],
+  "three": [
+   "Hunyadi János",
+   "Várna"
+  ]
+ }
+]

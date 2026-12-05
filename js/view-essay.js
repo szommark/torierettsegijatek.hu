@@ -43,7 +43,7 @@
           `<button class="chip${held === c.id ? ' on' : ''}${res.placed.includes(c.id) ? ' used' : ''}" data-chip="${c.id}" draggable="true" aria-pressed="${held === c.id}">${icon(c.cat)}${esc(c.name)}</button>`).join('')).join('')}</div>
         <p class="hint">${held ? `<b>${esc(byId[held].name)}</b>: válassz neki helyet${find(held) ? ', vagy <button class="quiet" data-act="remove">vedd le az asztalról</button>' : '.'}`
           : 'Válassz egy lapot, majd egy helyet. Egy sor egy bekezdés. Az egymás alatti lapok kötik össze a bekezdéseket.'}</p>
-        <div class="boardwrap"><div class="board" style="--cols:${cols};--rows:${rows}">${cells}${seams((x, y) => st.grid[y][x], cols, rows, { breaks: true })}</div></div>
+        <div class="boardwrap"><div class="board" style="--cols:${cols};--rows:${rows}">${cells}${seams((x, y) => st.grid[y][x], cols, rows, { breaks: true, points: false })}</div></div>
       </div>
       <div class="paper">
         <div class="bar"><label><input type="checkbox" id="detailed"${st.detailed ? ' checked' : ''}> Részletes szöveg</label>
@@ -95,11 +95,11 @@
   });
   root.addEventListener('dragstart', e => {
     const b = e.target.closest?.('[data-chip],[data-id]');
-    if (b) e.dataTransfer.setData('text/plain', b.dataset.chip || b.dataset.id);
+    if (b) e.dataTransfer.setData('application/x-tori-lap', b.dataset.chip || b.dataset.id);
   });
   root.addEventListener('dragover', e => { if (e.target.closest('.cell,.chips')) e.preventDefault(); });
   root.addEventListener('drop', e => {
-    const id = e.dataTransfer.getData('text/plain'), c = e.target.closest('.cell');
+    const id = e.dataTransfer.getData('application/x-tori-lap'), c = e.target.closest('.cell');
     if (!byId[id]) return;
     e.preventDefault();
     if (c) put(id, +c.dataset.x, +c.dataset.y); else if (e.target.closest('.chips')) remove(id);

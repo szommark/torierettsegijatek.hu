@@ -1,0 +1,248 @@
+[
+ {
+  "kind": "clique",
+  "slot": -1,
+  "flip": 0,
+  "A": [
+   "I. (Nagy) Lajos",
+   "Képes Krónika",
+   "Visegrád"
+  ],
+  "B": [],
+  "plus": [
+   "I. (Nagy) Lajos"
+  ],
+  "three": [
+   "Képes Krónika"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": -1,
+  "flip": 0,
+  "A": [
+   "aranyforint",
+   "regálé",
+   "kapuadó"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "I. (Anjou) Károly",
+   "1335",
+   "Visegrád",
+   "Lengyelország"
+  ],
+  "B": [],
+  "plus": [
+   "1335"
+  ],
+  "three": [
+   "Lengyelország",
+   "Visegrád"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "I. (Nagy) Lajos",
+   "fő- és köznemesség",
+   "sarkalatos nemesi jogok",
+   "kilenced",
+   "1351"
+  ],
+  "B": [],
+  "plus": [
+   "1351"
+  ],
+  "three": [
+   "sarkalatos nemesi jogok",
+   "I. (Nagy) Lajos",
+   "kilenced"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Luxemburgi Zsigmond",
+   "bandérium",
+   "végvár",
+   "1396",
+   "Nikápoly"
+  ],
+  "B": [],
+  "plus": [
+   "Nikápoly"
+  ],
+  "three": [
+   "Luxemburgi Zsigmond",
+   "1396"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "bányaváros",
+   "aranyforint",
+   "regálé"
+  ],
+  "B": [],
+  "plus": [
+   "bányaváros"
+  ],
+  "three": [
+   "regálé"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Szent Korona",
+   "1301",
+   "1308"
+  ],
+  "B": [],
+  "plus": [
+   "1301"
+  ],
+  "three": [
+   "1308"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 1,
+  "flip": 0,
+  "A": [
+   "I. (Nagy) Lajos",
+   "perszonálunió",
+   "Lengyelország"
+  ],
+  "B": [],
+  "plus": [
+   "I. (Nagy) Lajos",
+   "Lengyelország"
+  ],
+  "three": [
+   "perszonálunió"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 1,
+  "flip": 0,
+  "A": [
+   "mezőváros",
+   "kapuadó",
+   "kilenced"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "Szent Korona-tan"
+  ],
+  "B": [
+   "Luxemburgi Zsigmond",
+   "fő- és köznemesség",
+   "sarkalatos nemesi jogok",
+   "Szent Korona"
+  ],
+  "plus": [
+   "Szent Korona"
+  ],
+  "three": [
+   "Szent Korona-tan"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "bandérium"
+  ],
+  "B": [
+   "I. (Anjou) Károly",
+   "fő- és köznemesség",
+   "1396"
+  ],
+  "plus": [
+   "bandérium"
+  ],
+  "three": [
+   "fő- és köznemesség"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "I. (Anjou) Károly"
+  ],
+  "B": [
+   "I. (Nagy) Lajos",
+   "fő- és köznemesség",
+   "bányaváros",
+   "Szent Korona",
+   "bandérium",
+   "Képes Krónika",
+   "aranyforint",
+   "regálé",
+   "kapuadó",
+   "1301",
+   "1308"
+  ],
+  "plus": [
+   "I. (Anjou) Károly"
+  ],
+  "three": [
+   "kapuadó",
+   "1308",
+   "aranyforint"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "Luxemburgi Zsigmond"
+  ],
+  "B": [
+   "I. (Nagy) Lajos",
+   "szabad királyi város",
+   "perszonálunió",
+   "Szent Korona",
+   "Szent Korona-tan",
+   "végvár"
+  ],
+  "plus": [
+   "szabad királyi város",
+   "végvár"
+  ],
+  "three": [
+   "Luxemburgi Zsigmond"
+  ]
+ }
+]

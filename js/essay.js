@@ -11,13 +11,11 @@
   const OPENERS = ['Az előző gondolathoz kapcsolódik, hogy ', 'Mindezzel összefügg, hogy ', 'Ennek hátteréhez tartozik, hogy '];
   const ASIDES = ['Fontos összefüggés az is, hogy ', 'Ide tartozik az is, hogy ', 'Érdemes kiemelni azt is, hogy '];
 
-  // Tulajdonnévvel kezdődő mondat nagybetűs marad a „hogy” után is.
-  const PROPER = /^(Athén|Kr\.|Nagy Sándor|Kleiszthenész|Periklész|Platón|Arisztotelész|Hérodotosz|Alexandria)/;
-  const lower = s => (PROPER.test(s) ? s : s[0].toLocaleLowerCase('hu') + s.slice(1));
-
   function generate(deck, grid, detailed = true) {
     const byId = Object.fromEntries(deck.cards.map(c => [c.id, c]));
     const used = new Set(), paragraphs = [];
+    // Tulajdonnévvel kezdődő mondat nagybetűs marad a „hogy” után is.
+    const lower = s => (/^\d/.test(s) || deck.proper.test(s) ? s : s[0].toLocaleLowerCase('hu') + s.slice(1));
     let links = 0, breaks = 0, opener = 0, aside = 0;
     const linkOf = (a, b) => {
       if (!a || !b) return null;

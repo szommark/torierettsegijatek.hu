@@ -1,6 +1,6 @@
 /* Játéknézet: beállítás, asztal, kéz, célpontválasztás, gépi játékosok. */
 (function () {
-  const { deck, byId, esc, icon, cardHTML, seams } = UI;
+  const { deck, byId, esc, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect } = UI;
   const R = Engine.RULES;
   const root = document.getElementById('view-game');
   const BOT_DELAY = 1300;
@@ -12,11 +12,11 @@
   let notice = '';
   let animated = null;     // az utoljára animált lerakás
   const setup = {
-    players: [
-      { name: 'Játékos 1', bot: false }, { name: 'Gép 1', bot: true }, { name: 'Gép 2', bot: true }, { name: 'Gép 3', bot: true }
-    ],
-    rounds: 1, exam: false
+    // Minden férőhelynek van neve és típusa; a játékba az első "count" darab kerül.
+    seats: Array.from({ length: R.maxPlayers }, (_, i) => ({ name: (i ? 'Gép ' : 'Játékos ') + (i + 1), bot: i > 0 })),
+    count: 4, rounds: 1, exam: false
   };
+  let quitAsked = false;   // az Új játék gomb egyszer rákérdez
 
   // ---------- Beállítás ----------
   function renderSetup() {
@@ -24,15 +24,17 @@
     root.innerHTML = `
       <form class="panel" id="setupForm">
         <h2>Új játék</h2>
-        <p>Kapcsold össze a lapokat úgy, hogy összefüggő történelmi csoportok jöjjenek létre. ${R.minPlayers}–${R.maxPlayers} játékos, egy képernyőn.</p>
-        <fieldset><legend>Játékosok</legend>
-          ${setup.players.map((p, i) => `<div class="prow">
+        <p>Kapcsold össze a lapokat úgy, hogy összefüggő történelmi csoportok jöjjenek létre. Mindenki ugyanazon a képernyőn játszik.</p>
+        <label class="rounds">Témakör ${deckSelect()}</label>
+        <fieldset class="pcount"><legend>Játékosok száma</legend><div>
+          ${Array.from({ length: R.maxPlayers - R.minPlayers + 1 }, (_, i) => R.minPlayers + i).map(n => `<label><input type="radio" name="count" value="${n}"${n === setup.count ? ' checked' : ''}><span>${n}</span></label>`).join('')}
+        </div></fieldset>
+        <fieldset><legend>Ki játszik?</legend>
+          ${setup.seats.slice(0, setup.count).map((p, i) => `<div class="prow">
             <input aria-label="${i + 1}. játékos neve" data-i="${i}" name="name" value="${esc(p.name)}" maxlength="16" required>
             <select aria-label="${i + 1}. játékos típusa" data-i="${i}" name="bot">
               <option value="0"${p.bot ? '' : ' selected'}>Ember</option><option value="1"${p.bot ? ' selected' : ''}>Gép</option></select>
-            ${setup.players.length > R.minPlayers ? `<button type="button" class="quiet" data-del="${i}" aria-label="${esc(p.name)} törlése">Törlés</button>` : ''}
           </div>`).join('')}
-          ${setup.players.length < R.maxPlayers ? '<button type="button" class="quiet" id="addP">Játékos hozzáadása</button>' : ''}
         </fieldset>
         <fieldset class="opts"><legend>Játékmód</legend>
           <label><input type="radio" name="exam" value="0"${setup.exam ? '' : ' checked'}> <span><b>Tanuló</b><br>A buborékok és a lehetséges helyek látszanak.</span></label>
@@ -45,9 +47,10 @@
     const form = root.querySelector('form');
     form.oninput = e => {
       const { name, value, dataset } = e.target;
-      if (name === 'name') setup.players[dataset.i].name = value;
+      if (name === 'count') { setup.count = +value; renderSetup(); root.querySelector('input[name=count]:checked').focus(); return; }
+      if (name === 'name') setup.seats[dataset.i].name = value;
       if (name === 'bot') {
-        const p = setup.players[dataset.i], n = +dataset.i + 1;
+        const p = setup.seats[dataset.i], n = +dataset.i + 1;
         p.bot = value === '1';
         // Az alapértelmezett név kövesse a típust; a beírt név megmarad.
         if (/^(Gép|Játékos) [0-9]+$/.test(p.name)) {
@@ -58,18 +61,10 @@
       if (name === 'exam') setup.exam = value === '1';
       if (name === 'rounds') setup.rounds = +value;
     };
-    form.onclick = e => {
-      if (e.target.id === 'addP') {
-        const used = setup.players.map(p => p.name);
-        let n = 1; while (used.includes('Gép ' + n)) n++;
-        setup.players.push({ name: 'Gép ' + n, bot: true }); renderSetup();
-      }
-      if (e.target.dataset.del) { setup.players.splice(+e.target.dataset.del, 1); renderSetup(); }
-    };
     form.onsubmit = e => {
       e.preventDefault();
-      s = Engine.createGame({ deck, players: setup.players.map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam });
-      selected = revealed = null; notice = '';
+      s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam });
+      selected = revealed = null; notice = ''; quitAsked = false;
       render(); next();
     };
   }
@@ -90,28 +85,43 @@
     const cn = id => `<b>${esc(byId[id].name)}</b>`;
     if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.</p>`;
     if (e.type === 'play') {
-      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kultúra', p.culture], ['szerkezet', p.structure], ['csoportbónusz', p.attach]]
+      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['kultúra', p.culture], ['szerkezet', p.structure], ['vonzáskör', p.hub], ['képesség', p.power]]
         .filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' + ');
       const facts = p.links.map(l => Engine.linkText(deck, e.card, l.id)).map(t => `<li>${esc(t)}</li>`).join('');
       return `<p class="pts">+${p.total}</p><p>${who}: ${cn(e.card)}${p.links.length ? '' : ' (új csoport)'}</p>
         ${parts ? `<p class="sum">${parts}</p>` : ''}${facts ? `<ul>${facts}</ul>` : `<ul><li>${esc(byId[e.card].def)}</li></ul>`}`;
     }
     if (e.type === 'wrong') return `<p class="pts bad">−${R.wrongPenalty}</p><p>${who}: ${cn(e.card)} nem illeszkedik ide: ${e.bad.map(cn).join(', ')}.</p>`;
-    if (e.type === 'shield') return `<p>${who} pajzsot kapott. A következő ellene irányuló hatás nem érvényesül.</p>`;
-    if (e.type === 'extra') return `<p>${who} a napidíj miatt még egy lapot játszik ki.</p>`;
-    if (e.type === 'reform') return '<p>Területi reform: mindenki átadott egy véletlen lapot a következő játékosnak.</p>';
-    if (e.type === 'skipped') return `<p>${who} kimarad${e.drew ? ', csak lapot húz' : ''}.</p>`;
+    const fx = e.effect ? `<b>${deck.effects[e.effect].name}</b> (${who}): ` : '';
+    const gain = n => (n ? `<p class="pts">+${n}</p>` : '');
+    if (e.type === 'shield') return `<p>${fx}pajzsot kapott. A következő ellene irányuló hatás nem érvényesül${e.counter ? ', és a támadó kimarad' : ''}.</p>`;
+    if (e.type === 'immune') return `<p>${fx}a következő köréig semmilyen hatás nem érheti.</p>`;
+    if (e.type === 'extra') return `<p>${fx}még egy lapot játszik ki.</p>`;
+    if (e.type === 'pass') return `<p>${fx}mindenki átadta a lapját a következő játékosnak.</p>`;
+    if (e.type === 'refresh') return `<p>${fx}mindenki a pakli aljára tette a lapját, és újat húzott.</p>`;
+    if (e.type === 'lowest') return `<p>${fx}${e.shown.map(q => `${name(q.p)}: ${cn(q.card)} (${q.v})`).join(', ')}. ${e.target == null ? 'Holtverseny, senki sem esik ki.'
+      : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}.`}</p>`;
+    if (e.type === 'top') return `<p>${fx}megnézte a pakli felső lapjait${e.keep ? ', és egyet kézbe vett' : ''}.</p>`;
+    if (e.type === 'take') return `<p>${fx}${cn(e.took)} az asztalról a kezébe került.</p>`;
+    if (e.type === 'reuse') return `${gain(e.pts)}<p>${fx}${cn(e.used)} képességét használja.</p>`;
+    if (e.type === 'move') return `${gain(e.p.total)}<p>${fx}${cn(e.moved)} új helyre került.</p>`;
+    if (e.type === 'hire') return `<p class="pts bad">−${e.cost}</p><p>${fx}+${e.n} erőt vett.</p>`;
+    if (e.type === 'dropped') return `<p>${who}: ${cn(e.card)} nem politikai lap mellett volt, ezért a pakli aljára került, és újat húzott helyette.</p>`;
+    if (e.type === 'skipped') return `<p>${who} kimarad.</p>`;
     if (e.type === 'stuck') return `<p>${who} egyik lapja sem tehető le, ezért ${cn(e.card)} kikerül a játékból.</p>`;
     if (e.type === 'roundover' || e.type === 'over') return '<p>Vége a fordulónak.</p>';
     if (e.type === 'effect') {
-      const t = `<b>${name(e.target)}</b>`, fx = deck.effects[e.effect].name;
-      const duel = e.shown ? `${e.power} az erő, ${t} legerősebb lapja ${cn(e.shown)} (${e.def}). ` : e.power ? `${e.power} az erő. ` : '';
+      const t = `<b>${name(e.target)}</b>`, loser = e.loser == null ? t : `<b>${name(e.loser)}</b>`;
+      const duel = (e.power != null ? `${e.power} az erő. ` : '') + (e.mine ? `${who} lapja ${cn(e.mine)} (${e.own}). ` : '') + (e.broke ? `${t} pajzsa elveszett. ` : '')
+        + (e.shown ? `${t} lapja ${cn(e.shown)}${e.def == null ? '' : ` (${e.def})`}. ` : '');
       const end = {
-        shield: `${t} pajzsa kivédte.`, swap: `${who} és ${t} lapot cserélt.`,
-        exile: `${e.dropped ? `${cn(e.dropped)} a pakli aljára került, és ` : ''}${t} a következő körében csak lapot húz.`,
-        skip: `${t} a következő körében csak lapot húz.`, out: `${t} kiesett a fordulóból.`, held: `${t} kivédte.`
+        shield: `${t} pajzsa kivédte${e.counter ? `, és ${who} kimarad a következő köréből` : ''}.`, swap: `${who} és ${t} lapot cserélt.`,
+        exile: `${e.dropped ? `${cn(e.dropped)} a pakli aljára került, ` : ''}${t} kimarad a következő köréből.`,
+        skip: `${loser} kimarad a következő köréből.`, out: `${loser} kiesett a fordulóból.`,
+        held: e.mine ? 'Döntetlen, nem történik semmi.' : `${t} kivédte${e.self ? `, ezért ${who} kimarad a következő köréből` : ''}.`,
+        stolen: `${who} elvette ${t} lapját.`, missed: `${t} lapjára nem érvényes.`, looked: `${who} megnézte ${t} lapját.`, ally: `${who} és ${t} szövetséges lett, egyiküket sem érheti hatás.`
       }[e.result];
-      return `<p><b>${fx}</b> (${who}): ${duel}${end}</p>`;
+      return `<p>${fx}${duel}${end}</p>`;
     }
     return '';
   }
@@ -127,15 +137,41 @@
       const b = s.board[Engine.key(x, y)], pos = `style="--x:${x};--y:${y}"`;
       if (b) {
         const last = lastPlay && lastPlay.type === 'play' && lastPlay.x === x && lastPlay.y === y;
-        h += `<div class="cell filled${last ? ' last' + (fresh ? ' drop-in' : '') : ''}" ${pos} title="${esc(byId[b.id].def)}">${cardHTML(b.id, { hideBubbles: s.exam })}</div>`;
+        h += `<div class="cell filled${last ? ' last' + (fresh ? ' drop-in' : '') : ''}" ${pos} data-id="${b.id}"${s.exam ? ' data-hide' : ''}>${cardHTML(b.id, { hideBubbles: s.exam })}</div>`;
       } else if (mine) {
         const p = Engine.preview(s, selected, x, y);
         if (s.exam) h += `<button class="cell drop" ${pos} data-x="${x}" data-y="${y}" aria-label="${y + 1}. sor, ${x + 1}. oszlop"></button>`;
         else if (p.ok) h += `<button class="cell drop ${p.links.length ? 'fit' : 'fresh'}" ${pos} data-x="${x}" data-y="${y}"
-          aria-label="${y + 1}. sor, ${x + 1}. oszlop: ${p.total} pont${p.links.length ? '' : ', új csoport'}"><span>+${p.total}</span></button>`;
+          aria-label="${y + 1}. sor, ${x + 1}. oszlop: ${p.total} pont${p.links.length ? '' : ', új csoport'}"><span>+${p.total}</span></button>${pairSeams(selected, x, y, p.links)}`;
       }
     }
     return h + seams((x, y) => (s.board[Engine.key(x, y)] || {}).id, R.cols, R.rows);
+  }
+
+  /** Döntés a kijátszott lap képességéről. Az értékek a s.pending.options indexei. */
+  function chooseHTML() {
+    const pd = s.pending, fx = deck.effects[pd.effect];
+    const box = (title, text, inner) => `<div class="msg choose"><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}${inner}</div>`;
+    const btns = list => `<div class="btns">${list.map(([i, label, quiet]) => `<button${quiet ? '' : ' class="primary"'} data-choice="${i}">${label}</button>`).join('')}</div>`;
+    const big = id => cardHTML(id, { big: true, hideBubbles: s.exam });
+    const pick = ids => `<div class="hand">${ids.map(id => `<button class="pick" data-choice="${pd.options.indexOf(id)}">${big(id)}</button>`).join('')}</div>`;
+    const cards = pd.options.filter(Boolean), none = pd.options.indexOf(null);
+    switch (pd.step) {
+      case 'target': return box(`${fx.name}: kit választasz?`, pd.second ? `Győztél, ezért még egy ellenfelet megtámadhatsz ${pd.power}-es erővel.` : `${fxText(fx)}${pd.power == null ? '' : ` Most az erőd ${pd.power}.`}`,
+        btns(pd.options.map((id, i) => [i, `${name(id)} (${[s.players[id].score + ' pont', s.players[id].shield && 'pajzs'].filter(Boolean).join(', ')})`])));
+      case 'hire': return box(`${fx.name}: fizetsz zsoldot?`, '', btns(pd.options.map((n, i) => [i, n ? `${n * R.hirePrice} pontért ${pd.power + n}-es erő` : `Nem fizetek, marad ${pd.power}-es erő`, !n])));
+      case 'keep': return box('Melyik lapot veszed kézbe?', '', pick(cards));
+      case 'order': return box(pd.picked.length ? 'Melyik legyen a következő?' : 'Melyik lap legyen a pakli tetején?', '', pick(cards));
+      case 'take': return box('Melyik királyt veszed kézbe?', '', pick(cards) + btns([[none, 'Egyiket sem', true]]));
+      case 'reuse': return box('Melyik lap képességét használod?', '', pick(cards));
+      case 'move': {
+        const at = o => (o.x < pd.x ? 'bal oldalra' : o.x > pd.x ? 'jobb oldalra' : o.y < pd.y ? 'fölé' : 'alá');
+        const first = pd.options.map((o, i) => [o, i]).filter(([o], i) => o && pd.options.findIndex(q => q && q.id === o.id) === i);
+        return box('Melyik lapot teszed ide?', fxText(fx), btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)}, ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
+      }
+      case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
+      case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
+    }
   }
 
   function handHTML() {
@@ -147,21 +183,20 @@
         <div class="btns">${s.phase === 'over' ? '<button class="primary" data-act="again">Új játék</button>' : '<button class="primary" data-act="round">Következő forduló</button>'}
         <button data-act="essay">Esszé ebből az asztalból</button></div></div>`;
     }
-    if (s.phase === 'target' && !c.bot) {
-      const fx = deck.effects[s.pending.effect];
-      return `<div class="msg"><h2>${fx.name}: kit választasz?</h2><p>${fx.text}${s.pending.effect === 'parancs' ? ` Most az ereje ${s.pending.power}.` : ''}</p><div class="btns">
-        ${s.pending.options.map(i => `<button class="primary" data-target="${i}">${name(i)} (${s.players[i].score} pont${s.players[i].shield ? ', pajzs' : ''})</button>`).join('')}</div></div>`;
-    }
+    if (s.phase === 'choose' && !c.bot) return chooseHTML();
     const v = viewer();
     if (!v && !c.bot) return `<div class="msg"><h2>${esc(c.name)} következik</h2><p>Add át a gépet, hogy más ne lássa a lapokat.</p><div class="btns"><button class="primary" data-act="reveal">Mutasd a lapjaimat</button></div></div>`;
     if (!v) return `<div class="msg"><h2>${esc(c.name)} gondolkodik…</h2></div>`;
     const my = v === c && s.phase === 'play';
+    const fits = my && selected && !s.exam && Engine.legalMoves(s, selected).some(m => m.p.links.length);
     const hint = notice || (v.out ? 'Kiestél ebből a fordulóból. A pontjaid megmaradnak.'
       : !my ? `${esc(c.name)} gondolkodik…`
-        : selected ? (s.exam ? 'Válassz helyet az asztalon. Minden érintkező lapnak illeszkednie kell.' : 'Válassz helyet az asztalon. A szám a pontodat mutatja.')
+        : selected ? (s.exam ? 'Válassz helyet az asztalon. Minden érintkező lapnak illeszkednie kell.' : fits ? 'Tedd egy bekeretezett helyre. A szám a pontodat mutatja.'
+          : Object.keys(s.board).length ? 'Ez a lap most egyik kint lévő laphoz sem illik. Válaszd a másikat, vagy kezdj vele új csoportot egy világos helyen.'
+            : 'Kezdj vele új csoportot: kattints bármelyik helyre.')
           : 'Válassz egy lapot a kezedből.');
     return `<div class="hand">${v.hand.map(id => `<button class="pick${selected === id ? ' on' : ''}" data-card="${id}" draggable="${my}" ${my ? '' : 'disabled'} aria-pressed="${selected === id}">${cardHTML(id, { big: true, hideBubbles: s.exam })}</button>`).join('')}</div>
-      <p class="hint" role="status"><b>${my ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}</p>`;
+      <p class="hint" role="status"><b>${my ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}${my && selected ? `<span class="info">${effectHTML(selected)}</span>` : ''}</p>`;
   }
 
   function render() {
@@ -173,13 +208,14 @@
       <aside class="side">
         <ol class="players">${s.players.map((p, i) => `<li class="${i === s.current && !ended ? 'now' : ''}${p.out ? ' out' : ''}">
           <span class="pn">${esc(p.name)}</span>
-          <span class="st">${p.out ? 'kiesett' : [p.skip && 'kimarad', p.shield && 'pajzs'].filter(Boolean).join(', ')}</span>
+          <span class="st">${p.out ? 'kiesett' : [p.skip && 'kimarad', p.shield && 'pajzs', p.immune != null && 'védett'].filter(Boolean).join(', ')}</span>
           <span class="sc">${p.score}</span></li>`).join('')}</ol>
-        <p class="meta"><span>Forduló: ${s.round}/${s.rounds}</span><span>Pakli: ${s.draw.length} lap</span><button class="quiet" data-act="quit">Kilépés</button></p>
+        <p class="meta"><span>Forduló: ${s.round}/${s.rounds}</span><span>Pakli: ${s.draw.length} lap</span><button class="quiet" data-act="quit">${quitAsked ? 'Biztos? A parti elvész.' : 'Új játék'}</button></p>
         <div class="log" aria-live="polite">${s.log.slice(-14).reverse().map((e, i) => `<div class="ev ${e.type}${i ? '' : ' new'}">${logHTML(e)}</div>`).join('')}</div>
       </aside>
       <div class="tray">${handHTML()}</div>`;
     root.querySelector('.boardwrap').scrollLeft = scroll;
+    root.querySelector('.choose')?.scrollIntoView({ block: 'nearest' });
   }
 
   // ---------- Vezérlés ----------
@@ -187,7 +223,7 @@
     clearTimeout(timer);
     if (!s || s.phase === 'over' || s.phase === 'roundover' || !cur().bot) return;
     timer = setTimeout(() => {
-      if (s.phase === 'target') Engine.chooseTarget(s, Engine.botTarget(s));
+      if (s.phase === 'choose') Engine.choose(s, Engine.botChoose(s));
       else { const m = Engine.botMove(s); Engine.play(s, m.cardId, m.x, m.y); }
       render(); next();
     }, BOT_DELAY);
@@ -211,15 +247,18 @@
     const d = b.dataset;
     if (d.card) { selected = selected === d.card ? null : d.card; notice = ''; render(); root.querySelector(`[data-card="${d.card}"]`)?.focus(); }
     else if (d.x) place(+d.x, +d.y);
-    else if (d.target) {
-      const who = s.current;
-      Engine.chooseTarget(s, +d.target);
+    else if (d.choice) {
+      const who = s.current, i = +d.choice, o = s.pending.options[i];
+      Engine.choose(s, s.pending.step === 'move' && o ? i : o);
       if (s.current !== who) revealed = null;
       render(); next();
     } else if (d.act === 'reveal') { revealed = s.current; render(); }
     else if (d.act === 'round') { Engine.startRound(s); revealed = selected = null; render(); next(); }
     else if (d.act === 'again') { s = null; renderSetup(); }
-    else if (d.act === 'quit') { if (confirm('Biztosan kilépsz? A parti állása elvész.')) { clearTimeout(timer); s = null; renderSetup(); } }
+    else if (d.act === 'quit') {
+      if (quitAsked) { clearTimeout(timer); s = null; renderSetup(); window.scrollTo(0, 0); }
+      else { quitAsked = true; b.textContent = 'Biztos? A parti elvész.'; setTimeout(() => { quitAsked = false; const q = root.querySelector('[data-act=quit]'); if (q) q.textContent = 'Új játék'; }, 4000); }
+    }
     else if (d.act === 'essay') EssayView.fromBoard(s.board);
   });
 
@@ -227,7 +266,7 @@
   root.addEventListener('dragstart', e => {
     const b = e.target.closest?.('[data-card]');
     if (!b) return;
-    e.dataTransfer.setData('text/plain', b.dataset.card);
+    e.dataTransfer.setData('application/x-tori-lap', b.dataset.card);
     selected = b.dataset.card; notice = '';
     // A húzott elem nem törlődhet a DOM-ból, ezért csak az asztalt rajzoljuk újra.
     setTimeout(() => { const el = root.querySelector('.board'); if (el) el.innerHTML = boardHTML(); });
@@ -239,5 +278,6 @@
   });
   root.addEventListener('dragend', () => { if (s) render(); });
 
+  window.GameView = { running: () => !!s && s.phase !== 'over' };
   renderSetup();
 })();

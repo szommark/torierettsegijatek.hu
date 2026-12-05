@@ -1,6 +1,9 @@
 /* Közös rajzoló: ikonok, buborékok, kártyák, illesztések. */
 (function () {
-  const deck = window.DECKS.gorogorszag;
+  // A pakli a címsorból jön: ?pakli=anjouk
+  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak'];
+  const wanted = new URLSearchParams(location.search).get('pakli');
+  const deck = window.DECKS[ORDER.includes(wanted) ? wanted : ORDER[0]];
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c]));
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
@@ -18,45 +21,87 @@
   };
   const icon = cat => `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
 
-  // ---- Buborékok: a pötty pontosan belefér a gyűrűbe ----
-  const SIZE_NAME = { ring: 'gyűrű', dot: 'pötty', disc: 'korong' };
-  function bubble(token) {
-    const [t, size] = token.split(':'), th = deck.threads[t];
-    const txt = (fs, fill) => `<text x="12" y="${12 + fs * 0.36}" font-size="${fs}" fill="${fill}">${th.letter}</text>`;
-    const shape = size === 'ring' ? `<circle cx="12" cy="12" r="8.75" fill="none" stroke="${th.color}" stroke-width="4"/>${txt(9, th.color)}`
-      : size === 'dot' ? `<circle cx="12" cy="12" r="6.6" fill="${th.color}"/>${txt(9, '#fff')}`
-        : `<circle cx="12" cy="12" r="10.750" fill="${th.color}"/>${txt(13, '#fff')}`;
-    return `<svg class="bubble" viewBox="0 0 24 24" role="img" aria-label="${th.name} ${SIZE_NAME[size]}"><title>${th.name}: ${SIZE_NAME[size]}</title>${shape}</svg>`;
-  }
-  /** Összeillesztett buborék két lap határán. */
-  function joined(m) {
-    const th = deck.threads[m.thread];
-    const inner = m.kind === 'star'
-      ? `<circle cx="12" cy="12" r="8.750" fill="#fff" stroke="${th.color}" stroke-width="4"/><circle cx="12" cy="12" r="5.200" fill="${th.color}"/>`
-      : `<circle cx="12" cy="12" r="10.750" fill="${th.color}"/><text x="12" y="16.700" font-size="13" fill="#fff">${th.letter}</text>`;
-    return `<svg class="bubble" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+  // ---- Buborékok: félkörök az oldalakon, negyedkörök a sarkokban ----
+  // Minden méret a lap oldalának százaléka, így képernyőn és papíron is ugyanott van.
+  const GEO = { pitch: 15.3, r: 7, corner: 11 };
+  const along = slot => 50 + GEO.pitch * slot;
+
+  /** A lap szélére rajzolt fél buborékok. */
+  function edges(c, hide) {
+    let h = '';
+    for (const t of c.tokens) {
+      const th = deck.threads[t.thread];
+      if (t.corner) {
+        // Minden sarokban a teljes kör számának egy negyede van: csak négy lap közepén olvasható.
+        for (const [x, y] of [[0, 0], [100, 0], [0, 100], [100, 100]]) h += `<circle cx="${x}" cy="${y}" r="${GEO.corner}" fill="${th.color}"/><text class="five" x="${x}" y="${y + 6.1}">${Engine.RULES.structureBonus[4]}</text>`;
+        continue;
+      }
+      if (hide) continue;
+      for (const side of 'NESW') {
+        const p = along(Engine.slotOn(t, side)), d = 3.3; // d: a betű távolsága a lap szélétől
+        const [x, y, lx, ly] = { N: [p, 0, p, d], S: [p, 100, p, 100 - d], W: [0, p, d, p], E: [100, p, 100 - d, p] }[side];
+        // A kiemelt párok félkörén betű helyett "+" vagy "3" áll, sötét kerettel.
+        h += t.mark ? `<circle class="key" cx="${x}" cy="${y}" r="${GEO.r}" fill="${th.color}"/><text class="key" x="${lx}" y="${ly + 2.4}">${t.mark}</text>`
+          : `<circle cx="${x}" cy="${y}" r="${GEO.r}" fill="${th.color}"/><text x="${lx}" y="${ly + 1.9}">${th.letter}</text>`;
+      }
+    }
+    const names = hide ? '' : [...new Set(c.tokens.map(t => deck.threads[t.thread].name))].join(', ');
+    return `<svg class="edges" viewBox="0 0 100 100" ${names ? `role="img" aria-label="Buborékok: ${names}"` : 'aria-hidden="true"'}>${h}</svg>`;
   }
 
-  const corners = c => (c.cat === 'társadalom'
-    ? '<i class="q tl"></i><i class="q tr"></i><i class="q bl"></i><i class="q br"></i>' : '');
+  /** Összeállt, teljes buborék. Kiemelt párnál a +3 látszik benne. */
+  function joined(m, points = true) {
+    const th = deck.threads[m.thread];
+    if (m.key && points) return `<svg class="bubble key" viewBox="0 0 24 24" role="img" aria-label="Kiemelt pár: +${Engine.RULES.pairBonus} pont"><circle cx="12" cy="12" r="10.8" fill="${th.color}" stroke="#1b201c" stroke-width="2"/><text x="12" y="16.2" font-size="12" fill="#fff">+${Engine.RULES.pairBonus}</text></svg>`;
+    return `<svg class="bubble" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${th.color}" stroke="#1b201c" stroke-width="1.6"/><text x="12" y="16.4" font-size="12.5" fill="#fff">${th.letter}</text></svg>`;
+  }
+
+  /** Kis ábra a szabályhoz: 'full' teljes kör, 'key' kiemelt pár, 'color' két szín, 'shift' elcsúszott félkörök. */
+  function fitDemo(kind) {
+    const [{ color: a }, { color: other }] = Object.values(deck.threads), b = kind === 'color' ? other : a, y2 = kind === 'shift' ? 36 : 22, y1 = kind === 'shift' ? 14 : 22;
+    return `<svg class="demo" viewBox="0 0 100 50" aria-hidden="true"><rect x="1" y="1" width="49" height="48" fill="#fdfdfa" stroke="#6f7867"/><rect x="50" y="1" width="49" height="48" fill="#fdfdfa" stroke="#6f7867"/>
+      <path d="M50 ${y1 - 10}a10 10 0 0 0 0 20z" fill="${a}"/><path d="M50 ${y2 - 10}a10 10 0 0 1 0 20z" fill="${b}"/>${kind === 'key'
+      ? '<circle cx="50" cy="22" r="10" fill="none" stroke="#1b201c" stroke-width="1.6"/><g fill="#fff" font-size="11" font-weight="700" text-anchor="middle"><text x="45.500" y="26">+</text><text x="54.500" y="26">3</text></g>' : ''}</svg>`;
+  }
+
+  const fxText = fx => fx.text.replace('@HIRE@', Engine.RULES.hirePrice);
+
+  /** A lap pontszabálya és különleges képessége. */
+  function effectHTML(id) {
+    const c = byId[id], fx = c.effect && deck.effects[c.effect];
+    const base = c.hub ? `<b>${c.hub.name}.</b> ${c.hub.text}`
+      : c.cat === 'kultúra' ? `+${Engine.RULES.culturePerCard} pont a csoport minden kultúra lapjáért.`
+      : c.cat === 'társadalom' ? 'A sarkainál is illeszthető. A találkozó negyedek bónuszt érnek.'
+        : !fx ? 'Nincs külön képessége, de csoportokat köthet össze.' : '';
+    return [base, fx && `<b>${fx.name}.</b> ${fxText(fx)}`].filter(Boolean).join(' ');
+  }
+
+  const picture = id => (deck.images[id] ? `img/${deck.id}/${id}.jpg` : '');
 
   /** Kártya. opts: {big, hideBubbles} */
   function cardHTML(id, opts = {}) {
-    const c = byId[id], fx = c.effect && deck.effects[c.effect];
-    const bubbles = opts.hideBubbles ? '' : `<span class="bubbles">${c.tokens.map(bubble).join('')}</span>`;
-    const bonus = c.cat === 'kultúra' ? 'Kultúra lapok száma a csoportban, négyzetre emelve.'
-      : c.cat === 'társadalom' ? 'A sarkainál is illeszthető. A találkozó negyedek bónuszt érnek.'
-        : c.cat === 'helyszín' ? 'Nincs külön hatása, de csoportokat köthet össze.' : '';
-    const text = fx ? `<b>${fx.name}.</b> ${fx.text}` : bonus;
-    return `<span class="card${opts.big ? ' big' : ''}" data-cat="${c.cat}">${corners(c)}
+    const c = byId[id];
+    const pic = picture(id);
+    return `<span class="card${opts.big ? ' big' : ''}${pic ? ' pic' : ''}" data-cat="${c.cat}">${pic ? `<img class="art" src="${pic}" alt="" draggable="false">` : ''}${edges(c, opts.hideBubbles)}
       <span class="head">${icon(c.cat)}<span class="val" aria-label="${c.value} pont">${c.value}</span></span>
-      <span class="name${c.name.length > 12 && !c.name.includes(' ') ? ' long' : ''}">${esc(c.name)}</span>${opts.big ? `<span class="fx">${text}</span>` : ''}${bubbles}</span>`;
+      <span class="name">${!opts.big && deck.hyphens[id] ? esc(deck.hyphens[id]).replace('|', '-<br>') : esc(c.name)}</span>${opts.big ? `<span class="fx">${effectHTML(id)}</span>` : ''}</span>`;
   }
 
-  /** Illesztések egy rácson. get(x,y) -> lapazonosító vagy null. */
-  function seams(get, cols, rows, { breaks = false } = {}) {
+  const seam = (x, y, cls, inner) => `<span class="seam ${cls}" style="--x:${x};--y:${y}">${inner}</span>`;
+
+  /** Hol állna össze +3, ha az id lap az (x,y) helyre kerülne? links: az Engine.preview találatai. */
+  function pairSeams(id, x, y, links) {
+    return links.filter(l => l.key).map(l => {
+      const dx = l.x - x, dy = l.y - y, first = dx + dy > 0; // a jobb/alsó szomszédnál az új lap a bal/felső
+      const k = Engine.match(byId[first ? id : l.id], byId[first ? l.id : id]).find(q => q.key), p = along(k.slot) / 100;
+      return seam(dx ? x + (first ? 1 : 0) : x + p, dy ? y + (first ? 1 : 0) : y + p, 'maybe', joined(k));
+    }).join('');
+  }
+
+  /** Illesztések egy rácson. get(x,y) -> lapazonosító vagy null. points: látszódjon-e a +3. */
+  function seams(get, cols, rows, { breaks = false, points = true } = {}) {
     let h = '';
-    const put = (x, y, cls, inner) => { h += `<span class="seam ${cls}" style="--x:${x};--y:${y}">${inner}</span>`; };
+    const put = (...a) => { h += seam(...a); };
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const a = get(x, y);
       if (!a) continue;
@@ -64,13 +109,71 @@
         const b = x + dx < cols && y + dy < rows ? get(x + dx, y + dy) : null;
         if (!b) continue;
         const m = Engine.match(byId[a], byId[b]);
-        const px = x + (dx ? 1 : 0.5), py = y + (dy ? 1 : 0.28); // a név fölött, hogy olvasható maradjon
-        if (m.length) put(px, py, '', m.slice(0, 2).map(joined).join(''));
-        else if (breaks && dx) put(px, py, 'broken', '?');
+        // A teljes kör pontosan ott van, ahol a két félkör összeér. A sarkok negyedkörei maguktól összeállnak.
+        m.filter(k => !k.corner).forEach(k => {
+          const p = along(k.slot) / 100;
+          put(x + (dx ? 1 : p), y + (dy ? 1 : p), k.key && points ? 'plus' : '', joined(k, points));
+        });
+        if (!m.length && breaks && dx) put(x + 1, y + 0.5, 'broken', '?');
       }
     }
     return h;
   }
 
-  window.UI = { deck, byId, esc, icon, bubble, joined, cardHTML, seams, SIZE_NAME };
+  /** Témakör-választó; a váltás újratölti az oldalt (lásd main.js). */
+  const deckSelect = () => `<select class="deckpick" aria-label="Témakör">${ORDER.map(id => `<option value="${id}"${id === deck.id ? ' selected' : ''}>${esc(window.DECKS[id].title)}</option>`).join('')}</select>`;
+
+  /** A képek forrásai. licensed: csak azok, amelyeknél kötelező a szerzőt és a licencet feltüntetni. */
+  const creditsHTML = licensed => Object.entries(deck.images).filter(([, p]) => !licensed || p.licenseUrl).map(([id, p]) => `${esc(byId[id].name)}: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.by)}, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>, kivágva` : esc(p.license)}`).join('; ') + '.';
+
+  // ---- A szabályok közös részei (Szabályok fül és nyomtatható lap) ----
+  const has = f => deck.cards.some(f), hub = deck.cards.find(c => c.hub);
+  const fxKinds = new Set(Object.values(deck.effects).map(f => f.kind));
+
+  /** A pontozás sorai; csak azok, amelyek ebben a pakliban előfordulnak. */
+  const scoringRows = () => {
+    const R = Engine.RULES, b = R.structureBonus;
+    return [
+      ['Minden lap', 'A lap saját értéke, és azoknak a lapoknak az értéke, amelyekhez közvetlenül hozzáér.'],
+      ['Kiemelt pár', `+${R.pairBonus} pont, ha egy <b>+</b> és egy <b>3</b> jelű félkör áll össze teljes körré. Mindegy, melyik lap került le előbb.`],
+      has(c => c.cat === 'kultúra') && [`${icon('kultúra')} Kultúra`, `+${R.culturePerCard} pont a csoport minden kultúra lapjáért, a most letettet is számolva.`],
+      has(c => c.cat === 'társadalom') && [`${icon('társadalom')} Társadalom`, `A sarkokban negyedkörök vannak, ezért ezek a lapok sarokkal is összeérhetnek. Két negyed +${b[2]}, három negyed +${b[3]}, a teljes kör +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös. Egy csoportban minden fokozat csak egyszer ér pontot.`],
+      has(c => c.cat === 'gazdaság') && [`${icon('gazdaság')} Gazdaság`, 'Lerakáskor kétszer számít a lapon megnevezett lapok értéke a körülötte lévő nyolc helyen. A sarkánál fekvő lapokhoz nem kell illeszkednie: azok értéke is kétszer számít.'],
+      hub && [`${icon('helyszín')} ${esc(hub.name)}`, `+${R.hubPerCard} pont a csoport minden olyan lapjáért is, amely illik hozzá (kék buborékos), de nem ér hozzá.`]
+    ].filter(Boolean).map(([a, t]) => `<tr><th>${a}</th><td>${t}</td></tr>`).join('');
+  };
+
+  /** A képességekben előforduló szavak. */
+  const terms = () => [
+    ['Párbaj', 'A célpont felfedi a lapját. Vond ki a párbaj erejéből a lap értékét. Ha az eredmény 2 vagy több, a célpont kiesik. Ha 1, kimarad. Ha 0 vagy kevesebb, kivédte.'],
+    ['Kimaradás', 'A játékos a következő körében nem húz, és nem játszik ki lapot.'],
+    ['Kiesés', 'A játékos a forduló végéig nem játszik, a lapja a pakli aljára kerül, a pontjai megmaradnak. Ha már csak ketten játszanak, kiesés helyett kimaradás jár.'],
+    ['Pajzs', 'A következő ellened irányuló hatás nem érvényesül, utána a pajzs elvész.'],
+    fxKinds.has('immune') && ['Védettség', 'A következő köröd kezdetéig semmilyen hatás nem érhet.'],
+    ['Érintett lap', 'Amelyhez a lap az oldalával hozzáér, és illik hozzá. <b>Csoport:</b> az összes lap, amely egymáshoz érve összefügg vele.']
+  ].filter(Boolean);
+  const termsHTML = () => terms().map(([a, t]) => `<b>${a}:</b> ${t}`).join(' ');
+
+  // Az asztalon fekvő kis lap nagyban is látszik, ha rajta áll az egér (érintőképernyőn koppintásra).
+  let peek = null, wait = 0;
+  const hidePeek = () => { clearTimeout(wait); if (peek) peek.remove(); peek = null; };
+  document.addEventListener('mouseover', e => {
+    const cell = e.target.closest?.('.cell.filled');
+    if (!cell) return hidePeek();
+    if (cell === peek?.from) return;
+    hidePeek();
+    wait = setTimeout(() => {
+      if (!cell.isConnected) return;
+      const r = cell.getBoundingClientRect(), c = byId[cell.dataset.id], w = 224, h = 310;
+      peek = document.createElement('div');
+      peek.className = 'peek'; peek.from = cell;
+      peek.innerHTML = `${cardHTML(c.id, { big: true, hideBubbles: 'hide' in cell.dataset })}<p>${esc(c.def)}</p>`;
+      const x = r.right + 10 + w < innerWidth ? r.right + 10 : Math.max(4, r.left - w - 10);
+      peek.style.left = x + 'px'; peek.style.top = Math.max(4, Math.min(r.top, innerHeight - h)) + 'px';
+      document.body.append(peek);
+    }, 450);
+  });
+  for (const ev of ['mousedown', 'dragstart', 'scroll']) document.addEventListener(ev, hidePeek, true);
+
+  window.UI = { deck, byId, esc, icon, joined, fitDemo, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect, creditsHTML, scoringRows, termsHTML, hasSociety: has(c => c.cat === 'társadalom') };
 })();
