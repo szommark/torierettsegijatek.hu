@@ -273,15 +273,15 @@
     return `<div class="piles">
       <button class="pile deckpile${canDraw ? ' ready' : ''}" data-act="draw"${canDraw ? '' : ' disabled'} aria-label="Pakli: ${s.draw.length} lap${canDraw ? '. Kattints a húzáshoz.' : ''}">
         ${s.draw.length ? '<span class="back"></span>' : '<span class="empty"></span>'}<span class="cnt">${s.draw.length}</span><span class="lbl">Pakli</span></button>
-      <button class="pile discardpile${showPile ? ' on' : ''}" data-act="pile" aria-expanded="${showPile}" aria-label="Dobópakli: ${s.discard.length} lap${under() ? `, alatta ${under()} képpel lefelé` : ''}. Kattints, hogy lásd a lapjait.">
-        ${top ? cardHTML(top, { hideBubbles: s.exam }) : '<span class="empty"></span>'}<span class="cnt">${s.discard.length}</span><span class="lbl">Dobópakli</span></button>
+      <button class="pile discardpile${showPile ? ' on' : ''}" data-act="pile" aria-expanded="${showPile}" aria-label="Dobópakli: ${s.discard.length + under()} lap${under() ? `, ebből ${under()} képpel lefelé alul` : ''}. Kattints, hogy lásd a lapjait.">
+        ${top ? cardHTML(top, { hideBubbles: s.exam }) : under() ? '<span class="back"></span>' : '<span class="empty"></span>'}<span class="cnt">${s.discard.length + under()}</span><span class="lbl">Dobópakli</span></button>
     </div>`;
   }
 
   function pileListHTML() {
-    return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length} lap</h2>${under() ? `<p>Alatta ${under()} lap fekszik képpel lefelé (a pakli maradéka a forduló elejéről). Ezeket csak a véletlen húzás érheti el.</p>` : ''}
+    return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length + under()} lap</h2>${under() ? `<p>Legalul ${under()} lap fekszik képpel lefelé (a pakli maradéka a forduló elejéről). Ezeket csak a véletlen húzás érheti el.</p>` : ''}
       ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni. A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
-        <div class="hand">${s.discard.slice().reverse().map(id => cardHTML(id, { big: true, hideBubbles: s.exam })).join('')}</div>` : '<p>Még üres. Ide kerül a lap, ha valaki egyik lapját sem tudja letenni.</p>'}
+        <div class="hand">${s.discard.slice().reverse().map(id => cardHTML(id, { big: true, hideBubbles: s.exam })).join('')}</div>` : `<p>${under() ? 'Képpel felfelé még nincs rajta lap.' : 'Még üres.'} Ide kerül a lap, ha valaki egyik lapját sem tudja letenni.</p>`}
       <div class="btns"><button class="primary" data-act="pile">Bezár</button></div></div>`;
   }
 
