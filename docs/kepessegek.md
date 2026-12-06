@@ -94,3 +94,75 @@ The simulation (about 3,900 games for each case) shows how much the extra streng
 | 4–5 | about 1–1.5 points |
 
 So +1 is worth about 2 points at most. The price is 3, the minimum you gave, so it only pays off in the right situation, for example after seeing the target's card with Kolozsvár. To change it, edit `hirePrice` in `js/engine.js`. The text on the card follows it, but the PDF has to be made again.
+
+## Cold War deck (Hidegháború, design)
+
+The deck is not in the game yet: its links, values and powers are in `docs/kapcsolatok.xlsx` (sheet Hidegháború, and Értékek rows 84–112). Every power uses a kind the engine already has (`js/engine.js`, `usePower`), so no engine change is needed. The values follow the link rule only; the simulation has not run yet, so no correction is applied.
+
+Three tags drive the powers. Name them on the cards or in the rules, because players cannot guess them:
+
+| Tag | Cards |
+|---|---|
+| kommunista (communist camp) | Hruscsov, Vorosilov, Varsói Szerződés, NDK, Mao Ce-tung, Kuba, Vietnam |
+| nyugati (western camp) | Truman, Kennedy, NATO, NSZK |
+| tömb (bloc) | NATO, Varsói Szerződés |
+
+| Card | Value | Power | Engine |
+|---|---|---|---|
+| hidegháború (main) | 0 | Fegyverkezési verseny: +1 for every touching hadi card | `bonus` n 1 of hadi |
+| Harry S. Truman | 1 | Truman-elv: duel 2, 3 against a communist card | `duel` power 2, `vs` kommunista |
+| Nyikita Sz. Hruscsov | 2 | Kockázatos játszma: duel 3, if you do not win you miss your next turn | `duel` power 3, `risk` |
+| John F. Kennedy | 3 | Tengeri zárlat: if the target holds a communist card, it goes under the deck, the target draws and skips | `strip` of kommunista |
+| Kliment J. Vorosilov | 3 | Szövetséges ellenőrzés: swap your remaining card with the target's | `swap` |
+| Mahatma Gandhi | 3 | Erőszakmentesség: shield | `shield` |
+| Mao Ce-tung | 3 | Kulturális forradalom: everyone passes their card to the next player | `pass` |
+| kétpólusú világ | 2 | Két pólus: you and the target show your cards, the lower one is out, tie: nothing | `clash` |
+| szuperhatalom | 1 | Nagyhatalmi nyomás: duel 2, +1 for every touching hadi card | `duel` power 2, `plus` hadi |
+| ENSZ | 2 | Nemzetközi rendezés: move or swap (like 1335) | `shift` |
+| NATO | 2 | Kollektív védelem: shield, and the attacker misses their next turn | `shield` `counter` |
+| Varsói Szerződés | 1 | Testvéri segítség: duel 2, +1 for every touching communist card | `duel` power 2, `plus` kommunista |
+| vasfüggöny | 2 | no power | – |
+| berlini fal | 3 | A fal mögött: no effect can hit you until the start of your next turn | `immune` |
+| kitelepítés | 3 | Kitelepítés: the target's card goes under the deck, the target draws and skips | `exile` |
+| 1945 | 1 | Potsdami döntések: look at the top 3 cards, keep one, put the others back in any order | `top` `keep` |
+| 1947 | 1 | A hidegháború kezdete: use the power of a touching card again | `reuse` of * |
+| 1948 | 2 | Berlini blokád: the target misses their next turn | `skip` |
+| 1949 | 2 | Új szövetségek: draw and play another card at once; no draw at your next turn | `extra` `nodraw` |
+| 1955 | 2 | Két tömb: duel 2, 3 next to NATO or Varsói Szerződés | `duel` power 2, `near` tömb |
+| Észak- és Dél-Korea | 2 | Koreai háború: duel 2, if you win you may attack another opponent with strength 1 | `duel` power 2, `chain` 1 |
+| Vietnam | 1 | Gerillaháború: duel 2, 3 against a western card | `duel` power 2, `vs` nyugati |
+| Afganisztán | 2 | A birodalmak temetője: duel 2, a communist card always loses | `duel` power 2, `auto` kommunista |
+| Kuba | 1 | Rakétaválság: everyone shows their card, the lowest is out; if it is the main card, its holder only skips | `lowest`, `spare` the main card's id |
+| Berlin | 1 | Légihíd: take a card back from the discard pile | `salvage` |
+| NSZK | 1 | Gazdasági csoda: doubles the touching megosztott Európa cards | `bonus` double |
+| NDK | 1 | Állambiztonság: look at the card of one opponent | `look` |
+| Közel-Kelet | 3 | Válságövezet: everyone puts their card at the bottom of the deck and draws a new one | `refresh` |
+| Izrael | 3 | Megelőző csapás: duel 2, ignores and destroys shields | `duel` power 2, `ignoreShield` |
+
+Mix: 9 duels, 5 punishments without a duel, 3 defences, 6 hand-and-deck powers, 1 move-or-swap, 2 extra-step powers, 1 points, 1 doubler, 1 without a power. To watch in the first simulation: Kuba and 1947 are strong powers on value-1 cards, and three powers hit communist cards (Truman, Kennedy, Afganisztán) but only one hits western cards (Vietnam), so the communist cards may be weak in duels.
+
+## Hungary in the 21st century (Magyarország a XXI. században, playable)
+
+The deck is in the game (`data/xxiszazad.js`, `index.html?pakli=xxiszazad`). Its links, values and powers are in `docs/kapcsolatok.xlsx` (sheet XXI. század, and Értékek rows 114–130); the card texts and powers are in `tools/paklik/content.js`. Every power uses a kind the engine already has. The powers name the three categories: magyar politika, európai integráció, uniós intézmények. The quadlet is „Az unió intézményei” (Európai Tanács, Európai Unió Tanácsa, Európai Parlament, Európai Bizottság, Brüsszel).
+
+| Card | Value | Power | Engine |
+|---|---|---|---|
+| Európai Unió (main) | 0 | Közösségi jog: +2 for every touching uniós intézmények card | `bonus` n 2 |
+| Medgyessy Péter | 3 | Száznapos program: draw and play another card at once; no draw at your next turn | `extra` `nodraw` |
+| Gyurcsány Ferenc | 2 | Őszödi beszéd: look at an opponent's card and swap it with yours if you want | `lookswap` |
+| közvetett és közvetlen demokrácia | 2 | Népszavazás: everyone shows their card, the lowest is out; if it is the Európai Unió, its holder only skips | `lowest`, `spare` eu |
+| integráció | 2 | Közeledés: move a card on the table next to it if it fits, and score that card again | `move` |
+| euró | 3 | Közös pénz: doubles the touching európai integráció cards | `bonus` double |
+| schengeni egyezmény | 3 | Szabad mozgás: swap your remaining card with the target's | `swap` |
+| Európai Tanács | 1 | Csúcstalálkozó: use the power of a touching card again | `reuse` of * |
+| Európai Unió Tanácsa | 3 | Soros elnökség: everyone passes their card to the next player | `pass` |
+| Európai Parlament | 1 | Választás: the opponent with the most points misses their next turn | `skip` `leader` |
+| Európai Bizottság | 1 | Kötelezettségszegési eljárás: duel 2, 3 against a magyar politika card | `duel` power 2, `vs` |
+| 1957 | 3 | Római szerződés: +1 for every touching európai integráció and uniós intézmények card | `bonus` n 1 |
+| 1992 | 3 | Három pillér: look at the top 3 cards, keep one, put the others back in any order | `top` `keep` |
+| 1999 | 3 | Kollektív védelem: shield, and the attacker misses their next turn | `shield` `counter` |
+| 2004 | 1 | Csatlakozás: take a card back from the discard pile | `salvage` |
+| 2012 | 3 | Alaptörvény: no effect can hit you until the start of your next turn | `immune` |
+| Brüsszel | 2 | Székhely: move or swap (like 1335) | `shift` |
+
+Mix: 1 duel, 2 punishments without a duel, 2 defences, 5 hand-and-deck powers, 1 move, 1 move-or-swap, 2 extra-step powers, 2 points, 1 doubler. A quieter deck than the others, as fits the period. Simulation (3000 games, 4 players, both start modes): no card is 10 points from the median (about 30%) on the winner's side in both modes, so no value is corrected. Strongest: 1992 (38% and 40%) and Euró (39% and 35%); weakest: Közvetett és közvetlen demokrácia (21% and 24%) and Schengeni egyezmény (23%).

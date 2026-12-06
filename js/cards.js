@@ -1,7 +1,7 @@
 /* Közös rajzoló: ikonok, buborékok, kártyák, illesztések. */
 (function () {
   // A pakli a címsorból jön: ?pakli=anjouk
-  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak'];
+  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad'];
   const wanted = new URLSearchParams(location.search).get('pakli');
   const deck = window.DECKS[ORDER.includes(wanted) ? wanted : ORDER[0]];
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c]));
@@ -19,7 +19,11 @@
     'helyszín': '<path fill-rule="evenodd" d="M12 1.800c4.200 0 7.400 3.200 7.400 7.300 0 5-5.200 10-7.400 13.100C9.800 19.100 4.600 14.100 4.600 9.100c0-4.100 3.200-7.300 7.400-7.300zm0 4.400a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
     'gazdaság': '<path d="M12 3c5 0 9 1.600 9 3.600S17 10.200 12 10.200 3 8.600 3 6.600 7 3 12 3zM3 9.400c1.600 1.500 5 2.400 9 2.400s7.400-.9 9-2.400v2.800c0 2-4 3.600-9 3.600s-9-1.600-9-3.600zM3 15c1.600 1.500 5 2.400 9 2.400s7.400-.9 9-2.400v2.600c0 2-4 3.600-9 3.600s-9-1.600-9-3.600z"/>'
   };
-  const icon = cat => `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
+  // XXI. század: a magyar politika a politika jele, az uniós intézmények az oszlopos épület, az integráció két összefonódó gyűrű.
+  ICONS['magyar politika'] = ICONS['politika'];
+  ICONS['uniós intézmények'] = ICONS['kultúra'];
+  ICONS['európai integráció'] = '<path fill-rule="evenodd" d="M8.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/><path fill-rule="evenodd" d="M15.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/>';
+  const icon = cat =>`<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
 
   // ---- Buborékok: félkörök az oldalakon, negyedkörök a sarkokban ----
   // Minden méret a lap oldalának százaléka, így képernyőn és papíron is ugyanott van.

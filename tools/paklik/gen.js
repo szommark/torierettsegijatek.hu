@@ -6,8 +6,8 @@ const IMG = fs.existsSync('images.json') ? JSON.parse(fs.readFileSync('images.js
 const FIX = JSON.parse(fs.readFileSync('fix.json', 'utf8'));
 const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const MULTI = ['magyar hely', 'nemesi jogok'];
-const MAIN = { anjouk: 'karoly', hunyadiak: 'matyas' };
-for (const id of ['anjouk', 'hunyadiak']) {
+const MAIN = { anjouk: 'karoly', hunyadiak: 'matyas', xxiszazad: 'eu' };
+for (const id of process.argv[3] ? [process.argv[3]] : ['anjouk', 'hunyadiak', 'xxiszazad']) {
   const m = META[id], cn = CONN[id], sol = JSON.parse(fs.readFileSync(cn.sol, 'utf8'));
   const cat = Object.fromEntries(cards[m.topic].map(c => [c[0], c[1]]));
   const byX = Object.fromEntries(C[id].map(c => [c[1], c]));

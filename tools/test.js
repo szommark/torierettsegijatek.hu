@@ -1,14 +1,14 @@
 // Ellenőrzés: node tools/test.js
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const E = require('../js/engine.js'), Essay = require('../js/essay.js');
-const DECKS = Object.fromEntries(['gorogorszag', 'anjouk', 'hunyadiak'].map(id => [id, require(`../data/${id}.js`)]));
+const DECKS = Object.fromEntries(['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad'].map(id => [id, require(`../data/${id}.js`)]));
 let n = 0, label = '';
 const test = (name, fn) => { try { fn(); } catch (e) { console.log(`HIBA ${label}${name}`); throw e; } n++; console.log(`ok  ${label}${name}`); };
 const partners = (deck, a) => deck.cards.filter(c => c !== a && E.match(a, c).length).map(c => c.id).sort();
 const keyPairs = deck => deck.cards.flatMap((a, i) => deck.cards.slice(i + 1).filter(b => E.match(a, b).some(m => m.key)).map(b => [a.id, b.id].sort().join('|'))).sort();
 
 // ---------- Minden pakli ----------
-const SIZE = { gorogorszag: [22, 109, 17], anjouk: [26, 82, 19], hunyadiak: [25, 88, 19] };
+const SIZE = { gorogorszag: [22, 109, 17], anjouk: [26, 82, 19], hunyadiak: [25, 88, 19], xxiszazad: [17, 44, 10] };
 for (const deck of Object.values(DECKS)) {
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c])), [cards, links, pairs] = SIZE[deck.id];
   label = deck.title + ': ';
@@ -131,7 +131,8 @@ test('négyesek: a négyes lapjai mind illenek egymáshoz, és csak egymáshoz i
   // Minden pakliban egy közös négyes van, több mint négy lappal.
   const Q = { gorogorszag: [['polisz', 'arisztokracia', 'demosz', 'demokracia', 'nagy_sandor', 'falanx', 'alexandria', 'hellenizmus', 'platon', 'arisztotelesz', 'filozofia', 'herodotosz']],
     anjouk: [['nemesseg', 'szabad_kiralyi', 'banyavaros', 'mezovaros', 'aranyforint', 'regale', 'kapuado', 'kilenced']],   // egy közös négyes 8 lappal
-    hunyadiak: [['corvina', 'kolozsvar', 'hadiado', 'fustpenz', 'janicsar', 'szpahi', 'szultan', 'oszman']] };
+    hunyadiak: [['corvina', 'kolozsvar', 'hadiado', 'fustpenz', 'janicsar', 'szpahi', 'szultan', 'oszman']],
+    xxiszazad: [['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel']] };
   for (const [id, sets] of Object.entries(Q)) {
     const dk = DECKS[id], by = Object.fromEntries(dk.cards.map(c => [c.id, c]));
     assert.deepEqual(dk.cards.filter(c => E.quadOf(c)).map(c => c.id).sort(), sets.flat().sort(), id);

@@ -156,6 +156,59 @@ const C = {
     ['osztrak', 'osztrák tartományok', 'Osztrák tartományok', 'helyszín', '', 'uj_szekhely',
       'Az osztrák tartományok a Habsburg-család törzsterületei voltak.',
       'Az osztrák tartományok közül Alsó-Ausztria, Stájerország és Karintia egy része került magyar kézre.']
+  ],
+  xxiszazad: [
+    ['medgyessy', 'Medgyessy Péter', 'Medgyessy Péter', 'személy', '', 'szaznapos',
+      'Medgyessy Péter 2002 és 2004 között volt Magyarország miniszterelnöke.',
+      'Medgyessy Péter az MSZP–SZDSZ-kormány élén „jóléti rendszerváltást” hirdetett, és jelentősen emelte a közszférában dolgozók bérét.'],
+    ['gyurcsany', 'Gyurcsány Ferenc', 'Gyurcsány Ferenc', 'személy', '', 'oszod',
+      'Gyurcsány Ferenc 2004 és 2009 között volt Magyarország miniszterelnöke.',
+      'Gyurcsány Ferenc 2006-ban kiszivárgott őszödi beszéde után tüntetések kezdődtek, a 2008-as gazdasági válságban pedig az ország IMF-hitelre szorult.'],
+    ['eu', 'Európai Unió', 'Európai Unió', 'fogalom', '', 'kozossegi_jog',
+      'Az Európai Unió európai államok gazdasági és politikai közössége, amelyet az 1992-es maastrichti szerződés hozott létre.',
+      'Az unió alapja a közös piac: az áruk, a szolgáltatások, a tőke és a személyek szabad mozgása.'],
+    ['demokracia', 'közvetett és közvetlen demokrácia', 'Közvetett és közvetlen demokrácia', 'fogalom', '', 'nepszavazas',
+      'A közvetett demokráciában a nép választott képviselői útján, a közvetlen demokráciában maga dönt, például népszavazáson.',
+      'Magyarországon az Országgyűlés a közvetett demokrácia, a népszavazás a közvetlen demokrácia legfontosabb eszköze.'],
+    ['integracio', 'integráció', 'Integráció', 'fogalom', '', 'kozeledes',
+      'Az integráció államok gazdasági és politikai egységesülése.',
+      'Az európai integráció a II. világháború után kezdődött, hogy a közös gazdasági érdekek megakadályozzák az újabb háborút.'],
+    ['euro', 'euró', 'Euró', 'fogalom', '', 'kozos_penz',
+      'Az euró az Európai Unió gazdasági és pénzügyi uniójának közös pénze.',
+      'Az euró 1999 óta számlapénz, 2002 óta készpénz is; Magyarország még nem vezette be.'],
+    ['schengen', 'schengeni egyezmény', 'Schengeni egyezmény', 'fogalom', '', 'szabad_mozgas',
+      'A schengeni egyezmény megszüntette a személyellenőrzést a részt vevő államok közös határain.',
+      'A schengeni övezet külső határait a tagállamok közösen őrzik; Magyarország 2007 óta tagja.'],
+    ['europai_tanacs', 'Európai Tanács', 'Európai Tanács', 'fogalom', '', 'csucs',
+      'Az Európai Tanács a tagállamok állam- és kormányfőinek testülete, ez szabja meg az unió irányát.',
+      'Az Európai Tanácsnak állandó elnöke van, üléseit csúcstalálkozónak is nevezik.'],
+    ['eu_tanacsa', 'Európai Unió Tanácsa', 'Európai Unió Tanácsa', 'fogalom', '', 'soros',
+      'Az Európai Unió Tanácsa a tagállamok szakminisztereinek testülete, a Parlamenttel együtt alkotja az uniós jogot.',
+      'Az elnökséget a tagállamok félévente váltva töltik be; Magyarország 2011-ben és 2024-ben elnökölt.'],
+    ['parlament', 'Európai Parlament', 'Európai Parlament', 'fogalom', '', 'valasztas',
+      'Az Európai Parlament az unió polgárai által közvetlenül választott képviseleti testület.',
+      'Az Európai Parlamentet 1979 óta ötévente választják; Strasbourgban és Brüsszelben ülésezik.'],
+    ['bizottsag', 'Európai Bizottság', 'Európai Bizottság', 'fogalom', '', 'eljaras',
+      'Az Európai Bizottság az unió végrehajtó testülete, ez kezdeményezi az uniós jogszabályokat.',
+      'Minden tagállam egy biztost ad, és a Bizottság ellenőrzi, betartják-e a tagállamok az uniós jogot.'],
+    ['e1957', '1957', '1957', 'évszám', '', 'romai',
+      '1957-ben írták alá a római szerződést, amely létrehozta az Európai Gazdasági Közösséget.',
+      'A római szerződést hat állam írta alá: Franciaország, az NSZK, Olaszország, Belgium, Hollandia és Luxemburg.'],
+    ['e1992', '1992', '1992', 'évszám', '', 'pillerek',
+      '1992-ben írták alá a maastrichti szerződést, amely létrehozta az Európai Uniót.',
+      'A maastrichti szerződés 1993-ban lépett hatályba, és elindította a közös pénz bevezetését.'],
+    ['e1999', '1999', '1999', 'évszám', '', 'kollektiv',
+      '1999-ben Magyarország Csehországgal és Lengyelországgal együtt a NATO tagja lett.',
+      'A NATO-csatlakozást az 1997-es népszavazáson a szavazók nagy többsége támogatta.'],
+    ['e2004', '2004', '2004', 'évszám', '', 'csatlakozas',
+      '2004. május 1-jén Magyarország kilenc másik országgal együtt az Európai Unió tagja lett.',
+      'A csatlakozásról a 2003-as népszavazáson döntöttek a választók.'],
+    ['e2012', '2012', '2012', 'évszám', '', 'alaptorveny',
+      '2012. január 1-jén lépett hatályba Magyarország Alaptörvénye.',
+      'Az Alaptörvényt 2011-ben fogadta el az Országgyűlés, és az 1949-es alkotmány helyébe lépett.'],
+    ['brusszel', 'Brüsszel', 'Brüsszel', 'helyszín', '', 'szekhely',
+      'Brüsszel Belgium fővárosa, az Európai Unió legfontosabb intézményeinek székhelye.',
+      'Brüsszelben működik a NATO központja is.']
   ]
 };
 const F = {
@@ -205,6 +258,25 @@ const F = {
     terjeszkedes: { name: 'Terjeszkedés', text: '+1 pont minden érintett helyszínért és oszmán lapért.', bonus: [{ n: 1, of: ['helyszín', 'oszmán'], where: 'touch' }] },
     fogsag: { name: 'Prágai fogság', text: 'A célpont kimarad a következő köréből.', kind: 'skip' },
     uj_szekhely: { name: 'Új székhely', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.', kind: 'move' }
+  },
+  xxiszazad: {
+    szaznapos: { name: 'Száznapos program', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
+    oszod: { name: 'Őszödi beszéd', text: 'Nézd meg egy ellenfél lapját, és ha akarod, cseréld el a tiéddel.', kind: 'lookswap' },
+    kozossegi_jog: { name: 'Közösségi jog', text: '+2 pont minden érintett uniós intézmény lapért.', bonus: [{ n: 2, of: ['uniós intézmények'], where: 'touch' }] },
+    nepszavazas: { name: 'Népszavazás', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik; ha ez az Európai Unió, csak kimarad. Holtversenynél senki.', kind: 'lowest', spare: ['eu'] },
+    kozeledes: { name: 'Közeledés', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.', kind: 'move' },
+    kozos_penz: { name: 'Közös pénz', text: 'Kétszer számít az érintett európai integráció lapok értéke.', bonus: [{ double: ['európai integráció'] }] },
+    szabad_mozgas: { name: 'Szabad mozgás', text: 'Kicseréled a kezedben maradt lapot a célpont lapjával.', kind: 'swap' },
+    csucs: { name: 'Csúcstalálkozó', text: 'Használd újra egy érintett lap képességét.', kind: 'reuse', of: '*' },
+    soros: { name: 'Soros elnökség', text: 'Mindenki átadja a lapját a következő játékosnak.', kind: 'pass' },
+    valasztas: { name: 'Választás', text: 'A legtöbb pontot szerző ellenfeled kimarad a következő köréből.', kind: 'skip', leader: true },
+    eljaras: { name: 'Kötelezettségszegési eljárás', text: 'Párbaj 2-es erővel. Ha a célpont lapja magyar politika, 3-assal.', kind: 'duel', power: 2, vs: { n: 1, of: ['magyar politika'] } },
+    romai: { name: 'Római szerződés', text: '+1 pont minden érintett európai integráció és uniós intézmény lapért.', bonus: [{ n: 1, of: ['európai integráció', 'uniós intézmények'], where: 'touch' }] },
+    pillerek: { name: 'Három pillér', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
+    kollektiv: { name: 'Kollektív védelem', text: 'Pajzs: kivédi a következő ellened irányuló hatást, és a támadó kimarad egy körből.', kind: 'shield', counter: true },
+    csatlakozas: { name: 'Csatlakozás', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' },
+    alaptorveny: { name: 'Alaptörvény', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
+    szekhely: { name: 'Székhely', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.', kind: 'shift' }
   }
 };
 const ESSAYS = {
@@ -229,17 +301,31 @@ const ESSAYS = {
     { id: 'udvar', title: 'Mátyás reneszánsz udvara', prompt: 'Mutasd be Mátyás király udvarát és emlékét!',
       keys: ['matyas', 'corvina', 'e1458', 'kolozsvar'],
       sample: [['e1458', 'matyas', 'corvina', 'kolozsvar'], ['kenyermezo', null, null, null]] }
+  ],
+  xxiszazad: [
+    { id: 'integracio', title: 'Az európai integráció', prompt: 'Mutasd be az európai integráció útját a római szerződéstől Magyarország csatlakozásáig!',
+      keys: ['e1957', 'integracio', 'euro', 'e1992', 'eu', 'schengen', 'e2004', 'brusszel'],
+      sample: [['e1957', 'integracio', 'euro', 'e1992', 'eu'], [null, 'schengen', 'e2004', 'parlament', 'brusszel']] },
+    { id: 'magyar', title: 'Magyarország a NATO-ban és az Európai Unióban', prompt: 'Mutasd be Magyarország útját a NATO-tól az Európai Unióig és a XXI. század magyar politikáját!',
+      keys: ['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany', 'e2012', 'eu'],
+      sample: [['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany'], [null, 'e2012', 'eu', 'europai_tanacs', null]] },
+    { id: 'intezmenyek', title: 'Az Európai Unió intézményei', prompt: 'Mutasd be az Európai Unió intézményeit és működésüket!',
+      keys: ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel', 'demokracia', 'eu'],
+      sample: [['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel'], ['medgyessy', null, 'demokracia', 'e2012', 'eu']] }
   ]
 };
 const META = {
   anjouk: { topic: 'Anjouk és Zsigmond', title: 'Az Anjouk és Luxemburgi Zsigmond',
     proper: 'I\\.|Lajos|Luxemburgi|Zsigmond|Károly|Visegrád|Nikápoly|Lengyelország|Szent Korona' },
   hunyadiak: { topic: 'Hunyadiak', title: 'A Hunyadiak',
-    proper: 'Mátyás|I\\.|Hunyadi|Várn|Nándorfehérvár|Kenyérmező|Konstantinápoly|Kolozsvár|Csehorsz|Oszmán|Buda|Szent Korona' }
+    proper: 'Mátyás|I\\.|Hunyadi|Várn|Nándorfehérvár|Kenyérmező|Konstantinápoly|Kolozsvár|Csehorsz|Oszmán|Buda|Szent Korona' },
+  xxiszazad: { topic: 'XXI. század', title: 'Magyarország a XXI. században',
+    proper: 'Európai|Medgyessy|Gyurcsány|Magyarország|Brüsszel|NATO|Alaptörvény' }
 };
 const HYPH = {
   anjouk: { perszonalunio: 'Perszonál|unió', aranyforint: 'Arany|forint', lengyelorszag: 'Lengyel|ország', banyavaros: 'Bánya|város' },
-  hunyadiak: { nandorfehervar: 'Nándor|fehérvár', kenyermezo: 'Kenyér|mező', csehorszag: 'Cseh|ország', kolozsvar: 'Kolozs|vár' }
+  hunyadiak: { nandorfehervar: 'Nándor|fehérvár', kenyermezo: 'Kenyér|mező', csehorszag: 'Cseh|ország', kolozsvar: 'Kolozs|vár' },
+  xxiszazad: { demokracia: 'Közvetett és közvetlen demo|krácia', integracio: 'Integ|ráció' }
 };
 // the tag 'szultán' is needed by the janissary
 C.hunyadiak.find(c => c[0] === 'szultan')[4] += ' szultán';

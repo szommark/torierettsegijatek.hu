@@ -30,5 +30,18 @@ module.exports = {
       ['N', 'N', 'Nyugati hódítások'], ['F2', 'F', 'A huszita harcmodor'], ['H2', 'H', 'Hunyadi János és ami hozzá tartozik'], ['F3', 'F', 'A fekete sereg és ami hozzá tartozik'],
       ['A', 'A', 'A füstpénz és ami hozzá tartozik'], ['M2', 'M', 'Mátyás uralkodása'], ['O1', 'O', 'A szultán és hadserege'], ['K', 'K', 'Kolozsvár és ami hozzá tartozik'],
       ['O2', 'O', 'Az Oszmán Birodalom és ami hozzá tartozik'], ['M3', 'M', 'Mátyás trónja és koronája'], ['V2', 'V', 'Ostromok'], ['H3', 'H', 'Győzelem és vereség a Balkánon']]
+  },
+  // python solve.py "XXI. század" sol_x.json 200 "Európai Tanács|Európai Unió Tanácsa|Európai Parlament|Európai Bizottság|Brüsszel"
+  // A négyes lapjai sarokkal illenek egymáshoz; buborék köztük csak a kiemelt párokhoz kell.
+  // Egy szálon (színen) belül minden csatlakozó más helyen van (0, ±1, ±2), különben két csatlakozó lapjai egymáshoz is illenének.
+  xxiszazad: {
+    sol: 'sol_x.json',
+    quads: { U: ['Az unió intézményei', '#d79a00', ['Európai Tanács', 'Európai Unió Tanácsa', 'Európai Parlament', 'Európai Bizottság', 'Brüsszel']] },
+    threads: { E: ['Az Európai Unió', '#1f63c4'], M: ['Magyar politika', '#b3142c'], P: ['Parlament és Tanács', '#6f3fc4'],
+      B: ['Az Európai Bizottság', '#e4631c'], I: ['Integráció', '#2b8a3e'] },
+    rows: [['M1', 'M', 'Az Alaptörvény és a demokrácia'], ['E1', 'E', 'A gazdasági és pénzügyi unió'], ['E2', 'E', 'Az Európai Unió és ami hozzá tartozik'],
+      ['M2', 'M', 'Gyurcsány Ferenc és ami hozzá tartozik'], ['P1', 'P', 'Az Európai Parlament és ami hozzá tartozik'], ['I', 'I', 'Az integráció és ami hozzá tartozik'],
+      ['P2', 'P', 'Az Európai Tanács és ami hozzá tartozik'], ['B', 'B', 'Az Európai Bizottság és ami hozzá tartozik'], ['M3', 'M', 'Az 1999-es NATO-csatlakozás'],
+      ['E3', 'E', 'A 2004-es csatlakozás']]
   }
 };

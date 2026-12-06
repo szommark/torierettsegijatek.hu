@@ -8,11 +8,12 @@ cards = [c for c in json.load(open('user_cards.json', encoding='utf8'))[topic]]
 name = [c[0] for c in cards]; cat = {c[0]: c[1] for c in cards}; ix = {n: i for i, n in enumerate(name)}
 E = {frozenset((ix[r[1]], ix[r[2]])) for r in rows}
 K = {frozenset((ix[r[1]], ix[r[2]])) for r in rows if r[3].strip()}
-soc = {i for i in range(len(name)) if cat[name[i]] == 'társadalom'}
-need = {e for e in E if not e <= soc}           # society corners join society cards already
-for a, b in itertools.combinations(soc, 2): assert frozenset((a, b)) in E, 'society pair not in the list'
+# The quadlet's cards fit each other at the corners already: by default the society cards,
+# or the cards given as the 4th argument, separated by |. A key pair inside the quadlet still needs a connector.
+soc = {ix[n] for n in sys.argv[4].split('|')} if len(sys.argv) > 4 else {i for i in range(len(name)) if cat[name[i]] == 'társadalom'}
+need = {e for e in E if not e <= soc or e in K}
+for a, b in itertools.combinations(soc, 2): assert frozenset((a, b)) in E, 'quadlet pair not in the list'
 N = {i: {j for j in range(len(name)) if frozenset((i, j)) in E} for i in range(len(name))}
-assert not any(e <= soc for e in K)
 
 def marks(pairs):
     """Best (+ cards, 3 cards): every + x 3 pair that meets must be a key pair."""
@@ -37,7 +38,7 @@ def cliques(cur, cand):
 for c in cliques([], list(range(len(name)))):
     if len(c) > 6: continue
     pr = [frozenset(p) for p in itertools.combinations(c, 2)]
-    if not any(p in need for p in pr) or len(set(c) & soc) > 1: continue
+    if not any(p in need for p in pr) or any(p <= soc and p not in K for p in pr): continue
     for k, m in marks(pr): cands.append(('clique', c, (), frozenset(pr), k, m))
 # bicliques with 1 or 2 centres (largest members, plus the members without the weakest ones)
 seen = set()
@@ -73,7 +74,7 @@ for (c, s, g), x in use.items(): per.setdefault(c, []).append(x)
 sel = {c: sum(l) for c, l in per.items()}
 for c, l in per.items(): M.AddAtMostOne(l)
 for e in need: M.AddBoolOr([x for c, l in per.items() if e in cands[c][3] for x in l])
-for e in K: M.AddBoolOr([x for c, l in per.items() if e in cands[c][4] for x in l])
+for e in K: M.AddExactlyOne([x for c, l in per.items() if e in cands[c][4] for x in l])   # a key pair scores once
 # fewer connectors first, then fewer half-bubbles; a 2-card connector or a double centre is less clear for students
 cost = []
 for c, (kind, A, B, pr, k, mk) in enumerate(cands):

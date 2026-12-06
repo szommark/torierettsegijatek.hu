@@ -4,7 +4,7 @@
   const root = document.getElementById('view-essay');
   const STORE = 'tori-essze-' + deck.id;
   const COLS = 6, ROWS = 4;
-  const CATS = ['helyszín', 'politika', 'hadi', 'kultúra', 'társadalom', 'gazdaság'];
+  const CATS = [...new Set(['helyszín', 'politika', 'hadi', 'kultúra', 'társadalom', 'gazdaság', ...deck.cards.map(c => c.cat)])];
 
   const empty = (c = COLS, r = ROWS) => Array.from({ length: r }, () => Array(c).fill(null));
   let st = { grid: empty(), task: deck.essays[0].id, detailed: true };
