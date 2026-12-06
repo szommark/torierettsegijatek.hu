@@ -3,7 +3,7 @@ const E = require('../js/engine.js');
 const name = process.argv[2] || 'gorogorszag', N = +process.argv[3] || 3000, P = +process.argv[4] || 4;
 const deck = require(`../data/${name}.js`);
 
-const src = { own: 0, touched: 0, pair: 0, culture: 0, structure: 0, hub: 0, power: 0 };
+const src = { own: 0, touched: 0, pair: 0, structure: 0, hub: 0, power: 0 };
 const per = Object.fromEntries(deck.cards.map(c => [c.id, { n: 0, pts: 0, power: 0, fresh: 0, win: 0 }]));
 const seat = Array(P).fill(0), res = {};
 let score = 0, winner = 0, turns = 0, groups = 0, gap = 0;

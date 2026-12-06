@@ -84,7 +84,7 @@
     card('zsoldos', 'Zsoldos', 'fogalom', 'hadi', 2, 'F1:+ F2 H2-', 'zsold',
       'A zsoldos pénzért harcoló, hivatásos katona volt.',
       'A zsoldosok fizetése nagy terhet jelentett, de a király így nem függött a nemesi hadaktól.'),
-    card('corvina', 'Corvina', 'fogalom', 'kultúra', 1, 'M1 M2-:+ O2- U', 'konyvtar',
+    card('corvina', 'Corvina', 'fogalom', 'kultúra', 2, 'M1 M2-:+ O2- U', 'konyvtar',
       'A corvinák díszes, kézzel írt kódexek voltak, amelyek a budai királyi könyvtárba készültek.',
       'A Corvina-könyvtár 2000–2500 kötetével Európa egyik legnagyobb gyűjteménye volt.'),
     card('hadiado', 'Rendkívüli hadiadó', 'fogalom', 'gazdaság', 2, 'F1:+ A-:3 U', 'hadikassza',
@@ -110,7 +110,7 @@
       '1458 és 1490 között a késő középkori Magyar Királyság egyik legerősebb időszaka zajlott.',
       'Az 1458–90 közötti időszakban a királyi jövedelmek jelentősen megnőttek.'),
     // --- helyszínek ---
-    card('kolozsvar', 'Kolozsvár', 'helyszín', 'kultúra', 1, 'A- K+:+ U', 'alruhas',
+    card('kolozsvar', 'Kolozsvár', 'helyszín', 'kultúra', 2, 'A- K+:+ U', 'alruhas',
       'Kolozsvár Erdély egyik legjelentősebb városa volt.',
       'Kolozsvár gazdag kereskedő- és iparosváros volt, Szent Mihály-temploma ma is áll.', { tags: ['magyar hely'] }),
     card('varna', 'Várna', 'helyszín', 'hadi', 3, 'O1- H3+:3', 'vesztett',

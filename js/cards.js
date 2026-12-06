@@ -72,9 +72,8 @@
     const quad = Engine.quadOf(c);
     return [
       quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> A négyes lapjai a sarkuknál is illeszthetők.`,
-      c.cat === 'kultúra' && `+${Engine.RULES.culturePerCard} pont ezért és minden érintett kultúra lapért.`,
       fx && `<b>${fx.name}.</b> ${fxText(fx)}`,
-      !quad && c.cat !== 'kultúra' && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
+      !quad && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
     ].filter(Boolean).join(' ');
   }
 
@@ -142,7 +141,6 @@
       ['Minden lap', 'A lap saját értéke, és azoknak a lapoknak az értéke, amelyekhez közvetlenül hozzáér.'],
       ['Azonos kategória', `Ha a lap egyik kint lévőhöz sem illik, de az oldalával egy ugyanolyan kategóriájú lap mellé teheted, leteheted. Ilyenkor a saját értékét és +${R.sameCat} pontot kapod, akárhány ilyen lap mellé kerül; a szomszédok értéke nem számít. Képessége és más bónusza ilyenkor nincs. Ha a lap illeszkedik egy másikhoz, és mellette nem illő, azonos kategóriájú lap is van, azért is összesen +${R.sameCat} pont jár.`],
       ['Kiemelt pár', `+${R.pairBonus} pont, ha egy <b>+</b> és egy <b>3</b> jelű félkör áll össze teljes körré. Mindegy, melyik lap került le előbb.`],
-      has(c => c.cat === 'kultúra') && [`${icon('kultúra')} Kultúra`, `+${R.culturePerCard} pont a most letett kultúra lapért, és ugyanennyi minden érintett kultúra lapért.`],
       quads.length && ['Négyesek', `A négyes lapjainak sarkaiban azonos színű negyedkörök vannak: ezek a lapok egymáshoz sarokkal is illeszkednek. Csak a teljes négyes ér pontot: ha a most letett lap egyik sarkában mind a négy negyed összeáll, +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös.<br>${quadList()}`],
       has(c => (deck.effects[c.effect] || {}).bonus?.some(x => x.double)) && [`${icon('gazdaság')} Kétszeres érték`, 'Lerakáskor a lapon megnevezett érintett lapok értéke még egyszer számít.']
     ].filter(Boolean).map(([a, t]) => `<tr><th>${a}</th><td>${t}</td></tr>`).join('');
@@ -157,6 +155,7 @@
     fxKinds.has('immune') && ['Védettség', 'A következő köröd kezdetéig semmilyen hatás nem érhet.'],
     ['Érintett lap', `Amelyhez a lap az oldalával hozzáér, és illik hozzá, vagy a négyesének egy lapja, amelyhez a sarkával ér. Csak az érintett lapok számítanak a pontozásban. A lap olyan lap mellé is kerülhet, amelyhez nem illik, ha legalább egy másikhoz illeszkedik; a nem illő szomszéd értéke nem számít (ha azonos kategóriájú, összesen +${Engine.RULES.sameCat} pont jár).`],
     fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel, ahol legalább egy laphoz illik. Hogy mennyi pont jár érte, a lap szövege mondja meg; a mozgatott lap képessége nem lép életbe. Az asztal nem eshet két részre.'],
+    fxKinds.has('exchange') && ['Helycsere', 'Két kint lévő lap helyet cserél. Mindkettőnek illenie kell az új helyén legalább egy laphoz. Pont csak az így újonnan összeálló teljes négyesért jár.'],
     ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.'],
     (fxKinds.has('salvage') || Object.values(deck.effects).some(f => f.keep || f.steal)) && ['Félreteszed', 'Képpel lefelé magad elé teszed. A következő köröd elején húzás helyett ezt veszed kézbe. Így a köreid között mindig csak egy lap van a kezedben, a párbajban is azt kell felfedned.'],
     Object.values(deck.effects).some(f => f.nodraw) && ['Nem húzol', 'A következő köröd elején nem húzol, a kezedben lévő egy lapot játszod ki.']

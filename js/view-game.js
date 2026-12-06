@@ -88,9 +88,9 @@
   function logHTML(e) {
     const who = e.player != null ? `<b>${name(e.player)}</b>` : '';
     const cn = id => `<b>${esc(byId[id].name)}</b>`;
-    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.</p>`;
+    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.${e.aside ? ` ${e.aside} lap megnézés nélkül félrekerült, hogy mindenki ugyanannyiszor játsszon.` : ''}</p>`;
     if (e.type === 'play') {
-      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['kultúra', p.culture], ['négyes', p.structure], ['azonos kategória', p.same], ['képesség', p.power]]
+      const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['négyes', p.structure], ['azonos kategória', p.same], ['képesség', p.power]]
         .filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' + ');
       const facts = p.links.map(l => Engine.linkText(deck, e.card, l.id)).map(t => `<li>${esc(t)}</li>`).join('');
       return `<p class="pts">+${p.total}</p><p>${who}: ${cn(e.card)}${p.links.length ? '' : p.byCat ? ' (azonos kategóriájú lap mellé, képesség nélkül)' : ' (a forduló első lapja)'}</p>
@@ -110,6 +110,7 @@
     if (e.type === 'take') return `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
     if (e.type === 'reuse') return `${gain(e.pts)}<p>${fx}${cn(e.used)} képességét használja.</p>`;
     if (e.type === 'move') return `${gain(e.p.total)}<p>${fx}${cn(e.moved)} új helyre került.</p>`;
+    if (e.type === 'exchange') return `${gain(e.pts)}<p>${fx}${cn(e.a)} és ${cn(e.b)} helyet cserélt.</p>`;
     if (e.type === 'hire') return `<p class="pts bad">−${e.cost}</p><p>${fx}+${e.n} erőt vett.</p>`;
     if (e.type === 'dropped') return `<p>${who}: ${cn(e.card)} nem politikai lap mellett volt, ezért a pakli aljára került, és újat húzott helyette.</p>`;
     if (e.type === 'skipped') return `<p>${who} kimarad.</p>`;
@@ -178,6 +179,11 @@
         const first = pd.options.map((o, i) => [o, i]).filter(([o], i) => o && pd.options.findIndex(q => q && q.id === o.id) === i).slice(0, 8);
         const at = o => o.p.links.map(l => esc(byId[l.id].name)).join(', ') + ' mellé';
         return box('Melyik lapot viszed új helyre?', fxText(fx), btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)} → ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
+      }
+      case 'exchange': {
+        // A legtöbb pontot érő cserék elöl (legfeljebb 10).
+        const list = pd.options.map((o, i) => [o, i]).filter(([o]) => o).slice(0, 10);
+        return box('Melyik két lap cseréljen helyet?', fxText(fx), btns([...list.map(([o, i]) => [i, `${esc(byId[o.a].name)} ⇄ ${esc(byId[o.b].name)}: +${o.pts}`]), [none, 'Egyiket sem', true]]));
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
@@ -279,7 +285,7 @@
     else if (d.x) place(+d.x, +d.y);
     else if (d.choice) {
       const who = s.current, i = +d.choice, o = s.pending.options[i];
-      Engine.choose(s, s.pending.step === 'move' && o ? i : o);
+      Engine.choose(s, (s.pending.step === 'move' || s.pending.step === 'exchange') && o ? i : o);
       if (s.current !== who) revealed = null;
       render(); next();
     } else if (d.act === 'reveal') { revealed = s.current; render(); }

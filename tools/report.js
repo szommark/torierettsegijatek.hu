@@ -203,7 +203,7 @@ function powerChart(d, box) {
     else el('rect', { x: x(0), y: cy - 7, width: Math.max(2, w), height: 14, fill: css('--series-1') }, svg);
     el('line', { x1: x(r.powerMax), x2: x(r.powerMax), y1: cy - 8, y2: cy + 8, stroke: css('--axis'), 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
     const lines = [[r.name, '· ' + typeName(r.type)], [f1(r.power), 'average points from the power per play', css('--series-1')], [String(r.powerMax), 'highest in one play'],
-      [f1(r.base), 'base points (own value + touching cards), not in the bar'], [f1(r.bonus), 'bonus points (key pair, culture, quadlet, same category), not in the bar']];
+      [f1(r.base), 'base points (own value + touching cards), not in the bar'], [f1(r.bonus), 'bonus points (key pair, quadlet, same category), not in the bar']];
     for (const ev of ['pointermove', 'focus']) hit.addEventListener(ev, e => showTip(e, lines));
     hit.addEventListener('pointerleave', hideTip); hit.addEventListener('blur', hideTip);
   });
@@ -239,7 +239,7 @@ for (const d of DATA) {
     key('<svg width="22" height="10" viewBox="0 0 22 10"><line x1="1" x2="21" y1="5" y2="5" stroke="' + css('--axis') + '" stroke-width="2" stroke-linecap="round"/></svg>', 'lowest to highest'));
   c1.append(lg); rangeChart(d, c1);
   s.append(h('h3', '', 'Points from powers'));
-  s.append(h('p', 'sub', 'Only the points a power adds, without the base points (own value and touching cards) and without key pairs, culture, quadlets and same-category points. Bar: average per play. Grey tick: the highest in one play.'));
+  s.append(h('p', 'sub', 'Only the points a power adds, without the base points (own value and touching cards) and without key pairs, quadlets and same-category points. Bar: average per play. Grey tick: the highest in one play.'));
   const c3 = h('div', 'card'); s.append(c3);
   const lg3 = h('div', 'legend');
   lg3.append(key('<svg width="22" height="10" viewBox="0 0 22 10"><rect x="0" y="1" width="22" height="8" rx="3" fill="' + css('--series-1') + '"/></svg>', 'average from power'),

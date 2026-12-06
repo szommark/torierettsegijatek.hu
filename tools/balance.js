@@ -42,9 +42,10 @@ for (let g = 0; g < N; g++) {
     if (e.type === 'play') {
       close(); plays++; onTable++;
       if (e.p.byCat) { catPlays++; stats[e.card].cat++; }
-      open = { card: e.card, player: e.player, base: e.p.own + e.p.touched, bonus: e.p.pair + e.p.culture + e.p.structure + (e.p.same || 0), power: e.p.power, pair: e.p.pair };
+      open = { card: e.card, player: e.player, base: e.p.own + e.p.touched, bonus: e.p.pair + e.p.structure + (e.p.same || 0), power: e.p.power, pair: e.p.pair };
     } else if (e.type === 'reuse' && open) open.power += e.pts;
     else if (e.type === 'move' && open) open.power += e.p.total;
+    else if (e.type === 'exchange' && open) open.power += e.pts;
     else if (e.type === 'discard') { discards++; stats[e.card].discarded++; if (onTable < 6) early++; }
     else if (e.type === 'round') onTable = E.RULES.mainFirst && deck.main ? 1 : 0;
     else if (e.type === 'take') onTable--;

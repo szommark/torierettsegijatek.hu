@@ -23,11 +23,11 @@ Every power counts only the cards that **touch** the card just played: the 4 sid
 | Anjou | 1301 | everyone shows their strongest card, the lowest is out |
 | Anjou | 1308 | Királyválasztás: look at the top 3 cards, keep one, put the others back in any order |
 | Anjou | 1335 | Kereskedelem és városok: move one of the 8 gazdaság or társadalom cards (the two quadlets) anywhere it fits a card; it scores only +5 if a full quadlet forms there |
-| Anjou | 1351 | if your other card is not politika, 1351 goes under the deck without points and you draw another |
+| Anjou | 1351 | Ősiség és kilenced: two of the 8 gazdaság or társadalom cards on the table swap places; both must fit a card at their new place. Only a newly completed full quadlet scores, +5 each |
 | Anjou | 1396 | Keresztes hadjárat: duel 3, if you lose or draw you miss your next turn |
 | Anjou | Nikápoly | Vereség: if the target holds a hadi card, it goes under the deck and they skip |
 | Anjou | Lengyelország | Szövetséges: take a card back from the discard pile |
-| Anjou | Visegrád | Kereskedelem és városok, like 1335. Value 2: no culture -1 for Visegrád (the Hunyadi deck has no Visegrád now) |
+| Anjou | Visegrád | Kereskedelem és városok, like 1335. Value 2 (the Hunyadi deck has no Visegrád now) |
 | Anjou | Képes Krónika | Krónikás: take a card from the discard pile into your hand (changed: no date can touch it) |
 | Hunyadi | Mátyás | Központosítás: use the power of one card he touches again |
 | Hunyadi | Hunyadi János | Törökverő: duel 3, an Ottoman card always loses |
@@ -47,7 +47,7 @@ Human players draw by clicking the face-down deck at the start of their turn. Th
 
 ## Move powers (research)
 
-A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió, 1335 and Visegrád. Each moves one of the 8 gazdaság and társadalom cards, which form the two quadlets, anywhere it fits a card (`anywhere: true`), and the moved card scores only the full-quadlet bonus (`score: 'quad'`). With all points the "anywhere" form was too strong (40–43% on the winner's side, deck average 31%); half the points 36–37%, own value only 33–35%. With the quadlet bonus only: Perszonálunió 31%, 1335 31%, Visegrád 30%, and a scoring move happens about once in 14 games (the computer moves only for +5; a player may also move for 0 points). Other `score` options in the engine: 'half', 'own'; without it the moved card scores all its points (Osztrák tartományok, Hunyadi).
+A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió, 1335 and Visegrád. Each moves one of the 8 gazdaság and társadalom cards, which form the two quadlets, anywhere it fits a card (`anywhere: true`), and the moved card scores only the full-quadlet bonus (`score: 'quad'`). With all points the "anywhere" form was too strong (40–43% on the winner's side, deck average 31%); half the points 36–37%, own value only 33–35%. With the quadlet bonus only: Perszonálunió 31%, 1335 31%, Visegrád 30%, and a scoring move happens about once in 14 games (the computer moves only for +5; a player may also move for 0 points). **Exchange (1351):** two of the same 8 cards swap places (`kind: exchange`). Both must fit at least one card at the new place, and only a full quadlet that the swap completes scores (+5 each). The computer swaps only for points; a player may also swap for 0. With 3000 games: 1351 34% on the winner's side (44–45% with its old "keep only next to politika" rule). Other `score` options in the engine: 'half', 'own'; without it the moved card scores all its points (Osztrák tartományok, Hunyadi).
 
 ## Greek deck
 

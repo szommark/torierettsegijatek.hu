@@ -13,8 +13,6 @@
     maxPlayers: 6,
     // Kiemelt pár: ha a "+" és a "3" félkör összeér.
     pairBonus: 3,
-    // Kultúra: ennyi pont minden érintett kultúra lapért, és a most letettért.
-    culturePerCard: 1,
     // Négyes: csak a teljes kör ér pontot (a lerakott lap egyik sarkában mind a négy negyedkör összeér).
     structureBonus: { 4: 5 },
     // Azonos kategória: buborék nélkül is lerakható a lap egy azonos kategóriájú lap mellé (oldallal).
@@ -34,7 +32,10 @@
     wrongPenalty: 1,
     // A pakli fő lapja (deck.main) minden forduló elején középen kint van, így kevesebb lapot kell eldobni.
     // Ez az alapbeállítás; egy partiban a createGame({ mainFirst }) felülírja (a kezdőképernyőn ki-be kapcsolható).
-    mainFirst: true
+    mainFirst: true,
+    // Egyenlő osztás: ha a pakli lapjainak száma nem osztható a játékosok számával, a maradék a forduló elején
+    // képpel lefelé félrekerül, és nem játszik. Így mindenki ugyanannyi lapot rak le (a képességek ezt még módosíthatják).
+    evenDeal: true
   };
 
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -100,13 +101,17 @@
       s.draw = s.draw.filter(id => id !== s.deck.main);
       s.board[key(Math.floor((RULES.cols - 1) / 2), Math.floor((RULES.rows - 1) / 2))] = { id: s.deck.main, by: null };
     }
+    // A pakli aljáról (a húzás a tetejéről megy), megnézés nélkül. A fő lap (ha a pakliban van) nem kerül félre.
+    const rest = RULES.evenDeal ? s.draw.length % s.players.length : 0;
+    s.setAside = s.draw.filter(id => id !== s.deck.main).slice(0, rest);
+    s.draw = s.draw.filter(id => !s.setAside.includes(id));
     s.starter = (s.starter + 1) % s.players.length;
     for (const p of s.players) Object.assign(p, { hand: [], aside: [], skip: false, out: false, shield: null, immune: null, nodraw: false });
     for (const p of s.players) draw(s, p, RULES.handSize);
     s.current = s.starter;
     s.extra = false;
     s.pending = null;
-    s.log.push({ type: 'round', round: s.round });
+    s.log.push({ type: 'round', round: s.round, aside: s.setAside.length });
     drawForTurn(s, s.players[s.current]);
     if (s.phase === 'draw') return;
     s.phase = 'play';
@@ -279,6 +284,18 @@
     return sum;
   }
 
+  /** Mely négyesek állnak össze teljesen az asztalon (2x2 blokk egy négyes lapjaiból)? */
+  function fullQuads(s, board) {
+    const out = new Set();
+    for (const k of Object.keys(board)) {
+      const q = quadOf(s.byId[board[k].id]);
+      if (!q || out.has(q)) continue;
+      const [x, y] = k.split(',').map(Number);
+      if (cornerLevel(s, board, x, y) === 4) out.add(q);
+    }
+    return out;
+  }
+
   /** Áthelyezéskor ennyi pont jár az áthelyezett lapért (fx.score szerint). */
   function moveScore(fx, p) {
     if (fx.score === 'quad') return { ...p, total: p.structure };
@@ -295,16 +312,15 @@
     const board = { ...s.board, [key(x, y)]: { id: cardId } };
     // Azonos kategóriájú, de nem illeszkedő szomszéd(ok): összesen +sameCat, a szomszédok értéke nem számít.
     const same = chk.cats.length ? RULES.sameCat : 0;
-    if (chk.byCat) return { ...chk, own: c.value, touched: 0, pair: 0, culture: 0, structure: 0, power: 0, level: 0, area: 0, same, total: c.value + same };
+    if (chk.byCat) return { ...chk, own: c.value, touched: 0, pair: 0, structure: 0, power: 0, level: 0, area: 0, same, total: c.value + same };
     const touched = chk.links.reduce((a, l) => a + s.byId[l.id].value, 0);
     const level = cornerLevel(s, board, x, y);
     const pair = RULES.pairBonus * chk.links.filter(l => l.key).length;
     const structure = RULES.structureBonus[level] || 0;
-    const culture = c.cat === 'kultúra' ? RULES.culturePerCard * (1 + chk.links.filter(l => s.byId[l.id].cat === 'kultúra').length) : 0;
     const power = powerPoints(s, board, cardId, x, y, chk.links);
     return {
-      ...chk, own: c.value, touched, pair, culture, structure, power, level, area: 0, same,
-      total: c.value + touched + pair + culture + structure + power + same
+      ...chk, own: c.value, touched, pair, structure, power, level, area: 0, same,
+      total: c.value + touched + pair + structure + power + same
     };
   }
 
@@ -453,6 +469,26 @@
         opts.sort((a, b) => b.p.total - a.p.total);
         return opts.length ? ask(s, 'move', [...opts, null]) : done();
       }
+      case 'exchange': {
+        // Két kint lévő (of szerinti) lap helyet cserél; mindkettőnek illenie kell az új helyén legalább egy laphoz.
+        // Pont csak az így újonnan összeálló teljes négyesekért jár.
+        const cells = Object.keys(s.board).filter(k => s.board[k].id !== id && (!fx.of || is(s.byId[s.board[k].id], fx.of)));
+        const before = fullQuads(s, s.board), opts = [];
+        for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+          const [ka, kb] = [cells[i], cells[j]], a = s.board[ka], b = s.board[kb];
+          const fits = (card, from, to, other) => {
+            const board = { ...s.board, [from]: other }; delete board[to];
+            const [tx, ty] = to.split(',').map(Number), p = preview({ ...s, board }, card.id, tx, ty);
+            return p.ok && p.links.length > 0;
+          };
+          if (!fits(a, ka, kb, b) || !fits(b, kb, ka, a)) continue;
+          const after = fullQuads(s, { ...s.board, [ka]: b, [kb]: a });
+          const pts = (RULES.structureBonus[4] || 0) * [...after].filter(q => !before.has(q)).length;
+          opts.push({ a: a.id, b: b.id, ka, kb, pts });
+        }
+        opts.sort((p, q) => q.pts - p.pts);
+        return opts.length ? ask(s, 'exchange', [...opts, null]) : done();
+      }
       case 'ally':
         return rivals(s).length ? ask(s, 'target', rivals(s).map(q => q.id)) : done();
     }
@@ -525,7 +561,7 @@
   function choose(s, v) {
     if (s.phase !== 'choose') throw new Error('Most nincs miről dönteni.');
     const pd = s.pending, me = s.players[s.current], fx = s.deck.effects[pd.effect];
-    if (pd.step === 'move' ? !(v === null || pd.options[v]) : !pd.options.includes(v)) throw new Error('Érvénytelen választás.');
+    if (pd.step === 'move' || pd.step === 'exchange' ? !(v === null || pd.options[v]) : !pd.options.includes(v)) throw new Error('Érvénytelen választás.');
     const ev = { player: me.id, card: pd.card, effect: pd.effect };
     const done = () => { s.pending = null; endTurn(s); };
 
@@ -570,6 +606,15 @@
       me.score += pts;
       s.log.push({ ...ev, type: 'reuse', used: v, pts });
       return usePower(s, v, x, y);
+    }
+    if (pd.step === 'exchange') {
+      const o = v === null ? null : pd.options[v];
+      if (o) {
+        const a = s.board[o.ka]; s.board[o.ka] = s.board[o.kb]; s.board[o.kb] = a;
+        me.score += o.pts;
+        s.log.push({ ...ev, type: 'exchange', a: o.a, b: o.b, pts: o.pts });
+      }
+      return done();
     }
     if (pd.step === 'move') {
       const o = v === null ? null : pd.options[v];
@@ -690,7 +735,7 @@
 
   // ---------- Gépi játékos ----------
   const KIND_WORTH = { duel: 2.5, shield: 1, immune: 1.5, ally: 1, extra: 4, pass: 0.5, swap: 0.5, exile: 2.5, skip: 2.5, refresh: 0.3, lowest: 1.5,
-    top: 1.5, take: 3, salvage: 1.5, reuse: 2, move: 5, look: 0.3, lookswap: 1, strip: 1, execute: 0.7, clash: 0.5 };
+    top: 1.5, take: 3, salvage: 1.5, reuse: 2, move: 5, exchange: 1, look: 0.3, lookswap: 1, strip: 1, execute: 0.7, clash: 0.5 };
 
   function botMove(s) {
     const me = s.players[s.current];
@@ -719,6 +764,7 @@
       case 'hire': return pd.options.includes(s.botHire) ? s.botHire : 0;
       case 'swap': return val(pd.seen) > Math.max(...me.hand.map(val));
       case 'move': return pd.options[0] && pd.options[0].p.total > 0 ? 0 : null;   // pont nélkül nem mozdít
+      case 'exchange': return pd.options[0] && pd.options[0].pts > 0 ? 0 : null;
       default: return true;
     }
   }

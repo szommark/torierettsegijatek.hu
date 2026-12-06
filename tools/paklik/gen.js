@@ -7,7 +7,6 @@ const FIX = JSON.parse(fs.readFileSync('fix.json', 'utf8'));
 const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const MULTI = ['magyar hely', 'nemesi jogok'];
 const MAIN = { anjouk: 'karoly', hunyadiak: 'matyas' };
-const NO_CULT_CUT = ['visegrad'];   // kultúra lap, de a kultúra miatti -1 nem jár (helyszín, a kultúra bónusz nem teszi túl erőssé)
 for (const id of ['anjouk', 'hunyadiak']) {
   const m = META[id], cn = CONN[id], sol = JSON.parse(fs.readFileSync(cn.sol, 'utf8'));
   const cat = Object.fromEntries(cards[m.topic].map(c => [c[0], c[1]]));
@@ -35,11 +34,11 @@ for (const id of ['anjouk', 'hunyadiak']) {
   let type = '';
   for (const [cid, x, name, ty, tags, fx, def, detail] of C[id]) {
     if (!cat[x]) throw new Error('no category ' + x);
-    // A fő lap 0, minden más 1-3: kevés kapcsolat = több pont, kultúra -1 (Visegrád kivétel), a szimuláció legfeljebb ±1-et igazít.
+    // A fő lap 0, minden más 1-3: kevés kapcsolat = több pont, a szimuláció legfeljebb ±1-et igazít.
     const d = deg(x), base = d <= 4 ? 3 : d <= 6 ? 2 : 1;
-    const value = cid === MAIN[id] ? 0 : Math.max(1, Math.min(3, base - (cat[x] === 'kultúra' && !NO_CULT_CUT.includes(cid) ? 1 : 0) + ((FIX[id] || {})[cid] || 0)));
+    const value = cid === MAIN[id] ? 0 : Math.max(1, Math.min(3, base + ((FIX[id] || {})[cid] || 0)));
     let t = tags; const tl = MULTI.filter(k => t.includes(k) && (t = t.replace(k, ''), true)).concat(t.split(' ').filter(Boolean));
-    const more = [tl.length ? `tags: [${tl.map(q).join(', ')}]` : '', cid === 'e1351' ? `keepWith: ['politika']` : ''].filter(Boolean).join(', ');
+    const more = [tl.length ? `tags: [${tl.map(q).join(', ')}]` : ''].filter(Boolean).join(', ');
     if (ty !== type) { type = ty; cardLines.push(`    // --- ${{ 'személy': 'személyek', fogalom: 'fogalmak', 'évszám': 'évszámok', 'helyszín': 'helyszínek' }[ty]} ---`); }
     cardLines.push(`    card(${q(cid)}, ${q(name)}, ${q(ty)}, ${q(cat[x])}, ${value}, ${q(tok[x].join(' '))}, ${fx ? q(fx) : 'null'},\n      ${q(def)},\n      ${q(detail)}${more ? `, { ${more} }` : ''}),`);
   }

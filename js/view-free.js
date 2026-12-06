@@ -33,7 +33,7 @@
   }
   function remove(id) { st.cells = st.cells.filter(c => c.id !== id); if (focus === id) focus = null; held = null; save(); render(); }
 
-  const PARTS = [['saját', 'own'], ['érintett lapok', 'touched'], ['kiemelt pár', 'pair'], ['kultúra', 'culture'], ['négyes', 'structure'], ['azonos kategória', 'same'], ['képesség', 'power']];
+  const PARTS = [['saját', 'own'], ['érintett lapok', 'touched'], ['kiemelt pár', 'pair'], ['négyes', 'structure'], ['azonos kategória', 'same'], ['képesség', 'power']];
   const partsText = p => PARTS.filter(([, k]) => p[k]).map(([n, k]) => `${n} ${p[k]}`).join(' + ');
   const cn = id => `<b>${esc(byId[id].name)}</b>`;
 

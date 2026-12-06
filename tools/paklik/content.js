@@ -178,7 +178,7 @@ const F = {
     tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik. Holtversenynél senki.', kind: 'lowest' },
     kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
     kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő gazdasági vagy társadalmi lapot bárhová, ahol illik. Teljes négyesért +5 pont.', kind: 'move', of: ['gazdaság', 'társadalom'], anywhere: true, score: 'quad' },
-    torvenyek: { name: 'Országgyűlési törvény', text: 'Ha a másik lapod nem politikai, ezt tedd a pakli aljára pont nélkül, és húzz helyette.' },
+    torvenyek: { name: 'Ősiség és kilenced', text: 'Két kint lévő gazdasági vagy társadalmi lap helyet cserél, ha mindkettő illik az új helyén. Teljes négyesért +5 pont.', kind: 'exchange', of: ['gazdaság', 'társadalom'] },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.', kind: 'strip', of: ['hadi'] },
     szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' }
   },
