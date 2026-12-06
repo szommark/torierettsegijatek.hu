@@ -102,6 +102,10 @@ select, input:not([type=radio]):not([type=checkbox]) { border: 1px solid #8b9484
 .cell { position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); width: var(--cell); height: var(--cell); padding: 0; border: 0; background: none; }
 .cell.last .card, .cell.lit .card, .cell.on .card { outline: 3px solid var(--ink); outline-offset: -1px; z-index: 1; }
 .cell.drop-in { animation: drop .28s ease-out; }
+.cell.pickable { cursor: pointer; }
+.cell.can .card { outline: 2px dashed var(--ink); outline-offset: -3px; }
+.cell.swap .card { outline: 3px solid var(--good); outline-offset: -1px; z-index: 1; }
+.cell.pickable:hover .card, .cell.pickable:focus-visible .card { outline: 3px solid var(--ink); outline-offset: -1px; z-index: 1; }
 @keyframes drop { from { transform: scale(1.18); opacity: .3; } }
 .drop { font: 700 22px var(--display); color: var(--ink); }
 .drop::before { content: ""; position: absolute; inset: 5px; border-radius: 4px; z-index: -1; }

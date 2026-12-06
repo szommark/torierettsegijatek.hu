@@ -7,6 +7,7 @@
 
   let s = null;            // a parti állapota
   let selected = null;     // kiválasztott kézilap
+  let shiftFrom = null;    // áthelyezés vagy csere: a kiválasztott kint lévő lap helye ("x,y")
   let revealed = null;     // melyik ember játékos látja éppen a lapjait
   let timer = null;
   let notice = '';
@@ -71,7 +72,7 @@
     form.onsubmit = e => {
       e.preventDefault();
       s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam, mainFirst: setup.start === 'mid', mainTop: setup.start === 'top', manualDraw: true });
-      selected = revealed = null; showPile = false; notice = ''; quitAsked = false;
+      selected = revealed = shiftFrom = null; showPile = false; notice = ''; quitAsked = false;
       render(); next();
     };
   }
@@ -143,7 +144,38 @@
   }
 
   // ---------- Asztal ----------
+  /** Az ember játékos áthelyez vagy cserél (1335, 1351, Visegrád): a lapokat az asztalon választja ki. */
+  const shifting = () => s.phase === 'choose' && s.pending && s.pending.step === 'shift' && !cur().bot;
+  /** Az áthelyezés/csere lehetőségei a kiválasztott lapra: üres hely → pont, másik lap helye → pont. */
+  function shiftTargets(from) {
+    const moves = {}, swaps = {};
+    s.pending.options.forEach((o, i) => { if (!o) return;
+      if (o.type === 'move' && o.from === from) moves[o.to] = { i, pts: o.pts };
+      if (o.type === 'swap' && (o.ka === from || o.kb === from)) swaps[o.ka === from ? o.kb : o.ka] = { i, pts: o.pts }; });
+    return { moves, swaps };
+  }
+  function shiftBoardHTML() {
+    const opts = s.pending.options.filter(Boolean), help = !s.exam;
+    const can = new Set(opts.flatMap(o => o.type === 'move' ? [o.from] : [o.ka, o.kb]));
+    const t = shiftFrom ? shiftTargets(shiftFrom) : { moves: {}, swaps: {} };
+    let h = '';
+    for (let y = 0; y < R.rows; y++) for (let x = 0; x < R.cols; x++) {
+      const k = Engine.key(x, y), b = s.board[k], pos = `style="--x:${x};--y:${y}"`;
+      if (b) {
+        const played = b.id === s.pending.card, sw = t.swaps[k], cls = [k === shiftFrom && 'on', help && !shiftFrom && can.has(k) && 'can', help && sw && 'swap'].filter(Boolean).join(' ');
+        const badge = help && sw ? `<span class="score">+${sw.pts}</span>` : '';
+        h += played ? `<div class="cell filled" ${pos} data-id="${b.id}"${s.exam ? ' data-hide' : ''}>${cardHTML(b.id, { hideBubbles: s.exam })}</div>`
+          : `<button class="cell filled pickable ${cls}" ${pos} data-shift="${k}" aria-pressed="${k === shiftFrom}" aria-label="${esc(byId[b.id].name)}${help && sw ? `: csere, ${sw.pts} pont` : ''}">${cardHTML(b.id, { hideBubbles: s.exam })}${badge}</button>`;
+      } else if (shiftFrom) {
+        const m = t.moves[k];
+        if (help && m) h += `<button class="cell drop fit" ${pos} data-sx="${x}" data-sy="${y}" aria-label="${y + 1}. sor, ${x + 1}. oszlop: ${m.pts} pont"><span>+${m.pts}</span></button>`;
+        else if (!help) h += `<button class="cell drop" ${pos} data-sx="${x}" data-sy="${y}" aria-label="${y + 1}. sor, ${x + 1}. oszlop"></button>`;
+      }
+    }
+    return h + seams((x, y) => (s.board[Engine.key(x, y)] || {}).id, R.cols, R.rows);
+  }
   function boardHTML() {
+    if (shifting()) return shiftBoardHTML();
     const mine = s.phase === 'play' && !cur().bot && viewer() === cur() && selected;
     const lastPlay = [...s.log].reverse().find(e => e.type === 'play' || e.type === 'round');
     const fresh = lastPlay !== animated;
@@ -196,15 +228,12 @@
         return box('Melyik két lap cseréljen helyet?', fxText(fx), btns([...list.map(([o, i]) => [i, `${esc(byId[o.a].name)} ⇄ ${esc(byId[o.b].name)}: +${o.pts}`]), [none, 'Egyiket sem', true]]));
       }
       case 'shift': {
-        // Áthelyezés vagy csere: a legtöbb pontot érők elöl (legfeljebb 12), pont nélküliek is választhatók.
-        const pts = o => o.pts ? `+${o.pts} (${[o.pairs && `${o.pairs} pár`, o.quads && `${o.quads} négyes`].filter(Boolean).join(', ')})` : '0';
-        // Az áthelyezés iránya a szomszédokhoz képest (két hely ugyanazok mellett is lehet, pl. fölötte és alatta).
-        const at = id => Object.keys(s.board).find(k => s.board[k].id === id).split(',').map(Number);
-        const dir = (o, i) => { const [tx, ty] = o.to.split(',').map(Number), [cx, cy] = at(i), dx = tx - cx, dy = ty - cy;
-          return dx && dy ? 'sarkához' : dy < 0 ? 'fölé' : dy > 0 ? 'alá' : dx < 0 ? 'bal oldalára' : 'jobb oldalára'; };
-        const label = o => o.type === 'move' ? `${esc(byId[o.id].name)} → ${o.near.map(i => `${esc(byId[i].name)} ${dir(o, i)}`).join(', ')}` : `${esc(byId[o.a].name)} ⇄ ${esc(byId[o.b].name)}`;
-        const list = pd.options.map((o, i) => [o, i]).filter(([o]) => o).slice(0, 12);
-        return box('Melyik lapot teszed át, vagy melyik kettőt cseréled fel?', fxText(fx), btns([...list.map(([o, i]) => [i, `${label(o)}: ${pts(o)}`]), [none, 'Egyiket sem', true]]));
+        // Kézi áthelyezés vagy csere: a lapokat az asztalon választja ki a játékos (shiftBoardHTML).
+        const from = shiftFrom && s.board[shiftFrom], t = from ? shiftTargets(shiftFrom) : null, n = t ? Object.keys(t.moves).length + Object.keys(t.swaps).length : 0;
+        const text = !from ? 'Kattints arra a kint lévő lapra, amelyet áthelyeznél vagy cserélnél (a most lerakott lap kivételével).' + (s.exam ? '' : ' A szaggatott keretes lapok mozdíthatók.')
+          : `Kiválasztva: <b>${esc(byId[from.id].name)}</b>. Kattints egy üres helyre, ahová áthelyezed, vagy egy másik lapra, amellyel helyet cserél. `
+            + (s.exam ? '' : n ? 'A keretes helyek és lapok szabályosak; a szám a pontot mutatja. ' : 'Ez a lap most sehová sem tehető. ') + 'A lapra újra kattintva visszavonod.' + (notice ? `</p><p class="warn"><b>${notice}</b>` : '');
+        return box(`${fx.name}: áthelyezés vagy csere`, `${fxText(fx)}</p><p>${text}`, btns([[none, 'Kihagyom', true]]));
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
@@ -298,15 +327,35 @@
     render(); next();
   }
 
+  /** Áthelyezés/csere kattintásai: első kattintás a mozgatandó lap, a második az üres hely vagy a cserepár. */
+  function shiftClick(d) {
+    if (!shifting()) return;
+    const k = d.shift || Engine.key(+d.sx, +d.sy);
+    if (d.shift && !shiftFrom) { shiftFrom = k; notice = ''; return render(); }
+    if (d.shift && k === shiftFrom) { shiftFrom = null; notice = ''; return render(); }
+    const t = shiftTargets(shiftFrom), hit = d.shift ? t.swaps[k] : t.moves[k];
+    if (!hit) {
+      notice = d.shift ? 'Ez a csere nem szabályos: mindkét lapnak illenie kell legalább egy szomszédjához az új helyén, és az asztalnak egyben kell maradnia.'
+        : 'Ide nem teheted: a lapnak illenie kell legalább egy szomszédjához, és az asztalnak egyben kell maradnia.';
+      return render();
+    }
+    const who = s.current; shiftFrom = null; notice = '';
+    Engine.choose(s, hit.i);
+    if (s.current !== who) revealed = null;
+    render(); next();
+  }
+
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b || !s) return;
     const d = b.dataset;
     if (d.card) { selected = selected === d.card ? null : d.card; notice = ''; render(); root.querySelector(`[data-card="${d.card}"]`)?.focus(); }
     else if (d.x) place(+d.x, +d.y);
+    else if (d.shift || d.sx) shiftClick(d);
     else if (d.choice) {
       const who = s.current, i = +d.choice, o = s.pending.options[i];
       Engine.choose(s, ['move', 'exchange', 'shift'].includes(s.pending.step) && o ? i : o);
+      shiftFrom = null; notice = '';
       if (s.current !== who) revealed = null;
       render(); next();
     } else if (d.act === 'reveal') { revealed = s.current; render(); }
