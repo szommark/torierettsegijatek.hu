@@ -279,6 +279,14 @@
     return sum;
   }
 
+  /** Áthelyezéskor ennyi pont jár az áthelyezett lapért (fx.score szerint). */
+  function moveScore(fx, p) {
+    if (fx.score === 'quad') return { ...p, total: p.structure };
+    if (fx.score === 'own') return { ...p, total: p.own };
+    if (fx.score === 'half') return { ...p, total: Math.floor(p.total / 2) };
+    return p;
+  }
+
   /** Mennyit érne a lerakás? Nem változtatja meg az állást. */
   function preview(s, cardId, x, y) {
     const chk = check(s, cardId, x, y);
@@ -426,6 +434,8 @@
         // Egy kint lévő lap új helyre kerül, és újra pontot ér a játékosnak. Alapból e lap mellé, és ehhez illeszkednie kell;
         // anywhere: bárhová, ahol legalább egy laphoz illeszkedik. fitAny: e lap mellé, de elég az új helyén bármelyik szomszédjához
         // illeszkednie (nem kell ehhez a laphoz). of: csak ilyen lap mozdítható. Az asztal egy csoport marad.
+        // score: 'quad' = csak a négyes bónusza (ha az új helyén teljes négyes áll össze), 'half' = a pontok fele, 'own' = a saját értéke;
+        // alapból a lerakás összes pontja.
         const opts = [];
         for (const k of Object.keys(s.board)) {
           const [cx, cy] = k.split(',').map(Number), cid = s.board[k].id;
@@ -437,7 +447,7 @@
           for (const [nx, ny] of spots) {
             if (nx === cx && ny === cy) continue;
             const p = preview({ ...s, board }, cid, nx, ny);
-            if (p.ok && p.links.length && (fx.anywhere || fx.fitAny || p.links.some(l => l.id === id))) opts.push({ id: cid, from: k, x: nx, y: ny, p });
+            if (p.ok && p.links.length && (fx.anywhere || fx.fitAny || p.links.some(l => l.id === id))) opts.push({ id: cid, from: k, x: nx, y: ny, p: moveScore(fx, p) });
           }
         }
         opts.sort((a, b) => b.p.total - a.p.total);
@@ -708,7 +718,7 @@
       case 'reuse': return pd.options.slice().sort((a, b) => (KIND_WORTH[powerOf(s, b).kind] || 2) - (KIND_WORTH[powerOf(s, a).kind] || 2))[0];
       case 'hire': return pd.options.includes(s.botHire) ? s.botHire : 0;
       case 'swap': return val(pd.seen) > Math.max(...me.hand.map(val));
-      case 'move': return 0;
+      case 'move': return pd.options[0] && pd.options[0].p.total > 0 ? 0 : null;   // pont nélkül nem mozdít
       default: return true;
     }
   }

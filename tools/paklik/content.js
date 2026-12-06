@@ -163,7 +163,7 @@ const F = {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.', bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
     ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
-    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél e lap mellé egy kint lévő politikai lapot, ha illik ide. Újra megkapod érte a pontokat.', kind: 'move', of: ['politika'] },
+    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél át egy kint lévő gazdasági vagy társadalmi lapot bárhová, ahol illik. Teljes négyesért +5 pont.', kind: 'move', of: ['gazdaság', 'társadalom'], anywhere: true, score: 'quad' },
     kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.', bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
     tagok: { name: 'A korona tagjai', text: '+1 pont minden érintett politikai lapért.', bonus: [{ n: 1, of: ['politika'], where: 'touch' }] },
@@ -177,7 +177,7 @@ const F = {
     keresztes: { name: 'Keresztes hadjárat', text: 'Párbaj 3-as erővel. Ha nem győzöl, te maradsz ki a következő körödből.', kind: 'duel', power: 3, risk: true },
     tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik. Holtversenynél senki.', kind: 'lowest' },
     kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
-    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél mellé egy kint lévő gazdasági vagy társadalmi lapot, ha ott illik egy szomszédjához. Újra pontot ér.', kind: 'move', of: ['gazdaság', 'társadalom'], fitAny: true },
+    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő gazdasági vagy társadalmi lapot bárhová, ahol illik. Teljes négyesért +5 pont.', kind: 'move', of: ['gazdaság', 'társadalom'], anywhere: true, score: 'quad' },
     torvenyek: { name: 'Országgyűlési törvény', text: 'Ha a másik lapod nem politikai, ezt tedd a pakli aljára pont nélkül, és húzz helyette.' },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.', kind: 'strip', of: ['hadi'] },
     szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' }

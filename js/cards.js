@@ -156,7 +156,7 @@
     ['Pajzs', 'A következő ellened irányuló hatás nem érvényesül, utána a pajzs elvész.'],
     fxKinds.has('immune') && ['Védettség', 'A következő köröd kezdetéig semmilyen hatás nem érhet.'],
     ['Érintett lap', `Amelyhez a lap az oldalával hozzáér, és illik hozzá, vagy a négyesének egy lapja, amelyhez a sarkával ér. Csak az érintett lapok számítanak a pontozásban. A lap olyan lap mellé is kerülhet, amelyhez nem illik, ha legalább egy másikhoz illeszkedik; a nem illő szomszéd értéke nem számít (ha azonos kategóriájú, összesen +${Engine.RULES.sameCat} pont jár).`],
-    fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel. Az új helyén újra pontot ér neked, mintha most tetted volna le (a pontot adó képessége is számít, más képessége nem lép életbe). Az asztal nem eshet két részre.'],
+    fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel, ahol legalább egy laphoz illik. Hogy mennyi pont jár érte, a lap szövege mondja meg; a mozgatott lap képessége nem lép életbe. Az asztal nem eshet két részre.'],
     ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.'],
     (fxKinds.has('salvage') || Object.values(deck.effects).some(f => f.keep || f.steal)) && ['Félreteszed', 'Képpel lefelé magad elé teszed. A következő köröd elején húzás helyett ezt veszed kézbe. Így a köreid között mindig csak egy lap van a kezedben, a párbajban is azt kell felfedned.'],
     Object.values(deck.effects).some(f => f.nodraw) && ['Nem húzol', 'A következő köröd elején nem húzol, a kezedben lévő egy lapot játszod ki.']

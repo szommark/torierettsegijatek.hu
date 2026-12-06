@@ -177,7 +177,7 @@
         // Laponként a legtöbb pontot érő hely (legfeljebb 8 lap), a mellette lévő illő lapokkal leírva.
         const first = pd.options.map((o, i) => [o, i]).filter(([o], i) => o && pd.options.findIndex(q => q && q.id === o.id) === i).slice(0, 8);
         const at = o => o.p.links.map(l => esc(byId[l.id].name)).join(', ') + ' mellé';
-        return box('Melyik lapot viszed új helyre?', fxText(fx) + ' Az új helyén újra megkapod érte a pontokat.', btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)} → ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
+        return box('Melyik lapot viszed új helyre?', fxText(fx), btns([...first.map(([o, i]) => [i, `${esc(byId[o.id].name)} → ${at(o)}: +${o.p.total}`]), [none, 'Egyiket sem', true]]));
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));

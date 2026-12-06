@@ -14,7 +14,7 @@ Every power counts only the cards that **touch** the card just played: the 4 sid
 | Anjou | I. Lajos | Két korona: draw and play another card at once; no draw at your next turn |
 | all | quadlets | the four cards of a quadlet fit each other at the sides and at the corners. Only the full circle scores: +5 |
 | Anjou | Zsigmond | Végvárrendszer: shield against the next effect |
-| Anjou | perszonálunió | Közös uralkodó: move a politika card on the table next to it, if it fits this card; you score it again |
+| Anjou | perszonálunió | Közös uralkodó: like 1335. Value 3 (the -1 correction was for its old power) |
 | Anjou | sarkalatos nemesi jogok | Nemesi kiváltság: shield against the next effect |
 | both | Szent Korona | Koronázás: +3 for every king card it touches |
 | Anjou | Szent Korona-tan | A korona tagjai: +1 for every touching politika card |
@@ -22,7 +22,7 @@ Every power counts only the cards that **touch** the card just played: the 4 sid
 | Anjou | végvár | Védelmi vonal: no effect can hit you until the start of your next turn |
 | Anjou | 1301 | everyone shows their strongest card, the lowest is out |
 | Anjou | 1308 | Királyválasztás: look at the top 3 cards, keep one, put the others back in any order |
-| Anjou | 1335 | Kereskedelem és városok: move a gazdaság or társadalom card on the table next to it; it must fit one of its new neighbours (not necessarily 1335); you score it again |
+| Anjou | 1335 | Kereskedelem és városok: move one of the 8 gazdaság or társadalom cards (the two quadlets) anywhere it fits a card; it scores only +5 if a full quadlet forms there |
 | Anjou | 1351 | if your other card is not politika, 1351 goes under the deck without points and you draw another |
 | Anjou | 1396 | Keresztes hadjárat: duel 3, if you lose or draw you miss your next turn |
 | Anjou | Nikápoly | Vereség: if the target holds a hadi card, it goes under the deck and they skip |
@@ -47,7 +47,7 @@ Human players draw by clicking the face-down deck at the start of their turn. Th
 
 ## Move powers (research)
 
-A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió (politika), 1335 and Visegrád (gazdaság, társadalom). 1335 and Visegrád fit no economic or society card, so for them the moved card only has to fit one of its new neighbours (`fitAny: true`); with "anywhere" they reached 42–43% on the winner's side, with `fitAny` 33–34% (deck average 31.5%).
+A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió, 1335 and Visegrád. Each moves one of the 8 gazdaság and társadalom cards, which form the two quadlets, anywhere it fits a card (`anywhere: true`), and the moved card scores only the full-quadlet bonus (`score: 'quad'`). With all points the "anywhere" form was too strong (40–43% on the winner's side, deck average 31%); half the points 36–37%, own value only 33–35%. With the quadlet bonus only: Perszonálunió 31%, 1335 31%, Visegrád 30%, and a scoring move happens about once in 14 games (the computer moves only for +5; a player may also move for 0 points). Other `score` options in the engine: 'half', 'own'; without it the moved card scores all its points (Osztrák tartományok, Hunyadi).
 
 ## Greek deck
 

@@ -432,26 +432,31 @@ test('I. Károly, Szent Korona, Szent Korona-tan pontjai; Képes Krónika: vissz
   E.play(s, 'kepes_kronika', 3, 3); E.choose(s, 'e1308');
   assert.deepEqual(s.players[0].hand, ['e1301']); assert.deepEqual(s.players[0].aside, ['e1308']);
 });
-test('perszonálunió: egy kint lévő politikai lapot maga mellé tesz, ha hozzá illik, és újra pontot ér', () => {
-  const s = setup({ '2,3': 'lajos', '1,3': 'aranyforint', '2,4': 'zsigmond' }, ['perszonalunio', 'e1301']);
-  E.play(s, 'perszonalunio', 3, 3);
+test('1335: gazdasági vagy társadalmi lapot tesz át bárhová, ahol illik; csak a teljes négyes ér pontot', () => {
+  const s = setup({ '4,2': 'aranyforint', '5,2': 'regale', '4,3': 'kapuado', '3,3': 'karoly', '2,3': 'kilenced' }, ['e1335', 'e1301']);
+  E.play(s, 'e1335', 3, 2);
   assert.equal(s.pending.step, 'move');
   const opts = s.pending.options.filter(Boolean);
-  assert(opts.length && opts.every(o => o.id === 'zsigmond'));             // az aranyforint nem politikai, Lajos már mellette van
-  assert(opts.every(o => o.p.links.some(l => l.id === 'perszonalunio')));
-  const before = s.players[0].score, i = s.pending.options.indexOf(opts[0]);
-  E.choose(s, i);
-  assert(!s.board['2,4']); assert.equal(s.board[E.key(opts[0].x, opts[0].y)].id, 'zsigmond'); assert.equal(s.players[0].score, before + opts[0].p.total);
+  assert(opts.every(o => byId[o.id].cat === 'gazdaság' || byId[o.id].cat === 'társadalom'));   // Károly politikai, nem mozdítható
+  assert(opts.every(o => o.p.links.length && o.p.total === o.p.structure));   // csak a négyes bónusza jár
+  const best = opts.find(o => o.id === 'kilenced' && o.x === 5 && o.y === 3);
+  assert(best); assert.equal(best.p.total, E.RULES.structureBonus[4]);
+  assert(opts.some(o => o.p.total === 0));
+  assert.equal(E.botChoose(s), s.pending.options.indexOf(best));
+  const before = s.players[0].score;
+  E.choose(s, s.pending.options.indexOf(best));
+  assert(!s.board['2,3']); assert.equal(s.board['5,3'].id, 'kilenced'); assert.equal(s.players[0].score, before + 5);
 });
-test('1335 és Visegrád: gazdasági vagy társadalmi lapot tesz maga mellé, elég az új helyén egy szomszédhoz illenie', () => {
+test('perszonálunió és Visegrád: ugyanazokat a lapokat mozdítja, mint az 1335; négyes nélkül a gép nem mozdít', () => {
+  for (const id of ['perszonalunio', 'visegrad']) {
+    const fx = deck.effects[byId[id].effect], g = deck.effects[byId.e1335.effect];
+    assert.deepEqual([fx.kind, fx.of, fx.anywhere, fx.score], [g.kind, g.of, g.anywhere, g.score]);
+  }
+  assert.equal(byId.visegrad.value, 2);                                       // kultúra lap, de nincs kultúra miatti levonás
   const s = setup({ '2,3': 'karoly', '2,2': 'regale', '1,3': 'aranyforint', '1,2': 'nemesseg' }, ['e1335', 'e1301']);
   E.play(s, 'e1335', 3, 3);
-  assert.equal(s.pending.step, 'move');
-  const opts = s.pending.options.filter(Boolean);
-  assert.deepEqual(opts.map(o => [o.id, o.x, o.y]), [['aranyforint', 3, 2]]);   // a regálé mellé, az 1335-höz nem kell illenie
-  assert(!opts[0].p.links.some(l => l.id === 'e1335'));
-  assert.equal(byId.visegrad.effect, byId.e1335.effect);
-  assert.equal(byId.visegrad.value, 2);                                       // kultúra lap, de nincs kultúra miatti levonás
+  assert.equal(s.pending.step, 'move'); assert(s.pending.options.filter(Boolean).every(o => o.p.total === 0));
+  assert.equal(E.botChoose(s), null);
 });
 test('végvár: védettség a következő saját körig', () => {
   const s = setup({ '2,3': 'zsigmond' }, ['vegvar', 'e1301']);
