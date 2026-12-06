@@ -20,8 +20,7 @@
     A: { name: 'Adók', letter: 'A', color: '#0e9db3' },
     K: { name: 'Kolozsvár', letter: 'K', color: '#d6418f' },
     N: { name: 'Nyugati hódítás', letter: 'N', color: '#6f3fc4' },
-    U: { name: 'Mátyás udvara és kincstára', letter: 'U', color: '#d79a00' },
-    B: { name: 'Az Oszmán Birodalom', letter: 'B', color: '#8a5a2b' }
+    U: { name: 'Mátyás állama és az Oszmán Birodalom', letter: 'U', color: '#d79a00' }
   };
 
   const connectors = {
@@ -41,8 +40,7 @@
     M3: { thread: 'M', slot: -2, star: true, name: 'Mátyás trónja és koronája' },
     V2: { thread: 'V', slot: -2, star: true, name: 'Ostromok' },
     H3: { thread: 'H', slot: 2, star: true, name: 'Győzelem és vereség a Balkánon' },
-    U: { thread: 'U', corner: true, name: 'Mátyás udvara és kincstára' },
-    B: { thread: 'B', corner: true, name: 'Az Oszmán Birodalom' }
+    U: { thread: 'U', corner: true, name: 'Mátyás állama és az Oszmán Birodalom' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -63,7 +61,7 @@
     card('kormanyzo', 'Kormányzó', 'fogalom', 'politika', 3, 'H2-:3 M3-', 'helyettes',
       'A kormányzó a király távollétében vagy kiskorúsága idején irányította az országot.',
       'A kormányzó jogköre korlátozott volt, nagyobb birtokokat például nem adományozhatott.', { tags: ['uralkodó'] }),
-    card('szultan', 'Szultán', 'fogalom', 'politika', 1, 'H1 O1+:3 V2-:+ B', 'parancs',
+    card('szultan', 'Szultán', 'fogalom', 'politika', 1, 'H1 O1+:3 V2-:+ U', 'parancs',
       'A szultán az oszmán állam korlátlan hatalmú uralkodója volt.',
       'A szultán rendelkezett az állam földjeivel és hadseregével is.', { tags: ['oszmán', 'uralkodó', 'szultán'] }),
     card('szent_korona', 'Szent Korona', 'fogalom', 'politika', 3, 'M2-:+ M3+', 'koronazas',
@@ -72,10 +70,10 @@
     card('szekervar', 'Szekérvár', 'fogalom', 'hadi', 2, 'V1 F2 H2-:3 F3-', 'erod',
       'A szekérvár egymáshoz láncolt harci szekerekből álló, mozgatható erődítmény volt.',
       'A szekérvár védelméből a gyalogosok lőfegyverekkel és íjakkal harcoltak a lovasság ellen.'),
-    card('szpahi', 'Szpáhi', 'fogalom', 'hadi', 3, 'O1-:+ O2- B', 'portya',
+    card('szpahi', 'Szpáhi', 'fogalom', 'hadi', 3, 'O1-:+ O2- U', 'portya',
       'A szpáhi oszmán lovas katona volt.',
       'A szpáhik szolgálati birtokát tímárnak nevezték, ez nem öröklődött automatikusan.', { tags: ['oszmán'] }),
-    card('janicsar', 'Janicsár', 'fogalom', 'hadi', 2, 'O1+ V2+:3 B', 'elit',
+    card('janicsar', 'Janicsár', 'fogalom', 'hadi', 2, 'O1+ V2+:3 U', 'elit',
       'A janicsár az oszmán állandó gyalogság katonája volt.',
       'A janicsárok egy részét keresztény családoktól gyermekként elvett fiúkból nevelték.', { tags: ['oszmán'] }),
     card('fekete_sereg', 'Fekete sereg', 'fogalom', 'hadi', 1, 'F1:3 F3+ A-', 'allando',
@@ -122,7 +120,7 @@
     card('kenyermezo', 'Kenyérmező', 'helyszín', 'hadi', 3, 'M2- K- O2-:+', 'diadal',
       'Kenyérmező dél-erdélyi síkság a Maros mentén, itt zajlott az 1479-es csata.',
       'Kenyérmezőnél Kinizsi Pál csapatai hátulról támadtak, ez döntötte el a csatát.'),
-    card('oszman', 'Oszmán Birodalom', 'helyszín', 'politika', 1, 'O1- O2+:3 H3- B', 'terjeszkedes',
+    card('oszman', 'Oszmán Birodalom', 'helyszín', 'politika', 1, 'O1- O2+:3 H3- U', 'terjeszkedes',
       'Az Oszmán Birodalom Kis-Ázsiából és a Balkánról kiinduló, hódító muszlim nagyhatalom volt.',
       'Az Oszmán Birodalom jövedelme a XV. században több mint kétszerese volt a magyar királyénak.', { tags: ['oszmán'] }),
     card('csehorszag', 'Csehország', 'helyszín', 'politika', 2, 'N:3 F2 F3- M2-', 'fogsag',
@@ -262,6 +260,21 @@
   link('corvina', 'hadiado', 'A Corvina-könyvtár drága kódexeit Mátyás a megnövelt adóbevételekből, köztük a rendkívüli hadiadóból is fizette.');
   link('corvina', 'fustpenz', 'A Corvina-könyvtár gyarapítását is a füstpénzzel megnövelt királyi jövedelem tette lehetővé.');
   link('kolozsvar', 'hadiado', 'Kolozsvár környékének jobbágyai is fizették a rendkívüli hadiadót.');
+  link('szultan', 'corvina', 'Buda 1526-os kifosztásakor a szultán, I. Szulejmán corvinákat is Isztambulba vitetett.');
+  link('szultan', 'hadiado', 'A rendkívüli hadiadót Mátyás a szultán seregei elleni védekezésre is szedte.');
+  link('szultan', 'fustpenz', 'A füstpénzből befolyt jövedelem a szultán elleni határvédelem költségeit is fedezte.');
+  link('szultan', 'kolozsvar', 'A Kolozsváron született Mátyás a szultán seregeivel szemben inkább védekezett, nagy támadó hadjáratot nem indított ellene.');
+  link('szpahi', 'corvina', 'Mátyás jövedelmeiből a szpáhik elleni határvédelemre és a corvinák díszes kódexeire is jutott.');
+  link('szpahi', 'hadiado', 'A rendkívüli hadiadóból fizetett katonák a szpáhik portyái ellen is védték a déli határt.');
+  link('szpahi', 'fustpenz', 'A szpáhik a szultántól kapott birtok jövedelméből éltek, a magyar király katonáit viszont adókból, például a füstpénzből fizették.');
+  link('szpahi', 'kolozsvar', 'Erdélyt, így Kolozsvár vidékét is többször fenyegették az oszmán lovasok, köztük a szpáhik portyái.');
+  link('janicsar', 'corvina', 'A janicsárokkal is megerősített oszmán sereg 1541-ben elfoglalta Budát, ahonnan a megmaradt corvinák egy része is elkerült.');
+  link('janicsar', 'hadiado', 'A szultán janicsárjaival szemben Mátyás a rendkívüli hadiadóból fizetett zsoldos sereggel védekezett.');
+  link('janicsar', 'fustpenz', 'A janicsárok a szultántól kaptak zsoldot, Mátyás katonáinak zsoldját pedig többek között a füstpénz fedezte.');
+  link('janicsar', 'kolozsvar', 'A janicsárok az oszmán sereg gyalogosai voltak, Erdélyt és Kolozsvár vidékét pedig inkább a török lovasok portyái fenyegették.');
+  link('hadiado', 'oszman', 'A rendkívüli hadiadót Mátyás az Oszmán Birodalom elleni védekezés költségeire is szedte.');
+  link('fustpenz', 'oszman', 'A füstpénz és a többi adó tette lehetővé, hogy Mátyás erős haderővel védekezzen az Oszmán Birodalom ellen.');
+  link('kolozsvar', 'oszman', 'Kolozsvár Erdély városa volt, Erdélyt pedig a XV. században többször feldúlták az Oszmán Birodalom csapatai.');
 
   // Esszéfeladatok: a kulcslapok csak emlékeztetők, nem hivatalos pontozás.
   const essays = [
@@ -322,7 +335,9 @@
     osztrak: { title: 'Nuremberg chronicles f 098v99r 1', by: 'Michel Wolgemut, Wilhelm Pleydenwurff', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Nuremberg_chronicles_f_098v99r_1.png' }
   };
 
-  const deck = { id: 'hunyadiak', title: 'A Hunyadiak', main: 'matyas', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: 'hunyadiak', title: 'A Hunyadiak', main: 'matyas', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images,
+    // Kapcsolatok, amelyek nem számítanak bele a lapok értékébe (lásd tools/paklik/conns.js valueIgnore).
+    valueIgnore: [['szultan', 'corvina'], ['szultan', 'hadiado'], ['szultan', 'fustpenz'], ['szultan', 'kolozsvar'], ['szpahi', 'corvina'], ['szpahi', 'hadiado'], ['szpahi', 'fustpenz'], ['szpahi', 'kolozsvar'], ['janicsar', 'corvina'], ['janicsar', 'hadiado'], ['janicsar', 'fustpenz'], ['janicsar', 'kolozsvar'], ['hadiado', 'oszman'], ['fustpenz', 'oszman'], ['kolozsvar', 'oszman']] };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

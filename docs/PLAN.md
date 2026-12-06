@@ -4,11 +4,11 @@ Three decks are playable:
 
 | Deck | Cards | Links | Key pairs | Address |
 |---|---|---|---|---|
-| Az ókori Görögország | 22 | 67 | 17 | `index.html?pakli=gorogorszag` |
-| Az Anjouk és Luxemburgi Zsigmond | 26 | 71 | 19 | `index.html?pakli=anjouk` |
-| A Hunyadiak | 25 | 73 | 19 | `index.html?pakli=hunyadiak` |
+| Az ókori Görögország | 22 | 109 | 17 | `index.html?pakli=gorogorszag` |
+| Az Anjouk és Luxemburgi Zsigmond | 26 | 82 | 19 | `index.html?pakli=anjouk` |
+| A Hunyadiak | 25 | 88 | 19 | `index.html?pakli=hunyadiak` |
 
-To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`.
+To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`. The link counts include the corner links of the merged quadlets (Greek 42, Anjou 11, Hunyadi 15), which do not count toward the card values.
 
 ## 1. How cards attach: half-bubbles on the sides and corners
 
@@ -22,23 +22,21 @@ Each side has five places, numbered -2 to 2 (left to right, or top to bottom). E
 
 - **Equals** use the same place on all four sides, so every card in the set fits every other one.
 - **Centre and members** (Athén, Nagy Sándor) use mirrored places. A member's half meets the centre's half, but two members' halves slide past each other. So Kr. e. 490 and Kleiszthenész both fit Athén, but not each other.
-- **Quadlets** are sets of four cards with quarter circles of one colour in their corners. Two cards of a quadlet always fit, also corner to corner, and the four together make the full circle, which scores +5. Every quadlet has its own colour:
+- **The quadlet** is a set of cards with quarter circles of one colour in their corners. **Every deck has one quadlet, with more than four cards** (the rule is the same in all three decks). Two cards of the quadlet always fit, at the sides and corner to corner, and any four of them in a 2×2 block make the full circle, which scores +5. One game can have several full blocks:
 
-| Deck | Quadlet | Cards |
-|---|---|---|
-| Greek | Τ Athén társadalma | Polisz, Arisztokrácia, Démosz, Demokrácia |
-| Greek | Μ Makedón uralom | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
-| Greek | Ε Görög tudomány | Hérodotosz, Platón, Arisztotelész, Filozófia |
-| Anjou | Társadalom és gazdaság (8 cards; any 2×2 block of them scores) | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros, Aranyforint, Regálé, Kapuadó, Kilenced |
-| Hunyadi | Mátyás udvara és kincstára | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz |
-| Hunyadi | Az Oszmán Birodalom | Szultán, Szpáhi, Janicsár, Oszmán Birodalom |
+| Deck | Quadlet | Cards | Merged from |
+|---|---|---|---|
+| Greek | Γ A görög világ (12 cards) | Polisz, Arisztokrácia, Démosz, Demokrácia, Nagy Sándor, Falanx, Hellenizmus, Alexandria, Hérodotosz, Platón, Arisztotelész, Filozófia | Athén társadalma, Makedón uralom, Görög tudomány |
+| Anjou | Társadalom és gazdaság (8 cards) | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros, Aranyforint, Regálé, Kapuadó, Kilenced | Társadalom, A király és a földesúr jövedelmei |
+| Hunyadi | Mátyás állama és az Oszmán Birodalom (8 cards) | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz, Szultán, Szpáhi, Janicsár, Oszmán Birodalom | Mátyás udvara és kincstára, Az Oszmán Birodalom |
+
+Merging made new corner links between the old quadlets: 42 in the Greek deck, 11 in the Anjou deck, 15 in the Hunyadi deck. Each has its own sentence (`tools/paklik/user_links.json`, the Kapcsolatok sheet of `kapcsolatok.xlsx`, and `data/gorogorszag.js` for the Greek deck), but they do not count toward the card values (`valueIgnore`; in the spreadsheet an x in column G of the Kapcsolatok sheet), so no value changed. In the Greek deck this overrides two earlier decisions: Nagy Sándor now fits the 7 other quadlet cards besides his own list, and Filozófia fits Polisz again (it was separated on request).
 
 The Greek connections are below. Those of the other two decks are listed in the **Szabályok** tab.
 
 | Colour | Connection | Place | Cards |
 |---|---|---|---|
 | Α Athén | Athén és ami hozzá tartozik | ±2, mirrored | **Athén** (centre) with: Kleiszthenész, Periklész, Polisz, Arisztokrácia, Démosz, Demokrácia, Népgyűlés, Cserépszavazás, Sztratégosz, Kr. e. 490, Kr. e. 508, Kr. e. V. század, Akropolisz |
-| Τ Társadalom | Athén társadalma | corners | Polisz, Arisztokrácia, Démosz, Demokrácia |
 | Δ Demokrácia | A demokrácia kialakulása | -1 | Kleiszthenész, Démosz, Demokrácia, Népgyűlés, Cserépszavazás |
 | Δ Demokrácia | A demokrácia fénykora | 0 | Periklész, Démosz, Demokrácia, Népgyűlés, Cserépszavazás |
 | Ρ Reformok | Kr. e. 508 reformjai | 1 | Kleiszthenész, Demokrácia, Cserépszavazás, Kr. e. 508 |
@@ -51,12 +49,11 @@ The Greek connections are below. Those of the other two decks are listed in the 
 | Φ Filozófia | Gondolatok az államról | 1 | Platón, Arisztotelész, Polisz |
 | Η Hellenizmus | Nagy Sándor és öröksége | ±2, mirrored | **Nagy Sándor** (centre) with: Arisztotelész, Falanx, Hellenizmus, Alexandria |
 | Η Hellenizmus | Hellenisztikus műveltség | 1 | Filozófia, Hellenizmus, Alexandria |
-| Μ Makedón uralom | Makedón uralom | corners | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
-| Ε Görög tudomány | Görög tudomány | corners | Hérodotosz, Platón, Arisztotelész, Filozófia |
+| Γ A görög világ | A görög világ | corners | Polisz, Arisztokrácia, Démosz, Demokrácia, Nagy Sándor, Falanx, Hellenizmus, Alexandria, Hérodotosz, Platón, Arisztotelész, Filozófia |
 
-This gives 67 valid pairs, each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
+This gives 109 valid pairs (67 before the merge), each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
 
-Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nagy Sándor list is used exactly as you gave it.
+Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nagy Sándor list is used as you gave it; since the merge he also fits the other quadlet cards at the corners.
 
 ### Key pairs (+3)
 
@@ -126,6 +123,8 @@ Every value and its reason is in the **Értékek** sheet of `kapcsolatok.xlsx`. 
 ### What the simulation shows
 
 Computer players, 3000 games per deck with 4 players. They play greedily, so real students will differ. The Anjou column is from the latest research (one 8-card quadlet, move-or-swap, skip draw, main card in the middle); the other two decks are from before those changes.
+
+**Merged quadlets in the Greek and Hunyadi decks** (2000 games each, 4 players, main card in the middle, `node tools/simulate.js`; before → after): Greek average score 29.4 → 38.2, winner 38.4 → 50.0, lead over second place 6.1 → 7.7; Hunyadi average 35.4 → 39.4, winner 49.8 → 54.5, lead 7.4 → 7.9. The quadlet cards got stronger and the other cards a little weaker. Greek: Hérodotosz 39% on the winner's side (median 30%), Nagy Sándor 36%, the old társadalom cards 28–32% (25–26% before); Cserépszavazás 22%, Kr. e. V. század 23%, Népgyűlés 24% (30% before). Hunyadi (median 31.5%): Szultán and Oszmán Birodalom 37%, Zsoldos 27%. No card is 10 points from its deck's median, so no value changed; the check with the main card in the deck is still to do.
 
 | | Greek | Anjou | Hunyadi |
 |---|---|---|---|

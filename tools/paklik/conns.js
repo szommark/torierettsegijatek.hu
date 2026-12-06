@@ -1,6 +1,6 @@
 // [connector id, thread, name] in the order of the solution rows
 // quads: négyesek (negyedkörök a sarkokban). A társadalom lapjai maguktól négyest alkotnak (T), hacsak a pakli maga nem ad T négyest.
-// Anjouk: a társadalom és a gazdaság 8 lapja egy négyes: bármely 4 közülük 2x2-ben teljes négyes.
+// Minden pakliban egy négyes van, több mint 4 lappal: bármely 4 lapja 2x2-ben teljes négyes (Anjouk: a társadalom és a gazdaság 8 lapja).
 module.exports = {
   anjouk: {
     sol: 'sol_a.json',
@@ -17,8 +17,13 @@ module.exports = {
   },
   hunyadiak: {
     sol: 'sol_h2.json',
-    quads: { U: ['Mátyás udvara és kincstára', '#d79a00', ['Corvina', 'Kolozsvár', 'rendkívüli hadiadó', 'füstpénz']],
-      B: ['Az Oszmán Birodalom', '#8a5a2b', ['janicsár', 'szpáhi', 'szultán', 'Oszmán Birodalom']] },
+    // A két régi négyes (Mátyás udvara és kincstára, Az Oszmán Birodalom) egy közös, 8 lapos négyes. Az új sarokkapcsolatok
+    // a már meglévő Corvina – Oszmán Birodalom kivételével nem számítanak az értékbe.
+    valueIgnore: [['szultán', 'Corvina'], ['szultán', 'rendkívüli hadiadó'], ['szultán', 'füstpénz'], ['szultán', 'Kolozsvár'],
+      ['szpáhi', 'Corvina'], ['szpáhi', 'rendkívüli hadiadó'], ['szpáhi', 'füstpénz'], ['szpáhi', 'Kolozsvár'],
+      ['janicsár', 'Corvina'], ['janicsár', 'rendkívüli hadiadó'], ['janicsár', 'füstpénz'], ['janicsár', 'Kolozsvár'],
+      ['rendkívüli hadiadó', 'Oszmán Birodalom'], ['füstpénz', 'Oszmán Birodalom'], ['Kolozsvár', 'Oszmán Birodalom']],
+    quads: { U: ['Mátyás állama és az Oszmán Birodalom', '#d79a00', ['Corvina', 'Kolozsvár', 'rendkívüli hadiadó', 'füstpénz', 'janicsár', 'szpáhi', 'szultán', 'Oszmán Birodalom']] },
     threads: { H: ['Hunyadi János', '#1f63c4'], M: ['Mátyás kora', '#2b8a3e'], F: ['Fekete sereg', '#3b4252'], O: ['Oszmánok', '#b3142c'],
       V: ['Harcmodor', '#e4631c'], A: ['Adók', '#0e9db3'], K: ['Kolozsvár', '#d6418f'], N: ['Nyugati hódítás', '#6f3fc4'] },
     rows: [['F1', 'F', 'Mátyás hadserege és jövedelmei'], ['H1', 'H', 'A csata vezérei'], ['V1', 'V', 'Szekérvár a hadjáratban'], ['M1', 'M', 'A reneszánsz udvar'],

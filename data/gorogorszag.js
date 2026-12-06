@@ -2,7 +2,7 @@
  * Pakli: Az ókori Görögország (forrás: kategóriák.xlsx)
  *
  * BUBORÉKOK
- *   Minden lap négy oldalán fél buborékok vannak. A négyesek (például Athén társadalma) lapjainak
+ *   Minden lap négy oldalán fél buborékok vannak. A négyes (A görög világ, 12 lap) lapjainak
  *   sarkaiban azonos színű negyedkörök vannak: ezek a lapok sarkukkal is összeérhetnek.
  *   Két lap akkor illeszkedik, ha az összeérő oldalakon egy TELJES, egyszínű kör jön létre.
  *
@@ -21,20 +21,18 @@
 (function (root) {
   const threads = {
     A: { name: 'Athén', letter: 'Α', color: '#1f63c4' },
-    T: { name: 'Társadalom', letter: 'Τ', color: '#d79a00' },
+    T: { name: 'A görög világ', letter: 'Γ', color: '#d79a00' },
     D: { name: 'Demokrácia', letter: 'Δ', color: '#2b8a3e' },
     R: { name: 'Reformok', letter: 'Ρ', color: '#d6418f' },
     K: { name: 'Klasszikus kor', letter: 'Κ', color: '#e4631c' },
     P: { name: 'Perzsa háborúk', letter: 'Π', color: '#b3142c' },
     F: { name: 'Filozófia', letter: 'Φ', color: '#6f3fc4' },
-    H: { name: 'Hellenizmus', letter: 'Η', color: '#0e9db3' },
-    M: { name: 'Makedón uralom', letter: 'Μ', color: '#8a5a2b' },
-    E: { name: 'Görög tudomány', letter: 'Ε', color: '#455a64' }
+    H: { name: 'Hellenizmus', letter: 'Η', color: '#0e9db3' }
   };
 
   const connectors = {
     A: { thread: 'A', slot: 2, star: true, name: 'Athén és ami hozzá tartozik' },
-    T: { thread: 'T', corner: true, name: 'Athén társadalma' },
+    T: { thread: 'T', corner: true, name: 'A görög világ' },
     D1: { thread: 'D', slot: -1, name: 'A demokrácia kialakulása' },
     D2: { thread: 'D', slot: 0, name: 'A demokrácia fénykora' },
     R1: { thread: 'R', slot: 1, name: 'Kr. e. 508 reformjai' },
@@ -46,9 +44,7 @@
     F1: { thread: 'F', slot: 0, name: 'A filozófia művelői' },
     F2: { thread: 'F', slot: 1, name: 'Gondolatok az államról' },
     H: { thread: 'H', slot: 2, star: true, name: 'Nagy Sándor és öröksége' },
-    H1: { thread: 'H', slot: 1, name: 'Hellenisztikus műveltség' },
-    M: { thread: 'M', corner: true, name: 'Makedón uralom' },
-    E: { thread: 'E', corner: true, name: 'Görög tudomány' }
+    H1: { thread: 'H', slot: 1, name: 'Hellenisztikus műveltség' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -65,16 +61,16 @@
     card('periklesz', 'Periklész', 'személy', 'politika', 1, 'A- D2 K1:+ P2', 'napidij',
       'Periklész Athén vezető politikusa volt a Kr. e. V. század közepén.',
       'Periklész bevezette a napidíjat, hogy a szegényebb polgárok is viselhessenek hivatalt.'),
-    card('nagy_sandor', 'Nagy Sándor', 'személy', 'hadi', 3, 'H+:+ M', 'hoditas',
+    card('nagy_sandor', 'Nagy Sándor', 'személy', 'hadi', 3, 'H+:+ T', 'hoditas',
       'Nagy Sándor makedón király volt, aki meghódította a Perzsa Birodalmat.',
       'Nagy Sándor birodalma a halála (Kr. e. 323) után részekre bomlott.'),
-    card('herodotosz', 'Hérodotosz', 'személy', 'kultúra', 1, 'K1 K2 P1:3 E', 'tortenetiras',
+    card('herodotosz', 'Hérodotosz', 'személy', 'kultúra', 1, 'K1 K2 P1:3 T', 'tortenetiras',
       'Hérodotosz görög történetíró volt, akit a történetírás atyjaként emlegetünk.',
       'Hérodotosz a saját élményeit és a mások elbeszéléseit egyaránt feljegyezte.'),
-    card('platon', 'Platón', 'személy', 'kultúra', 3, 'F1:3 F2 E', null,
+    card('platon', 'Platón', 'személy', 'kultúra', 3, 'F1:3 F2 T', null,
       'Platón athéni filozófus, Szókratész tanítványa volt.',
       'Platón Athénban alapította meg iskoláját, az Akadémiát.'),
-    card('arisztotelesz', 'Arisztotelész', 'személy', 'kultúra', 2, 'F1:3 F2 H-:3 E', null,
+    card('arisztotelesz', 'Arisztotelész', 'személy', 'kultúra', 2, 'F1:3 F2 H-:3 T', null,
       'Arisztotelész az ókor egyik legsokoldalúbb tudósa és filozófusa volt.',
       'Arisztotelész munkássága a logikától a természettudományokon át a politikáig terjedt.'),
 
@@ -99,16 +95,16 @@
     card('cserepszavazas', 'Cserépszavazás', 'fogalom', 'politika', 1, 'A- D1 D2 R1:3', 'szamuzetes',
       'A cserépszavazás a zsarnokság megelőzésére szolgált.',
       'Cserépszavazással tíz évre száműzték azt a polgárt, akit elég sokan veszélyesnek ítéltek.'),
-    card('falanx', 'Falanx', 'fogalom', 'hadi', 2, 'P1:3 H- M', 'roham',
+    card('falanx', 'Falanx', 'fogalom', 'hadi', 2, 'P1:3 H- T', 'roham',
       'A falanx zárt, több sor mély nehézgyalogos alakzat volt.',
       'A falanx ereje a fegyelemben és az egymást fedező pajzsokban rejlett.'),
     card('sztrategosz', 'Sztratégosz', 'fogalom', 'hadi', 2, 'A- P1:3 P2', 'parancs',
       'A sztratégosz választott athéni hadvezér volt.',
       'Évente tíz sztratégoszt választottak, és a tisztséget többször is be lehetett tölteni.'),
-    card('filozofia', 'Filozófia', 'fogalom', 'kultúra', 2, 'K2 F1:+ H1 E', null,
+    card('filozofia', 'Filozófia', 'fogalom', 'kultúra', 2, 'K2 F1:+ H1 T', null,
       'A filozófia a világ és az ember ésszerű magyarázatára törekszik.',
       'A görög gondolkodók a mítoszok helyett érvekkel próbálták megmagyarázni a világot.'),
-    card('hellenizmus', 'Hellenizmus', 'fogalom', 'kultúra', 2, 'H-:3 H1 M', null,
+    card('hellenizmus', 'Hellenizmus', 'fogalom', 'kultúra', 2, 'H-:3 H1 T', null,
       'A hellenizmus a görög és a keleti kultúra összeolvadásának kora.',
       'A hellenizmus korában a görög nyelv a Földközi-tenger keleti térségének közös nyelvévé vált.'),
 
@@ -127,7 +123,7 @@
     card('athen', 'Athén', 'helyszín', 'helyszín', 0, 'A+:+', null,
       'Athén az Attikai-félsziget vezető városa volt.',
       'Athén gazdagságát a kereskedelem, a kézművesség és az ezüstbányák is növelték.'),
-    card('alexandria', 'Alexandria', 'helyszín', 'helyszín', 3, 'H-:3 H1 M', null,
+    card('alexandria', 'Alexandria', 'helyszín', 'helyszín', 3, 'H-:3 H1 T', null,
       'Alexandria egyiptomi kikötőváros a Nílus deltájánál.',
       'Alexandria híres könyvtára a várost az ókori tudomány központjává tette.'),
     card('akropolisz', 'Akropolisz', 'helyszín', 'helyszín', 3, 'A-:3 K1:3', null,
@@ -234,7 +230,7 @@
   link('hellenizmus', 'filozofia', 'A hellenizmus idején a filozófia a görög városokon túl, Keleten is elterjedt.');
   link('alexandria', 'filozofia', 'Alexandria tudósai között a filozófia művelői is ott voltak.');
 
-  // --- Négyesek: Makedón uralom és görög tudomány ---
+  // --- A régi négyesek (Makedón uralom, görög tudomány) belső kapcsolatai ---
   link('falanx', 'alexandria', 'A makedón falanx győzelmei nyitották meg az utat Egyiptomba, ahol Alexandria felépült.');
   link('falanx', 'hellenizmus', 'A makedón falanx hódításai nyomán terjedt el keleten a hellenizmus.');
   link('herodotosz', 'platon', 'Hérodotosz a történetírás, Platón a filozófia egyik első nagy klasszikusa volt.');
@@ -300,7 +296,53 @@
     akropolisz: { title: 'Attica 06-13 Athens 50 View from Philopappos - Acropolis Hill', by: 'A.Savin (fotó)', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' }
   };
 
-  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', main: 'athen', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  // --- A görög világ: a három régi négyes (Athén társadalma, Makedón uralom, Görög tudomány) egy közös négyes lett. ---
+  // Az új sarokkapcsolatoknak is van mondata, de nem számítanak bele a lapok értékébe (valueIgnore).
+  link('nagy_sandor', 'herodotosz', 'Hérodotosz a perzsa háborúkat írta meg, Nagy Sándor pedig egy évszázaddal később meghódította a Perzsa Birodalmat.');
+  link('nagy_sandor', 'platon', 'Nagy Sándor nevelője, Arisztotelész Platón tanítványa volt.');
+  link('nagy_sandor', 'polisz', 'Nagy Sándor és apja, II. Philipposz idején a görög poliszok makedón uralom alá kerültek, és elvesztették önállóságukat.');
+  link('nagy_sandor', 'arisztokracia', 'Nagy Sándor seregében a makedón arisztokrácia tagjai a nehézlovasság élén harcoltak.');
+  link('nagy_sandor', 'demosz', 'Az athéni démosz Nagy Sándor halála után fellázadt a makedón uralom ellen.');
+  link('nagy_sandor', 'demokracia', 'Nagy Sándor halála után a makedónok Athénban is korlátozták a demokráciát.');
+  link('nagy_sandor', 'filozofia', 'Nagy Sándor ifjúkorában Arisztotelésztől tanult filozófiát.');
+  link('herodotosz', 'polisz', 'Hérodotosz a görög poliszok összefogását írta le a perzsák ellen.');
+  link('herodotosz', 'arisztokracia', 'Hérodotosz művében perzsa előkelők vitatkoznak arról, hogy az egy ember uralma, az arisztokrácia vagy a nép uralma a jobb.');
+  link('herodotosz', 'demosz', 'Hérodotosz szerint az athéni démosz szabadsága tette erőssé Athént.');
+  link('herodotosz', 'demokracia', 'Hérodotosz a Kr. e. V. században, az athéni demokrácia fénykorában írta meg művét.');
+  link('herodotosz', 'hellenizmus', 'Hérodotosz még idegen népekként írta le az egyiptomiakat és a perzsákat, a hellenizmus korában viszont a görög kultúra keveredett a keleti népekével.');
+  link('herodotosz', 'alexandria', 'Hérodotosz részletesen írt Egyiptomról, ahol később Nagy Sándor Alexandriát alapította.');
+  link('platon', 'arisztokracia', 'Platón a legbölcsebbek, a filozófusok uralmát tartotta a legjobbnak, ezt a legjobbak uralmának, arisztokráciának nevezte.');
+  link('platon', 'demosz', 'Platón nem bízott a démosz döntéseiben, hiszen a polgárokból sorsolt bíróság ítélte halálra mesterét, Szókratészt.');
+  link('platon', 'demokracia', 'Platón bírálta az athéni demokráciát, mert szerinte benne a hozzá nem értő tömeg döntött.');
+  link('platon', 'falanx', 'Platón eszményi államában külön réteg, az őrök védték volna fegyverrel a közösséget, ahogy a falanx hoplitái a poliszt.');
+  link('platon', 'hellenizmus', 'A hellenizmus korában Platón tanai a görög nyelvű Keleten is elterjedtek.');
+  link('platon', 'alexandria', 'Alexandria könyvtárában Platón műveit is gyűjtötték és másolták.');
+  link('arisztotelesz', 'arisztokracia', 'Arisztotelész szerint az arisztokrácia, a legjobbak uralma, az egyik helyes államforma.');
+  link('arisztotelesz', 'demosz', 'Arisztotelész iskolája leírta, hogyan nőtt meg fokozatosan a démosz hatalma Athénban.');
+  link('arisztotelesz', 'demokracia', 'Arisztotelész szerint a demokrácia a szegény sokaság uralma, amely könnyen csak a saját javát nézi.');
+  link('arisztotelesz', 'falanx', 'Arisztotelész tanítványa, Nagy Sándor a makedón falanxszal hódította meg a Perzsa Birodalmat.');
+  link('arisztotelesz', 'hellenizmus', 'Arisztotelész tanítványa, Nagy Sándor hódításaival kezdődött a hellenizmus kora.');
+  link('arisztotelesz', 'alexandria', 'Alexandria tudósai Arisztotelész módszerét követve gyűjtötték és rendszerezték az ismereteket.');
+  link('polisz', 'falanx', 'A polisz polgárai saját fegyverzetükben, falanxba rendeződve védték városukat.');
+  link('polisz', 'filozofia', 'A görög filozófia a poliszok szabad polgárainak vitáiban fejlődött ki.');
+  link('polisz', 'hellenizmus', 'A hellenizmus korában a poliszok nagy királyságok részei lettek, és elvesztették önállóságukat.');
+  link('polisz', 'alexandria', 'Alexandria görög mintájú polisz volt, piactérrel, színházzal és gimnáziummal.');
+  link('arisztokracia', 'falanx', 'A falanxban már nemcsak az arisztokrácia tagjai, hanem a fegyvert megvásárolni tudó parasztok is harcoltak, ezért nőtt a politikai súlyuk.');
+  link('arisztokracia', 'filozofia', 'A filozófia művelői közül sokan, például Platón is, előkelő athéni arisztokrata családból származtak.');
+  link('arisztokracia', 'hellenizmus', 'A hellenizmus korában a keleti városok előkelői, a helyi arisztokrácia vette át leghamarabb a görög műveltséget.');
+  link('arisztokracia', 'alexandria', 'Alexandriát a makedón uralkodócsalád és a görög arisztokrácia irányította.');
+  link('demosz', 'falanx', 'A démosz módosabb tagjai hoplitaként a falanxban harcoltak, és ezzel nőtt a politikai befolyásuk.');
+  link('demosz', 'filozofia', 'A filozófia első nagy athéni mesterét, Szókratészt a démoszból sorsolt bírák ítélték halálra.');
+  link('demosz', 'hellenizmus', 'A hellenizmus korában a démosz politikai szerepe csökkent, mert a hatalom az uralkodók kezébe került.');
+  link('demosz', 'alexandria', 'Alexandria lakói nem alkottak a népgyűlésben döntő démoszt, mert a várost a király irányította.');
+  link('demokracia', 'falanx', 'A falanxban együtt harcoló polgárok a politikában is egyenlő jogokat kívántak, ez is segítette a demokrácia kialakulását.');
+  link('demokracia', 'filozofia', 'A demokrácia szabad vitái kedveztek a filozófiának, így Athén lett a görög gondolkodás központja.');
+  link('demokracia', 'hellenizmus', 'A hellenizmus korában a demokrácia helyét a királyok egyeduralma vette át.');
+  link('demokracia', 'alexandria', 'Alexandriát nem a demokrácia népgyűlése, hanem a Ptolemaiosz-dinasztia királyai irányították.');
+  link('falanx', 'filozofia', 'A filozófia nagy alakja, Szókratész maga is hoplitaként harcolt a falanxban a peloponnészoszi háborúban.');
+  const valueIgnore = [['nagy_sandor', 'herodotosz'], ['nagy_sandor', 'platon'], ['nagy_sandor', 'polisz'], ['nagy_sandor', 'arisztokracia'], ['nagy_sandor', 'demosz'], ['nagy_sandor', 'demokracia'], ['nagy_sandor', 'filozofia'], ['herodotosz', 'polisz'], ['herodotosz', 'arisztokracia'], ['herodotosz', 'demosz'], ['herodotosz', 'demokracia'], ['herodotosz', 'hellenizmus'], ['herodotosz', 'alexandria'], ['platon', 'arisztokracia'], ['platon', 'demosz'], ['platon', 'demokracia'], ['platon', 'falanx'], ['platon', 'hellenizmus'], ['platon', 'alexandria'], ['arisztotelesz', 'arisztokracia'], ['arisztotelesz', 'demosz'], ['arisztotelesz', 'demokracia'], ['arisztotelesz', 'falanx'], ['arisztotelesz', 'hellenizmus'], ['arisztotelesz', 'alexandria'], ['polisz', 'falanx'], ['polisz', 'filozofia'], ['polisz', 'hellenizmus'], ['polisz', 'alexandria'], ['arisztokracia', 'falanx'], ['arisztokracia', 'filozofia'], ['arisztokracia', 'hellenizmus'], ['arisztokracia', 'alexandria'], ['demosz', 'falanx'], ['demosz', 'filozofia'], ['demosz', 'hellenizmus'], ['demosz', 'alexandria'], ['demokracia', 'falanx'], ['demokracia', 'filozofia'], ['demokracia', 'hellenizmus'], ['demokracia', 'alexandria'], ['falanx', 'filozofia']];
+
+  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', main: 'athen', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images, valueIgnore };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,7 +8,7 @@ const partners = (deck, a) => deck.cards.filter(c => c !== a && E.match(a, c).le
 const keyPairs = deck => deck.cards.flatMap((a, i) => deck.cards.slice(i + 1).filter(b => E.match(a, b).some(m => m.key)).map(b => [a.id, b.id].sort().join('|'))).sort();
 
 // ---------- Minden pakli ----------
-const SIZE = { gorogorszag: [22, 67, 17], anjouk: [26, 82, 19], hunyadiak: [25, 73, 19] };
+const SIZE = { gorogorszag: [22, 109, 17], anjouk: [26, 82, 19], hunyadiak: [25, 88, 19] };
 for (const deck of Object.values(DECKS)) {
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c])), [cards, links, pairs] = SIZE[deck.id];
   label = deck.title + ': ';
@@ -128,9 +128,10 @@ test('az értékek a kapcsolatok számából jönnek: csak a fő lap 0, a többi
   }
 });
 test('négyesek: a négyes lapjai mind illenek egymáshoz, és csak egymáshoz illenek sarokkal', () => {
-  const Q = { gorogorszag: [['polisz', 'arisztokracia', 'demosz', 'demokracia'], ['nagy_sandor', 'falanx', 'alexandria', 'hellenizmus'], ['platon', 'arisztotelesz', 'filozofia', 'herodotosz']],
+  // Minden pakliban egy közös négyes van, több mint négy lappal.
+  const Q = { gorogorszag: [['polisz', 'arisztokracia', 'demosz', 'demokracia', 'nagy_sandor', 'falanx', 'alexandria', 'hellenizmus', 'platon', 'arisztotelesz', 'filozofia', 'herodotosz']],
     anjouk: [['nemesseg', 'szabad_kiralyi', 'banyavaros', 'mezovaros', 'aranyforint', 'regale', 'kapuado', 'kilenced']],   // egy közös négyes 8 lappal
-    hunyadiak: [['corvina', 'kolozsvar', 'hadiado', 'fustpenz'], ['janicsar', 'szpahi', 'szultan', 'oszman']] };
+    hunyadiak: [['corvina', 'kolozsvar', 'hadiado', 'fustpenz', 'janicsar', 'szpahi', 'szultan', 'oszman']] };
   for (const [id, sets] of Object.entries(Q)) {
     const dk = DECKS[id], by = Object.fromEntries(dk.cards.map(c => [c.id, c]));
     assert.deepEqual(dk.cards.filter(c => E.quadOf(c)).map(c => c.id).sort(), sets.flat().sort(), id);
@@ -145,10 +146,13 @@ test('négyesek: a négyes lapjai mind illenek egymáshoz, és csak egymáshoz i
 test('Athén és Nagy Sándor a megadott lapokhoz illeszkedik', () => {
   assert.deepEqual(partners(deck, byId.athen), ['ev490', 'ev508', 'ev5sz', 'akropolisz', 'periklesz', 'kleiszthenesz', 'polisz',
     'arisztokracia', 'demosz', 'demokracia', 'sztrategosz', 'nepgyules', 'cserepszavazas'].sort());
-  assert.deepEqual(partners(deck, byId.nagy_sandor), ['alexandria', 'arisztotelesz', 'falanx', 'hellenizmus']);
+  // A megadott lista (Alexandria, Arisztotelész, Falanx, Hellenizmus), és a közös négyes (A görög világ) többi lapja.
+  assert.deepEqual(partners(deck, byId.nagy_sandor), ['alexandria', 'arisztokracia', 'arisztotelesz', 'demokracia', 'demosz', 'falanx', 'filozofia', 'hellenizmus', 'herodotosz', 'platon', 'polisz']);
 });
 test('a kért szétválasztások: Filozófia és Kleiszthenész', () => {
-  for (const [a, b] of [['filozofia', 'periklesz'], ['filozofia', 'akropolisz'], ['filozofia', 'polisz'], ['kleiszthenesz', 'periklesz']])
+  // A Filozófia és a Polisz a közös négyes óta sarokkal (és oldallal) illik egymáshoz.
+  assert(E.match(byId.filozofia, byId.polisz).every(m => m.corner));
+  for (const [a, b] of [['filozofia', 'periklesz'], ['filozofia', 'akropolisz'], ['kleiszthenesz', 'periklesz']])
     assert.equal(E.match(byId[a], byId[b]).length, 0, a + '-' + b);
   assert(!byId.varosallam);
 });
@@ -214,13 +218,13 @@ test('elég egy laphoz illeszkedni: mellette nem illő lap is lehet, de az nem �
 });
 test('kultúra lap: nincs külön kultúra bónusz, úgy számít, mint bármely más lap', () => {
   const s = setup({ '2,2': 'platon', '3,2': 'filozofia', '4,2': 'alexandria' }, ['arisztotelesz', 'hellenizmus']);
-  const p = E.preview(s, 'arisztotelesz', 3, 1);                             // oldalt a filozófia, sarokkal Platón (görög tudomány)
-  assert.deepEqual(p.links.map(l => l.id).sort(), ['filozofia', 'platon']);
+  const p = E.preview(s, 'arisztotelesz', 3, 1);                             // oldalt a filozófia, sarokkal Platón és Alexandria (a görög világ)
+  assert.deepEqual(p.links.map(l => l.id).sort(), ['alexandria', 'filozofia', 'platon']);
   assert(!('culture' in p)); assert.equal(p.level, 3); assert.equal(p.structure, 0); // három negyed még nem teljes kör
-  assert.equal(p.total, value('arisztotelesz') + value('filozofia') + value('platon') + p.pair);
+  assert.equal(p.total, value('arisztotelesz') + value('filozofia') + value('platon') + value('alexandria') + p.pair);
   assert(!('culturePerCard' in E.RULES));
 });
-test('makedón négyes: sarokkal is illeszkedik, a teljes kör +5', () => {
+test('a görög világ (a régi makedón négyes lapjaival): sarokkal is illeszkedik, a teljes kör +5', () => {
   const s = setup({ '2,2': 'nagy_sandor', '3,3': 'alexandria', '3,2': 'hellenizmus' }, ['falanx', 'athen']);
   const p = E.preview(s, 'falanx', 2, 3);
   assert(p.ok); assert.equal(p.level, 4); assert.equal(p.structure, 5);
@@ -437,8 +441,8 @@ test('Nagy Sándor: értéke 3, de párbajban 0-val védekezik', () => {
   assert.equal(last(s).def, 0); assert.equal(last(s).result, 'out');
 });
 test('vizsga mód: rossz illesztés -1 pont, a lap kézben marad', () => {
-  const s = setup(alex, ['athen', 'platon'], { exam: true });
-  assert.equal(E.play(s, 'platon', 3, 2).ok, false);                       // Athén illene: az Alexandria is helyszín
+  const s = setup(alex, ['athen', 'periklesz'], { exam: true });
+  assert.equal(E.play(s, 'periklesz', 3, 2).ok, false);                    // Athén illene: az Alexandria is helyszín
   assert.equal(s.players[0].score, -1); assert.equal(s.players[0].hand.length, 2);
 });
 
