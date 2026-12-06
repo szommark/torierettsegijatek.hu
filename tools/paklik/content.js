@@ -161,7 +161,7 @@ const C = {
 const F = {
   anjouk: {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.', bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, ha van benne: az értékét pontként megkapod. Utána keverd vissza a dobópakliba.', kind: 'fortune' },
+    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, az alatta képpel lefelé fekvő lapokat is beleértve, ha van ott lap: az értékét pontként megkapod. Utána tedd vissza: a felfordított lapot keverd vissza a dobópakliba, a lefordítottat képpel lefelé tedd vissza alá.', kind: 'fortune' },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
     kozoskiraly: { name: 'Közös uralkodó', text: 'Nézd át a dobópaklit, és tegyél félre belőle egy lapot. Következő körödben a húzott lapot dobd el, a félretett lap a kezedbe kerül.', kind: 'salvage', burn: true },
     kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },

@@ -78,6 +78,7 @@
 
   const humans = () => s.players.filter(p => !p.bot);
   const cur = () => s.players[s.current];
+  const under = () => (s.under || []).length;
   const name = id => esc(s.players[id].name);
 
   /** Kinek a lapjai látszanak most? */
@@ -90,7 +91,7 @@
   function logHTML(e) {
     const who = e.player != null ? `<b>${name(e.player)}</b>` : '';
     const cn = id => `<b>${esc(byId[id].name)}</b>`;
-    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.${e.aside ? ` ${e.aside} lap a pakli aljáról a dobópakliba került, hogy mindenki ugyanannyiszor játsszon.` : ''}</p>`;
+    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.${e.aside ? ` ${e.aside} lap a pakli aljáról képpel lefelé a dobópakli alá került, hogy mindenki ugyanannyiszor játsszon.` : ''}</p>`;
     if (e.type === 'play') {
       const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['négyes', p.structure], ['azonos kategória', p.same], ['képesség', p.power]]
         .filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' + ');
@@ -112,7 +113,7 @@
     if (e.type === 'take') return e.aside ? `<p>${fx}${cn(e.took)} lekerült az asztalról, és félretette. A következő körében a húzott lapja a dobópakliba kerül, a király a kezébe.</p>`
       : `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
     if (e.type === 'burn') return `<p>${who} a félretett királyt veszi kézbe, ezért a húzott lapja, ${cn(e.card)} a dobópakliba került.</p>`;
-    if (e.type === 'fortune') return e.drew ? `${gain(e.pts)}<p>${fx}a dobópakliból ezt húzta: ${cn(e.drew)} (${e.pts} pont). A lap visszakerült a dobópakliba.</p>`
+    if (e.type === 'fortune') return e.drew ? `${gain(e.pts)}<p>${fx}a dobópakliból ezt húzta: ${cn(e.drew)} (${e.pts} pont). ${(s.under || []).includes(e.drew) ? 'A lap képpel lefelé visszakerült a dobópakli alá.' : 'A lap visszakerült a dobópakliba.'}</p>`
       : `<p>${fx}a dobópakli üres, nem jár pont.</p>`;
     if (e.type === 'reuse') return `${gain(e.pts)}<p>${fx}${cn(e.used)} képességét használja.</p>`;
     const why = e => e.pairs == null ? '' : [e.pairs && `${e.pairs} új kiemelt pár`, e.quads && `${e.quads} új teljes négyes`].filter(Boolean).join(', ').replace(/^(.+)$/, ' ($1)');
@@ -243,14 +244,14 @@
     return `<div class="piles">
       <button class="pile deckpile${canDraw ? ' ready' : ''}" data-act="draw"${canDraw ? '' : ' disabled'} aria-label="Pakli: ${s.draw.length} lap${canDraw ? '. Kattints a húzáshoz.' : ''}">
         ${s.draw.length ? '<span class="back"></span>' : '<span class="empty"></span>'}<span class="cnt">${s.draw.length}</span><span class="lbl">Pakli</span></button>
-      <button class="pile discardpile${showPile ? ' on' : ''}" data-act="pile" aria-expanded="${showPile}" aria-label="Dobópakli: ${s.discard.length} lap. Kattints, hogy lásd a lapjait.">
+      <button class="pile discardpile${showPile ? ' on' : ''}" data-act="pile" aria-expanded="${showPile}" aria-label="Dobópakli: ${s.discard.length} lap${under() ? `, alatta ${under()} képpel lefelé` : ''}. Kattints, hogy lásd a lapjait.">
         ${top ? cardHTML(top, { hideBubbles: s.exam }) : '<span class="empty"></span>'}<span class="cnt">${s.discard.length}</span><span class="lbl">Dobópakli</span></button>
     </div>`;
   }
 
   function pileListHTML() {
-    return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length} lap</h2>
-      ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni, és a forduló elején a pakli maradéka (ha a lapok száma nem osztható a játékosokéval). A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
+    return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length} lap</h2>${under() ? `<p>Alatta ${under()} lap fekszik képpel lefelé (a pakli maradéka a forduló elejéről). Ezeket csak a véletlen húzás érheti el.</p>` : ''}
+      ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni. A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
         <div class="hand">${s.discard.slice().reverse().map(id => cardHTML(id, { big: true, hideBubbles: s.exam })).join('')}</div>` : '<p>Még üres. Ide kerül a lap, ha valaki egyik lapját sem tudja letenni.</p>'}
       <div class="btns"><button class="primary" data-act="pile">Bezár</button></div></div>`;
   }

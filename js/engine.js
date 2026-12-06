@@ -103,12 +103,13 @@
       s.draw = s.draw.filter(id => id !== s.deck.main);
       s.board[key(Math.floor((RULES.cols - 1) / 2), Math.floor((RULES.rows - 1) / 2))] = { id: s.deck.main, by: null };
     }
-    // Egyenlő osztás: a maradék a pakli aljáról (a húzás a tetejéről megy) a dobópakliba kerül, így a dobópakliból vevő
-    // képességek elérik. A fő lap (ha a pakliban van) sosem kerül oda.
+    // Egyenlő osztás: a maradék a pakli aljáról (a húzás a tetejéről megy) képpel lefelé a dobópakli alá kerül (s.under).
+    // Ezeket senki sem nézi meg, és a dobópakliból választó képességek sem látják; csak a véletlen húzás (fortune) érheti el.
+    // A fő lap (ha a pakliban van) sosem kerül oda.
     const rest = RULES.evenDeal ? s.draw.length % s.players.length : 0;
     const left = s.draw.filter(id => id !== s.deck.main).slice(0, rest);
     s.draw = s.draw.filter(id => !left.includes(id));
-    s.discard.push(...left);
+    s.under = left;
     s.starter = (s.starter + 1) % s.players.length;
     for (const p of s.players) Object.assign(p, { hand: [], aside: [], skip: false, out: false, shield: null, immune: null, nodraw: false, burn: false });
     if (s.mainTop) s.draw = s.draw.filter(id => id !== s.deck.main);       // az osztásban még nem lehet senkinél
@@ -495,9 +496,11 @@
         note('lowest', ev); return done();
       }
       case 'fortune': {
-        // Véletlen lap a dobópakliból: az értéke pont, a lap visszakerül, és a dobópakli összekeveredik.
-        if (!s.discard.length) { note('fortune', { drew: null, pts: 0 }); return done(); }
-        const got = s.discard[Math.floor(s.rand() * s.discard.length)], pts = s.byId[got].value;
+        // Véletlen lap a dobópakliból, az alatta képpel lefelé fekvő lapokat is beleértve: az értéke pont, a lap visszakerül
+        // a helyére, és a (képpel felfelé lévő) dobópakli összekeveredik.
+        const pool = s.discard.concat(s.under || []);
+        if (!pool.length) { note('fortune', { drew: null, pts: 0 }); return done(); }
+        const got = pool[Math.floor(s.rand() * pool.length)], pts = s.byId[got].value;
         me.score += pts; shuffle(s.discard, s.rand);
         note('fortune', { drew: got, pts }); return done();
       }

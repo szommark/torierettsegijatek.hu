@@ -133,7 +133,7 @@
   const effects = {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.',
       bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, ha van benne: az értékét pontként megkapod. Utána keverd vissza a dobópakliba.',
+    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, az alatta képpel lefelé fekvő lapokat is beleértve, ha van ott lap: az értékét pontként megkapod. Utána tedd vissza: a felfordított lapot keverd vissza a dobópakliba, a lefordítottat képpel lefelé tedd vissza alá.',
       kind: 'fortune' },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.',
       kind: 'shield' },

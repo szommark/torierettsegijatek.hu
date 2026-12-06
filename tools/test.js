@@ -83,7 +83,7 @@ for (const deck of Object.values(DECKS)) {
         if (s.phase === 'choose') E.choose(s, E.botChoose(s));
         else { const m = E.botMove(s); assert(E.play(s, m.cardId, m.x, m.y).ok); }
         const looking = s.phase === 'choose' && ['keep', 'order'].includes(s.pending.step) ? [...s.pending.options, ...s.pending.picked] : [];
-        const all = [...Object.values(s.board).map(b => b.id), ...s.draw, ...looking, ...s.discard, ...s.players.flatMap(p => [...p.hand, ...p.aside])];
+        const all = [...Object.values(s.board).map(b => b.id), ...s.draw, ...looking, ...s.discard, ...s.under, ...s.players.flatMap(p => [...p.hand, ...p.aside])];
         assert.equal(new Set(all).size, all.length, 'seed ' + g); assert.equal(all.length, cards, 'seed ' + g);
         s.players.forEach((p, i) => {
           assert(p.hand.length <= 2);
@@ -107,7 +107,7 @@ const setup = (board, hand, { hands = [], ...extra } = {}) => {
   for (const [k, id] of Object.entries(board)) s.board[k] = { id, by: 0 };
   const used = [...Object.values(board), ...hand, ...hands.flat()], rest = others(...used);
   s.players.forEach((p, i) => { p.hand = i ? hands[i - 1] || [rest.shift()] : hand; });
-  s.draw = rest; s.discard = [];
+  s.draw = rest; s.discard = []; s.under = [];
   s.phase = 'play'; s.pending = null;                                       // a kezdő állás (fő lap, dobás) helyett a megadott
   return s;
 };
@@ -255,18 +255,18 @@ test('a fő lappal kezdés kikapcsolható: üres asztal, a fő lap a pakliban va
   const s = E.createGame({ deck, players: 'ABC'.split('').map(x => ({ name: x })), seed: 5, mainFirst: false });
   assert.deepEqual(s.board, {});
   assert(s.draw.includes('athen') || s.players.some(p => p.hand.includes('athen')));
-  assert.equal(s.draw.length + s.discard.length + s.players.reduce((n, p) => n + p.hand.length, 0), deck.cards.length);
+  assert.equal(s.draw.length + s.discard.length + s.under.length + s.players.reduce((n, p) => n + p.hand.length, 0), deck.cards.length);
   assert(E.preview(s, s.players[0].hand[0], 8, 5).ok);                      // az első lap bárhová kerülhet
 });
-test('egyenlő osztás: a maradék lap a dobópakliba kerül, így mindenki ugyanannyi lapot kap; a fő lap sosem kerül oda', () => {
+test('egyenlő osztás: a maradék lap képpel lefelé a dobópakli alá kerül, így mindenki ugyanannyi lapot kap; a fő lap sosem kerül oda', () => {
   for (let n = 2; n <= E.RULES.maxPlayers; n++) for (const mainFirst of [true, false]) for (let seed = 1; seed <= 5; seed++) {
     const s = E.createGame({ deck, players: Array.from({ length: n }, (_, i) => ({ name: 'P' + i })), seed, mainFirst });
     const pile = deck.cards.length - (mainFirst ? 1 : 0);
-    assert.equal(s.discard.length, pile % n);
+    assert.equal(s.under.length, pile % n); assert.equal(s.discard.length, 0);
     assert.equal((s.draw.length + s.players.reduce((k, p) => k + p.hand.length, 0)) % n, 0);
-    assert(!s.discard.includes(deck.main));
+    assert(!s.under.includes(deck.main));
     assert.equal(s.log[0].aside, pile % n);
-    assert.equal(s.draw.length + s.discard.length + s.players.reduce((k, p) => k + p.hand.length, 0), pile);
+    assert.equal(s.draw.length + s.under.length + s.players.reduce((k, p) => k + p.hand.length, 0), pile);
   }
 });
 test('fő lap a pakli tetején: osztás után a felső lapok közé kerül (ahány játékos), így az első körben előkerül', () => {
@@ -274,13 +274,13 @@ test('fő lap a pakli tetején: osztás után a felső lapok közé kerül (ahá
     const seen = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const s = E.createGame({ deck, players: Array.from({ length: n }, (_, i) => ({ name: 'P' + i })), seed, mainFirst: false, mainTop: true });
-      assert.deepEqual(s.board, {}); assert(!s.discard.includes(deck.main));
+      assert.deepEqual(s.board, {}); assert(!s.under.includes(deck.main));
       const starter = s.players[s.current], others = s.players.filter(p => p !== starter);
       assert(others.every(p => !p.hand.includes(deck.main)));                     // az osztásban senki nem kapja meg
       // A kezdő már húzott egyet: vagy nála van (ő húzta a legfelsőt), vagy a következő n-1 lap között.
       const pos = starter.hand.includes(deck.main) ? 0 : s.draw.length - s.draw.indexOf(deck.main);
       assert(pos >= 0 && pos <= n - 1, n + ' ' + seed + ' ' + pos); seen.add(pos);
-      assert.equal(s.draw.length + s.discard.length + s.players.reduce((k, p) => k + p.hand.length, 0), deck.cards.length);
+      assert.equal(s.draw.length + s.discard.length + s.under.length + s.players.reduce((k, p) => k + p.hand.length, 0), deck.cards.length);
     }
     assert.equal(seen.size, n, 'minden hely előfordul ' + n);
   }
@@ -582,6 +582,19 @@ test('I. Lajos: véletlen lap a dobópakliból, az értéke pont, a lap a dobóp
   const t = setup({ '2,3': 'karoly' }, ['lajos', 'e1301']);
   E.play(t, 'lajos', 3, 3);
   assert.equal(t.log.find(x => x.type === 'fortune').pts, 0);                 // üres dobópakli: semmi
+});
+test('a képpel lefelé fekvő maradék lapot csak I. Lajos véletlen húzása éri el, a dobópakliból választók nem látják', () => {
+  const s = setup({ '2,3': 'karoly' }, ['lajos', 'e1301']);
+  s.discard = []; s.under = ['kapuado'];
+  E.play(s, 'lajos', 3, 3);
+  const e = s.log.find(x => x.type === 'fortune');
+  assert.equal(e.drew, 'kapuado'); assert.equal(e.pts, value('kapuado'));
+  assert.deepEqual(s.under, ['kapuado']); assert.deepEqual(s.discard, []);    // képpel lefelé a helyén marad
+  const t = setup({ '2,3': 'karoly', '2,2': 'lajos' }, ['perszonalunio', 'e1301']);
+  t.discard = []; t.under = ['kapuado'];
+  E.play(t, 'perszonalunio', 3, 3);
+  assert(!t.pending, 'nincs mit választani');
+  assert.deepEqual(t.under, ['kapuado']);
 });
 test('Szent Korona-tan: egy király az asztalról félre; a következő körben a húzott lap a dobópakliba', () => {
   const s = setup({ '2,3': 'szent_korona', '1,3': 'lajos' }, ['korona_tan', 'e1301'], { players: 2 });
