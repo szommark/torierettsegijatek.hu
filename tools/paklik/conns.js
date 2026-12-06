@@ -43,5 +43,17 @@ module.exports = {
       ['M2', 'M', 'Gyurcsány Ferenc és ami hozzá tartozik'], ['P1', 'P', 'Az Európai Parlament és ami hozzá tartozik'], ['I', 'I', 'Az integráció és ami hozzá tartozik'],
       ['P2', 'P', 'Az Európai Tanács és ami hozzá tartozik'], ['B', 'B', 'Az Európai Bizottság és ami hozzá tartozik'], ['M3', 'M', 'Az 1999-es NATO-csatlakozás'],
       ['E3', 'E', 'A 2004-es csatlakozás']]
+  },
+  // py solve.py "Hidegháború" sol_h.json 200 "NATO|Varsói Szerződés|1949|1955|NSZK|NDK"
+  // Egy szálon belül minden csatlakozó más helyen van (a csillagoké ±1, a többi 0 vagy ±2).
+  hideghaboru: {
+    sol: 'sol_h.json',
+    quads: { N: ['Két Németország, két tömb', '#d79a00', ['NATO', 'Varsói Szerződés', '1949', '1955', 'NSZK', 'NDK']] },
+    threads: { H: ['A hidegháború', '#1f63c4'], V: ['Válságok', '#b3142c'], B: ['Berlin', '#3b4252'], T: ['Tömbök', '#6f3fc4'],
+      M: ['Megszállás', '#d6418f'], A: ['Ázsia', '#2b8a3e'], D: ['Dekolonizáció', '#e4631c'] },
+    rows: [['H1', 'H', 'A hidegháború kezdete'], ['V1', 'V', 'A szuperhatalmak válsággócai'], ['H2', 'H', 'A két pólus'], ['T1', 'T', 'Hruscsov és a szovjet tömb'],
+      ['M1', 'M', 'Szövetséges ellenőrzés'], ['A1', 'A', 'Felszabadulás a gyarmati uralom alól'], ['D1', 'D', 'A Közel-Kelet'], ['H3', 'H', 'Az új világrend 1945-ben'],
+      ['V2', 'V', 'A kubai rakétaválság'], ['D2', 'D', 'A brit gyarmatbirodalom felbomlása'], ['A2', 'A', 'Kommunizmus Ázsiában'], ['B1', 'B', 'A berlini fal'],
+      ['H4', 'H', 'A hidegháború és ami hozzá tartozik'], ['M2', 'M', 'A kitelepítés és ami hozzá tartozik'], ['T2', 'T', '1949 és ami hozzá tartozik'], ['B2', 'B', 'Berlin és ami hozzá tartozik']]
   }
 };

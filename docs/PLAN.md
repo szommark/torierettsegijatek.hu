@@ -1,6 +1,6 @@
 # Töri kártyajáték: plan and design
 
-Four decks are playable:
+Five decks are playable:
 
 | Deck | Cards | Links | Key pairs | Address |
 |---|---|---|---|---|
@@ -8,8 +8,11 @@ Four decks are playable:
 | Az Anjouk és Luxemburgi Zsigmond | 26 | 82 | 19 | `index.html?pakli=anjouk` |
 | A Hunyadiak | 25 | 88 | 19 | `index.html?pakli=hunyadiak` |
 | Magyarország a XXI. században | 17 | 44 | 10 | `index.html?pakli=xxiszazad` |
+| A hidegháború | 29 | 87 | 16 | `index.html?pakli=hideghaboru` |
 
 **Magyarország a XXI. században:** the main card is Európai Unió. Its quadlet is „Az unió intézményei” (5 cards: Európai Tanács, Európai Unió Tanácsa, Európai Parlament, Európai Bizottság, Brüsszel). The categories are magyar politika, európai integráció and uniós intézmények. The cards have no pictures yet. The bubbles come from `python tools/paklik/solve.py "XXI. század" sol_x.json 200 "<the 5 quadlet cards, separated by |>"`: the 4th argument names the quadlet, whose cards fit at the corners, so only its key pairs need a bubble. In one thread every connector must use its own place (0, ±1 or ±2), or the cards of two connectors would fit each other (`conns.js`). Simulation (3000 games, 4 players, both start modes): no card is 10 points from the median (about 30%) on the winner's side in both modes, so no value is corrected. The highest are 1992 (38%, 40%) and Euró (39%, 35%), the lowest Közvetett és közvetlen demokrácia (21%, 24%) and Schengeni egyezmény (23%, 23%).
+
+**A hidegháború:** the main card is Hidegháború (13 links). Its quadlet is „Két Németország, két tömb” (6 cards: NATO, Varsói Szerződés, 1949, 1955, NSZK, NDK). The categories are világpolitika, megosztott Európa and dekolonizáció és harmadik világ. The cards have no pictures yet. The bubbles come from `py -I tools/paklik/solve.py "Hidegháború" sol_h.json 200 "<the 6 quadlet cards, separated by |>"` (16 connectors in 7 threads). Three tags drive the powers: kommunista, nyugati and tömb (`docs/kepessegek.md`). Simulation (3000 games, 4 players, both start modes): NATO and Gandhi, the two shields, were over the line, so both became `immune`. After that no card is 10 points from the median (38.8% and 35.9%), and no value is corrected.
 
 To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`. The link counts include the corner links of the merged quadlets (Greek 42, Anjou 11, Hunyadi 15), which do not count toward the card values.
 

@@ -1,7 +1,7 @@
 /* Közös rajzoló: ikonok, buborékok, kártyák, illesztések. */
 (function () {
   // A pakli a címsorból jön: ?pakli=anjouk
-  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad'];
+  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad', 'hideghaboru'];
   const wanted = new URLSearchParams(location.search).get('pakli');
   const deck = window.DECKS[ORDER.includes(wanted) ? wanted : ORDER[0]];
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c]));
@@ -23,6 +23,10 @@
   ICONS['magyar politika'] = ICONS['politika'];
   ICONS['uniós intézmények'] = ICONS['kultúra'];
   ICONS['európai integráció'] = '<path fill-rule="evenodd" d="M8.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/><path fill-rule="evenodd" d="M15.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/>';
+  // Hidegháború: a világpolitika földgömb, a megosztott Európa fal, a dekolonizáció elszakadt lánc.
+  ICONS['világpolitika'] = '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.200 2.300C8.600 6.500 7.700 9 7.600 11h3.200zm2.400 0V11h3.200c-.1-2-1-4.500-3.200-6.700zM4.300 11h1.900c.1-2 .7-4.200 1.800-6a8 8 0 0 0-3.700 6zm13.500 0h1.900a8 8 0 0 0-3.700-6c1.100 1.800 1.700 4 1.800 6zM4.300 13a8 8 0 0 0 3.700 6c-1.100-1.800-1.700-4-1.800-6zm3.300 0c.1 2 1 4.500 3.200 6.700V13zm5.600 0v6.700c2.200-2.200 3.100-4.700 3.200-6.700zm4.600 0c-.1 2-.7 4.200-1.800 6a8 8 0 0 0 3.700-6z"/>';
+  ICONS['megosztott Európa'] = '<path d="M2 4h9v4.500H2zm11 0h9v4.500h-9zM2 10.500h4V15H2zm6 0h8V15H8zm10 0h4V15h-4zM2 17h9v4.500H2zm11 0h9v4.500h-9z"/>';
+  ICONS['dekolonizáció és harmadik világ'] = '<path d="M3.500 12.500 7.700 8.300a3.300 3.300 0 0 1 4.700 0l.7.7-1.600 1.600-.7-.7a1 1 0 0 0-1.400 0L5.100 14.100a1 1 0 0 0 0 1.400l.4.4a1 1 0 0 0 1.400 0l1.300-1.300 1.600 1.600-1.300 1.300a3.300 3.300 0 0 1-4.700 0l-.4-.4a3.300 3.300 0 0 1 0-4.700zm17 -1 -4.200 4.200a3.300 3.300 0 0 1-4.700 0l-.7-.7 1.600-1.600.7.7a1 1 0 0 0 1.400 0l4.300-4.200a1 1 0 0 0 0-1.400l-.4-.4a1 1 0 0 0-1.400 0l-1.300 1.300-1.600-1.600 1.300-1.300a3.300 3.300 0 0 1 4.700 0l.4.4a3.300 3.300 0 0 1 0 4.700zM11 1.500h2v3.200h-2zm0 17.800h2v3.200h-2z"/>';
   const icon = cat =>`<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
 
   // ---- Buborékok: félkörök az oldalakon, negyedkörök a sarkokban ----

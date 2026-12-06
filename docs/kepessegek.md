@@ -95,9 +95,9 @@ The simulation (about 3,900 games for each case) shows how much the extra streng
 
 So +1 is worth about 2 points at most. The price is 3, the minimum you gave, so it only pays off in the right situation, for example after seeing the target's card with Kolozsvár. To change it, edit `hirePrice` in `js/engine.js`. The text on the card follows it, but the PDF has to be made again.
 
-## Cold War deck (Hidegháború, design)
+## Cold War deck (Hidegháború, playable)
 
-The deck is not in the game yet: its links, values and powers are in `docs/kapcsolatok.xlsx` (sheet Hidegháború, and Értékek rows 84–112). Every power uses a kind the engine already has (`js/engine.js`, `usePower`), so no engine change is needed. The values follow the link rule only; the simulation has not run yet, so no correction is applied.
+The links, values and powers are in `docs/kapcsolatok.xlsx` (sheet Hidegháború, and Értékek rows 84–112, where column H holds the value in the game and the check says OK); the game data is `data/hideghaboru.js`. The colour table on the Hidegháború sheet lists the bubbles of the game (the 16 connectors of `sol_h.json` and the quadlet). Every power uses a kind the engine already has (`js/engine.js`, `usePower`), so no engine change was needed. The values follow the link rule only: no value is corrected (see the simulation below).
 
 Three tags drive the powers. Name them on the cards or in the rules, because players cannot guess them:
 
@@ -114,12 +114,12 @@ Three tags drive the powers. Name them on the cards or in the rules, because pla
 | Nyikita Sz. Hruscsov | 2 | Kockázatos játszma: duel 3, if you do not win you miss your next turn | `duel` power 3, `risk` |
 | John F. Kennedy | 3 | Tengeri zárlat: if the target holds a communist card, it goes under the deck, the target draws and skips | `strip` of kommunista |
 | Kliment J. Vorosilov | 3 | Szövetséges ellenőrzés: swap your remaining card with the target's | `swap` |
-| Mahatma Gandhi | 3 | Erőszakmentesség: shield | `shield` |
+| Mahatma Gandhi | 3 | Erőszakmentesség: no effect can hit you until the start of your next turn (was: shield) | `immune` |
 | Mao Ce-tung | 3 | Kulturális forradalom: everyone passes their card to the next player | `pass` |
 | kétpólusú világ | 2 | Két pólus: you and the target show your cards, the lower one is out, tie: nothing | `clash` |
 | szuperhatalom | 1 | Nagyhatalmi nyomás: duel 2, +1 for every touching hadi card | `duel` power 2, `plus` hadi |
 | ENSZ | 2 | Nemzetközi rendezés: move or swap (like 1335) | `shift` |
-| NATO | 2 | Kollektív védelem: shield, and the attacker misses their next turn | `shield` `counter` |
+| NATO | 2 | Kollektív védelem: no effect can hit you until the start of your next turn (was: shield with counter) | `immune` |
 | Varsói Szerződés | 1 | Testvéri segítség: duel 2, +1 for every touching communist card | `duel` power 2, `plus` kommunista |
 | vasfüggöny | 2 | no power | – |
 | berlini fal | 3 | A fal mögött: no effect can hit you until the start of your next turn | `immune` |
@@ -140,6 +140,8 @@ Three tags drive the powers. Name them on the cards or in the rules, because pla
 | Izrael | 3 | Megelőző csapás: duel 2, ignores and destroys shields | `duel` power 2, `ignoreShield` |
 
 Mix: 9 duels, 5 punishments without a duel, 3 defences, 6 hand-and-deck powers, 1 move-or-swap, 2 extra-step powers, 1 points, 1 doubler, 1 without a power. To watch in the first simulation: Kuba and 1947 are strong powers on value-1 cards, and three powers hit communist cards (Truman, Kennedy, Afganisztán) but only one hits western cards (Vietnam), so the communist cards may be weak in duels.
+
+**Simulation** (3000 games, 4 players, both start modes: `node tools/balance.js hideghaboru 3000 4`, and the same with `--rules '{"mainFirst":false}'`). With the designed powers the two shields were the strongest cards, because the deck has 9 duels. NATO (shield with counter) was 54.5% and 47.2% on the winner's side (median 38.5% and 35.5%): +16 and +12 points, over the line in both modes. Gandhi (shield) was +11 and +9. Value 1 for NATO did not help (+11, +10), because its strength is its power. With only NATO changed, Gandhi became the only shield and crossed the line (+13.7 and +8.8 with an immune NATO, +13.0 and +10.3 with a duel NATO). So both got `immune`, like berlini fal. Now no card is 10 points from the median in either mode (median 38.8% and 35.9%), and no value is changed. Highest: 1948 (+7.0, +3.1) and Gandhi (+3.4, +1.2). Lowest: Kétpólusú világ (−9.4, −5.1), Észak- és Dél-Korea (−7.0, −4.1) and Szuperhatalom (−6.6, −4.9). Kuba (−5.1, −2.2) and 1947 (−2.8, −0.1) are not too strong. Average score 32.8 and 28.7, winner 53.1 and 43.4. The mix is now 9 duels, 5 punishments, 3 defences (all `immune`), 6 hand-and-deck powers, 1 move-or-swap, 2 extra steps, 1 points power, 1 doubler and 1 card without a power.
 
 ## Hungary in the 21st century (Magyarország a XXI. században, playable)
 

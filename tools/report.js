@@ -10,8 +10,8 @@ const fs = require('fs'), path = require('path');
 const { TYPES, typeOf } = require('./kategoriak.js');
 const E = require('../js/engine.js');
 const [before, after, variantsDir] = process.argv.slice(2);
-const MAIN = { gorogorszag: 'athen', anjouk: 'karoly', hunyadiak: 'matyas', xxiszazad: 'eu' };
-const DECKS = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad'];
+const MAIN = { gorogorszag: 'athen', anjouk: 'karoly', hunyadiak: 'matyas', xxiszazad: 'eu', hideghaboru: 'hideghaboru' };
+const DECKS = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad', 'hideghaboru'];
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'egyensuly-jegyzet.json'), 'utf8'));
 const load = (dir, d) => JSON.parse(fs.readFileSync(path.join(dir, `balance_${d}.json`), 'utf8'));
 const data = DECKS.map(d => {
