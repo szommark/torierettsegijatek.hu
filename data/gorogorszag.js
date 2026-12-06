@@ -138,7 +138,7 @@
 
   // A lapok különleges képességei. Csak akkor lépnek életbe, ha a lap egy kint lévő laphoz kapcsolódik.
   const effects = {
-    hoditas: { name: 'Hódítás', text: 'Párbaj 3-as erővel. Ha téged támadnak párbajban, ez a lap 0-val védekezik.', kind: 'duel', power: 3, defend: 0 },
+    hoditas: { name: 'Hódítás', text: 'Párbaj 3-as erővel. Ha párbajban téged támadnak, ez a lap 0-val véd.', kind: 'duel', power: 3, defend: 0 },
     roham: { name: 'Roham', text: 'Párbaj 2-es erővel.', kind: 'duel', power: 2 },
     parancs: { name: 'Parancs', text: 'Párbaj 2-es erővel, +1 minden érintett hadi lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['hadi'] } },
     pajzs: { name: 'Marathóni győzelem', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
@@ -274,7 +274,33 @@
   // Ezek a szavak mondat közben is nagybetűsek maradnak az esszében.
   const proper = /^(Athén|Kr\.|Nagy Sándor|Kleiszthenész|Periklész|Platón|Arisztotelész|Hérodotosz|Alexandria)/;
 
-  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', main: 'athen', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images: {} };
+  // Képek: img/gorogorszag/<lap>.jpg. Mind a Wikimedia Commonsról való, közkincs vagy szabad licencű.
+  const images = {
+    kleiszthenesz: { title: 'Cleisthenes Statue Aigaleo', by: 'JBradyK (fotó)', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Cleisthenes_Statue_Aigaleo.jpg' },
+    periklesz: { title: 'Pericles Pio-Clementino Inv269', by: 'Kreszilasz nyomán', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Pericles_Pio-Clementino_Inv269.jpg' },
+    nagy_sandor: { title: 'Alexander the Great mosaic', by: 'ismeretlen szerző', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Alexander_the_Great_mosaic.jpg' },
+    herodotosz: { title: 'Herodotos Met 91.8', by: 'Marie-Lan Nguyen (fotó)', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Herodotos_Met_91.8.jpg' },
+    platon: { title: 'Plato Silanion Musei Capitolini MC1377', by: 'Marie-Lan Nguyen (fotó)', license: 'CC BY 2.5', url: 'https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.jpg', licenseUrl: 'https://creativecommons.org/licenses/by/2.5' },
+    arisztotelesz: { title: 'Aristotle Altemps Inv8575', by: 'Lüszipposz nyomán', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg' },
+    polisz: { title: 'Athens - 450-400 BC - silver tetradrachm - head of Athena - owl - München AS', by: 'ArchaiOptix (fotó)', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Athens_-_450-400_BC_-_silver_tetradrachm_-_head_of_Athena_-_owl_-_M%C3%BCnchen_AS.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    arisztokracia: { title: 'Cavalcade frieze Parthenon BM', by: 'Claire H. (fotó)', license: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:Cavalcade_frieze_Parthenon_BM.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0' },
+    demosz: { title: 'Ploughman BM 1906.12-15.1 cropped glare reduced', by: 'a Burgon-csésze festője, fotó: Marie-Lan Nguyen', license: 'CC BY-SA 2.5', url: 'https://commons.wikimedia.org/wiki/File:Ploughman_BM_1906.12-15.1_cropped_glare_reduced.png', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5' },
+    demokracia: { title: 'AGMA Stèle de la démocratie', by: 'Marsyas (fotó)', license: 'CC BY-SA 2.5', url: 'https://commons.wikimedia.org/wiki/File:AGMA_St%C3%A8le_de_la_d%C3%A9mocratie.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5' },
+    nepgyules: { title: 'Discurso funebre pericles', by: 'Philipp Foltz', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Discurso_funebre_pericles.PNG' },
+    cserepszavazas: { title: 'Ostraka against Themistocles, 482 BC, Agora Museum Athens, 080634', by: 'Zde (fotó)', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Ostraka_against_Themistocles,_482_BC,_Agora_Museum_Athens,_080634.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    falanx: { title: 'Chigi vase detail', by: 'a Chigi-váza festője', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Chigi_vase_detail.jpg' },
+    sztrategosz: { title: 'Busto di temistocle, da originale greco del V secolo ac, dal decumano presso il casamento del temistocle', by: 'Sailko (fotó)', license: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:Busto_di_temistocle,_da_originale_greco_del_V_secolo_ac,_dal_decumano_presso_il_casamento_del_temistocle.JPG', licenseUrl: 'https://creativecommons.org/licenses/by/3.0' },
+    filozofia: { title: 'The School of Athens by Raffaello Sanzio da Urbino', by: 'Raffaello', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg' },
+    hellenizmus: { title: 'Berlin - Pergamonmuseum - Altar 01', by: 'Lestat (Jan Mehlich) (fotó)', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Berlin_-_Pergamonmuseum_-_Altar_01.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    ev490: { title: 'Les Héros de Marathon Georges Rochegrosse 1859', by: 'Georges Rochegrosse', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Les_H%C3%A9ros_de_Marathon_Georges_Rochegrosse_1859.jpg' },
+    ev508: { title: 'National Archaeological Museum of Naples - Tyrannicide group - Harmodius and Aristogeiton', by: 'Elliott Brown (fotó)', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:National_Archaeological_Museum_of_Naples_-_Tyrannicide_group_-_Harmodius_and_Aristogeiton.jpg', licenseUrl: 'https://creativecommons.org/licenses/by/2.0' },
+    ev5sz: { title: 'Discobolus in National Roman Museum Palazzo Massimo alle Terme', by: 'Livioandronico2013 (fotó)', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Discobolus_in_National_Roman_Museum_Palazzo_Massimo_alle_Terme.JPG', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    athen: { title: 'Klenze, Leo von - Ideale Ansicht der Akropolis und des Areopag in Athen, 1846', by: 'Leo von Klenze', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Klenze,_Leo_von_-_Ideale_Ansicht_der_Akropolis_und_des_Areopag_in_Athen,_1846.jpg' },
+    alexandria: { title: 'Lighthouse - Thiersch', by: 'Hermann Thiersch', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Lighthouse_-_Thiersch.png' },
+    akropolisz: { title: 'Attica 06-13 Athens 50 View from Philopappos - Acropolis Hill', by: 'A.Savin (fotó)', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' }
+  };
+
+  const deck = { id: 'gorogorszag', title: 'Az ókori Görögország', main: 'athen', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

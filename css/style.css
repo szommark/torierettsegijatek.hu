@@ -77,20 +77,23 @@ select, input:not([type=radio]):not([type=checkbox]) { border: 1px solid #8b9484
 .card.big .val { font-size: 30px; }
 .card.big .name { font-size: 20px; letter-spacing: 0; }
 .card.big .fx { font-size: 12.500px; line-height: 1.32; }
-/* Képes lapok: fent a kép, a határán az ikon és az érték, alatta a név és a képesség. */
-.card.pic { display: block; padding: 0; --art: 55%; }
+/* Képes lapok: fent a kép. A kategória és az érték címkéje a kép alsó szélén ül, de magasságának csak a negyedével takarja a képet.
+   A név és a képesség a címke és az alsó buborékok közötti sávban van, függőlegesen középen.
+   --art: a kép magassága, --hh: a címke magassága, --foot: az alsó sáv a buborékoknak, --side: a szöveg oldalsó margója. */
+.card.pic { display: block; padding: 0; --art: 49%; --hh: calc(var(--cell, 96px) * .19 + 2px); --gap: 1%; --foot: 7.5%; --side: 7%; }
 .card.pic .art { position: absolute; inset: 0 0 auto; width: 100%; height: var(--art); object-fit: cover; }
 .card.pic .edges circle:not(.key) { stroke: var(--card); stroke-width: .9; }
-.card.pic .head { position: absolute; left: 50%; top: var(--art); transform: translate(-50%, -50%); background: var(--card); border: 1px solid var(--ink); border-radius: 99px; padding: .12em .5em; gap: 4px; }
+.card.pic .head { position: absolute; left: 50%; top: var(--art); transform: translate(-50%, -25%); height: var(--hh); background: var(--card); border: 1px solid var(--ink); border-radius: 99px; padding: 0 .5em; gap: 4px; }
 .card.pic .icon { width: calc(var(--cell, 96px) * .16); height: calc(var(--cell, 96px) * .16); }
 .card.pic .val { font-size: calc(var(--cell, 96px) * .17); }
-.card.pic .name { position: absolute; inset: calc(var(--art) + 9%) 7% 7%; display: grid; place-items: center; font-size: calc(var(--cell, 96px) * .125); line-height: 1; }
+.card.pic .body { position: absolute; left: var(--side); right: var(--side); top: calc(var(--art) + var(--hh) * .75 + var(--gap)); bottom: var(--foot); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; }
+.card.pic .name { font-size: calc(var(--cell, 96px) * .125); line-height: 1; }
 .big.pic { width: 232px; height: 232px; }
-.card.pic.big { --art: 46%; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0; }
+.card.pic.big { --art: 49%; --hh: 24px; --side: 8%; --foot: 8%; }
 .card.pic.big .art { object-position: 50% 10%; }
 .card.pic.big .icon { width: 20px; height: 20px; } .card.pic.big .val { font-size: 20px; }
-.card.pic.big .name { position: relative; inset: auto; display: block; margin: calc(46% + 12px) 8% 0; font-size: 17px; line-height: 1.1; }
-.card.pic.big .fx { margin: 0 9% 6%; font-size: 11.500px; line-height: 1.22; }
+.card.pic.big .name { font-size: 17px; line-height: 1.1; }
+.card.pic.big .fx { margin: 0 1.2%; font-size: 11.500px; line-height: 1.22; }
 .peek { position: fixed; z-index: 20; width: 232px; pointer-events: none; filter: drop-shadow(0 6px 18px #0006); } .peek p { margin: 0; padding: 8px 10px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.35; }
 
 /* ---- Asztal ---- */
@@ -214,18 +217,18 @@ tbody th { white-space: nowrap; } td.b { width: 84px; } td.b div { display: flex
 
 @media (min-width: 981px) and (max-height: 900px) { .playing .tray { position: sticky; bottom: 0; z-index: 5; padding: 8px 0; background: var(--page); } }
 @media (max-width: 980px) {
-  .playing { grid-template-columns: minmax(0, 1fr); } .playing .board { --cell: clamp(64px, calc((100vw - 70px) / 10), 84px); } .playing .board .card { padding: 4px; gap: 2px; } .playing .board .name { font-size: calc(var(--cell) * .148); }
+  .playing { grid-template-columns: minmax(0, 1fr); } .playing .board { --cell: clamp(64px, calc((100vw - 70px) / 10), 84px); } .playing .board .card { padding: 4px; gap: 2px; } .playing .board .name { font-size: calc(var(--cell) * .148); } .playing .board .card.pic { --art: 44%; }
   .side { grid-row: auto; grid-column: 1; max-height: none; order: 3; } .log { max-height: 300px; } .tray { order: 2; }
   /* Kis ablakban a kéz az ablak alján marad, hogy a táblával együtt látszódjon. */
   .playing .tray { position: sticky; bottom: 0; z-index: 5; min-height: 0; margin: 0 -16px; padding: 12px 16px 10px; background: var(--page); border-top: 2px solid var(--ink); gap: 14px; }
   .hand { gap: 8px; flex: none; } .hand .card.big { width: 128px; height: 128px; padding: 14px 12px; gap: 6px; aspect-ratio: auto; }
-  .hand .card.big .fx { display: none; } .hand .card.big .name { font-size: 14px; } .hand .card.big .icon { width: 22px; height: 22px; } .hand .card.big .val { font-size: 24px; }
+  .hand .card.big .fx { display: none; } .hand .card.pic.big { --hh: 28px; } .hand .card.big .name { font-size: 14px; } .hand .card.big .icon { width: 22px; height: 22px; } .hand .card.big .val { font-size: 24px; }
   .playing .hint { font-size: 14px; line-height: 1.35; } .playing .hint > b { font-size: 17px; } .info { display: block; margin-top: 4px; color: var(--ink-2); font-size: 13px; }
   #view-essay, #view-free { grid-template-columns: minmax(0, 1fr); } #view-free .board { --cell: clamp(60px, calc((100vw - 70px) / 10), 84px); } .side-free { position: static; max-height: none; }
 }
 @media (max-width: 600px) {
   .tray { flex-direction: column-reverse; align-items: stretch; gap: 10px; } .card.big { width: 100%; height: auto; aspect-ratio: 1; padding: 14px 13px; gap: 5px; }
-  .card.big .name { font-size: 15px; } .card.big .icon { width: 20px; height: 20px; } .card.big .val { font-size: 22px; } .ref { grid-template-columns: minmax(0, 1fr); } .focus .card.big { width: 206px; }
+  .card.big .name { font-size: 15px; } .card.big .icon { width: 20px; height: 20px; } .card.big .val { font-size: 22px; } .card.pic.big { --hh: 26px; } .ref { grid-template-columns: minmax(0, 1fr); } .focus .card.big { width: 206px; }
   .rules tbody th { white-space: normal; width: 120px; } .paper { padding: 14px 16px; } tbody th { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

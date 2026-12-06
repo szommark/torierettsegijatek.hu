@@ -161,12 +161,12 @@ const C = {
 const F = {
   anjouk: {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.', bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, az alatta képpel lefelé fekvő lapokat is beleértve, ha van ott lap: az értékét pontként megkapod. Utána tedd vissza: a felfordított lapot keverd vissza a dobópakliba, a lefordítottat képpel lefelé tedd vissza alá.', kind: 'fortune' },
-    vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
-    kozoskiraly: { name: 'Közös uralkodó', text: 'Nézd át a dobópaklit, és tegyél félre belőle egy lapot. Következő körödben a húzott lapot dobd el, a félretett lap a kezedbe kerül.', kind: 'salvage', burn: true },
-    kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.', kind: 'shield' },
+    hadjaratok: { name: 'Hadjáratok', text: 'Húzz vakon a dobópakliból, a lefordított lapokból is. Az értéke pont neked. Tedd vissza, és keverd meg a dobópaklit.', kind: 'fortune' },
+    vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: az első ellened irányuló hatás elmarad.', kind: 'shield' },
+    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél félre egy lapot a dobópakliból. Következő körödben a húzott lapot dobd el, a félretett lapot vedd kézbe.', kind: 'salvage', burn: true },
+    kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: az első ellened irányuló hatás elmarad.', kind: 'shield' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.', bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
-    korona_neveben: { name: 'A korona nevében', text: 'Tegyél félre egy kint lévő királyt, ha az asztal egyben marad. Következő körödben a húzott lapot dobd el, a király a kezedbe kerül.', kind: 'take', of: ['király'], aside: true, burn: true },
+    korona_neveben: { name: 'A korona nevében', text: 'Tegyél félre egy kint lévő királyt, ha az asztal egyben marad. Következő körödben a húzott lapot dobd el, a királyt vedd kézbe.', kind: 'take', of: ['király'], aside: true, burn: true },
     zaszlo: { name: 'Zászló alatt', text: 'Párbaj 2-es erővel, +1 minden érintett király és nemesség lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['király', 'nemesség'] } },
     vedvonal: { name: 'Védelmi vonal', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
     kronikas: { name: 'Krónikás', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' },
@@ -174,8 +174,8 @@ const F = {
     keresztes: { name: 'Keresztes hadjárat', text: 'Párbaj 3-as erővel. Ha nem győzöl, te maradsz ki a következő körödből.', kind: 'duel', power: 3, risk: true },
     tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik; ha ez I. Károly, csak kimarad. Holtversenynél senki.', kind: 'lowest', spare: ['karoly'] },
     kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
-    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő lapot bárhová, ahol illik, vagy cserélj fel két kint lévő lapot. Csak az új kiemelt párok és teljes négyesek érnek pontot.', kind: 'shift' },
-    torvenyek: { name: 'Ősiség és kilenced', text: 'Tegyél át egy kint lévő lapot bárhová, ahol illik, vagy cserélj fel két kint lévő lapot. Csak az új kiemelt párok és teljes négyesek érnek pontot.', kind: 'shift' },
+    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.', kind: 'shift' },
+    torvenyek: { name: 'Ősiség és kilenced', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.', kind: 'shift' },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.', kind: 'strip', of: ['hadi'] },
     szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' }
   },

@@ -170,7 +170,7 @@ Tools: `node tools/balance.js anjouk 1500 4` (points per card: average, lowest, 
 | File | Content |
 |---|---|
 | `data/*.js` | one file per deck: cards, bubbles, values, powers, all sentences, essay tasks, picture credits |
-| `img/anjouk`, `img/hunyadiak` | card pictures (640 × 384) |
+| `img/gorogorszag`, `img/anjouk`, `img/hunyadiak` | card pictures (640 × 384) |
 | `js/engine.js` | rules, with every general number in `RULES` at the top |
 | `js/essay.js` | essay generator |
 | `js/cards.js`, `js/view-*.js`, `css/style.css` | drawing and screens (`view-free.js` is the Kirakó) |
@@ -183,7 +183,9 @@ Tools: `node tools/balance.js anjouk 1500 4` (points per card: average, lowest, 
 
 ### Pictures
 
-They come from Wikimedia Commons. The textbook site (nkp.hu) blocks downloads, and many of its photos are licensed to the publisher only. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád and Kolozsvár are CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet. The Greek deck has no pictures yet.
+They come from Wikimedia Commons. The textbook pictures (nkp.hu, Történelem 9.) cannot be used: the Oktatási Hivatal does not allow NKP content to be published on any other site, and many of its photos are Shutterstock or Bridgeman pictures licensed to the publisher only. The Greek deck uses free versions of the same subjects where the textbook has them: Periklész in his helmet, the Hérodotosz bust, the Themisztoklész ostraca, a hoplite vase (Falanx), Myron's Discus Thrower (Kr. e. V. század), the School of Athens (Filozófia), Athens reconstructed (Athén) and the Acropolis today. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád, Kolozsvár and 11 Greek pictures are CC BY or CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet.
+
+**Card layout.** The picture is on top. The category and value label covers the picture by only a quarter of its height; the name and the power sit centred in the band between the label and the bottom half-bubbles (`.card.pic .body` in `css/style.css`). The picture height is the largest that fits the longest texts at the current letter sizes: 49% on every card (no power is longer than four lines, and a two-line name has at most two lines of power under it), 44% on the table in narrow windows, where the names are larger. Keep new power texts within these limits. To check, open `nyomtatas.html` and look for text running into the bottom bubbles. In narrow windows Szabad királyi város and Sarkalatos nemesi jogok still run to three lines on the table.
 
 ## 6. Adding the next topic
 
@@ -196,7 +198,6 @@ They come from Wikimedia Commons. The textbook site (nkp.hu) blocks downloads, a
 
 1. **Check the history.** Please read the sentences in the Kapcsolatok tab before students use them.
 2. **Playtest** each deck with one group.
-3. Pictures for the Greek deck.
-4. Online play with a room code. The rules are already separate from the screens, so they can be reused on a server.
+3. Online play with a room code. The rules are already separate from the screens, so they can be reused on a server.
 
 Open point: the icons were redrawn, because the JPGs in your folder carry stock-photo watermarks.

@@ -71,7 +71,7 @@
     const c = byId[id], fx = c.effect && deck.effects[c.effect];
     const quad = Engine.quadOf(c);
     return [
-      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> A négyes lapjai a sarkuknál is illeszthetők.`,
+      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> Lapjai sarokkal is illenek.`,
       fx && `<b>${fx.name}.</b> ${fxText(fx)}`,
       !quad && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
     ].filter(Boolean).join(' ');
@@ -85,7 +85,7 @@
     const pic = picture(id);
     return `<span class="card${opts.big ? ' big' : ''}${pic ? ' pic' : ''}" data-cat="${c.cat}">${pic ? `<img class="art" src="${pic}" alt="" draggable="false">` : ''}${edges(c, opts.hideBubbles)}
       <span class="head">${icon(c.cat)}<span class="val" aria-label="${c.value} pont">${c.value}</span></span>
-      <span class="name">${!opts.big && deck.hyphens[id] ? esc(deck.hyphens[id]).replace('|', '-<br>') : esc(c.name)}</span>${opts.big ? `<span class="fx">${effectHTML(id)}</span>` : ''}</span>`;
+      ${pic ? '<span class="body">' : ''}<span class="name">${!opts.big && deck.hyphens[id] ? esc(deck.hyphens[id]).replace('|', '-<br>') : esc(c.name)}</span>${opts.big ? `<span class="fx">${effectHTML(id)}</span>` : ''}${pic ? '</span>' : ''}</span>`;
   }
 
   const seam = (x, y, cls, inner) => `<span class="seam ${cls}" style="--x:${x};--y:${y}">${inner}</span>`;
