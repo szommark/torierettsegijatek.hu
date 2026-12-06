@@ -6,28 +6,26 @@ Every power counts only the cards that **touch** the card just played: the 4 sid
 |---|---|---|
 | Hunyadi | rendkívüli hadiadó | doubles the touching hadi cards |
 | Hunyadi | füstpénz | doubles the touching location cards |
-| Anjou | regálé | doubles the touching bányaváros and economy cards (changed: only Károly, value 0, could touch the kings) |
-| Anjou | kilenced | doubles the touching bandérium, sarkalatos nemesi jogok, fő- és köznemesség |
-| Anjou | kapuadó | doubles the touching settlement types and Visegrád |
-| Anjou | aranyforint | doubles at most 4 touching cards (the highest values) |
+| Anjou | regálé | Királyi jövedelem: +1 for every touching king card (Károly is the only king it fits). No doubling: the Anjou deck has no doubler powers |
+| Anjou | kilenced, kapuadó, aranyforint | no power (their doubling was removed); they score through the quadlet and their links |
 | Anjou | I. Károly | +2 points for every economic card next to it |
-| Anjou | I. Lajos | Két korona: draw and play another card at once; no draw at your next turn |
-| all | quadlets | the four cards of a quadlet fit each other at the sides and at the corners. Only the full circle scores: +5 |
+| Anjou | I. Lajos | Hadjáratok: draw a random card from the discard pile (if there is one), score its value, then shuffle it back into the discard pile. Replaces Két korona (extra card), which made Lajos the strongest card (38%) |
+| all | quadlets | the cards of a quadlet fit each other at the sides and at the corners. A full 2×2 block of the same quadlet scores +5. The Anjou quadlet “Társadalom és gazdaság” has 8 cards (the old Társadalom and A király és a földesúr jövedelmei, merged); any 4 of them make a block, and one game can have several blocks |
 | Anjou | Zsigmond | Végvárrendszer: shield against the next effect |
-| Anjou | perszonálunió | Közös uralkodó: like 1335. Value 3 (the -1 correction was for its old power) |
+| Anjou | perszonálunió | Közös uralkodó: look through the discard pile and set one card aside. At your next turn the card you draw goes to the discard pile, and the set-aside card comes into your hand (`salvage`, `burn`). Value 3 |
 | Anjou | sarkalatos nemesi jogok | Nemesi kiváltság: shield against the next effect |
 | both | Szent Korona | Koronázás: +3 for every king card it touches |
-| Anjou | Szent Korona-tan | A korona tagjai: +1 for every touching politika card |
+| Anjou | Szent Korona-tan | A korona nevében: take a king card off the table (the table must stay one group) and set it aside. At your next turn the card you draw goes to the discard pile, and the king comes into your hand: play it or keep it. Replaces +1 for every touching politika card. Value 3 (the −1 of the earlier round was taken back). At value 3: 35% on the winner's side with Károly in the middle (median 31%); it takes Károly in 52% of its plays, and Károly's player wins 41% of those games (+10.0 from the median, only in this mode; his value is 0) |
 | Anjou | bandérium | Zászló alatt: duel 2, +1 for each king or nobility card it touches |
 | Anjou | végvár | Védelmi vonal: no effect can hit you until the start of your next turn |
-| Anjou | 1301 | everyone shows their strongest card, the lowest is out |
+| Anjou | 1301 | everyone shows their strongest card, the lowest is out; if the lowest is I. Károly (value 0), its holder only misses a turn (`spare`). The player of 1301 also shows a card |
 | Anjou | 1308 | Királyválasztás: look at the top 3 cards, keep one, put the others back in any order |
-| Anjou | 1335 | Kereskedelem és városok: move one of the 8 gazdaság or társadalom cards (the two quadlets) anywhere it fits a card; it scores only +5 if a full quadlet forms there |
-| Anjou | 1351 | Ősiség és kilenced: two of the 8 gazdaság or társadalom cards on the table swap places; both must fit a card at their new place. Only a newly completed full quadlet scores, +5 each |
+| Anjou | 1335 | Kereskedelem és városok: the player chooses: move any card on the table anywhere it fits, or swap two cards on the table (`shift`). Only new key pairs (+3 each) and newly completed quadlet blocks (+5 each) score |
+| Anjou | 1351 | Ősiség és kilenced: the same as 1335 (`shift`) |
 | Anjou | 1396 | Keresztes hadjárat: duel 3, if you lose or draw you miss your next turn |
 | Anjou | Nikápoly | Vereség: if the target holds a hadi card, it goes under the deck and they skip |
 | Anjou | Lengyelország | Szövetséges: take a card back from the discard pile |
-| Anjou | Visegrád | Kereskedelem és városok, like 1335. Value 2 (the Hunyadi deck has no Visegrád now) |
+| Anjou | Visegrád | Kereskedelem és városok, like 1335 (`shift`). Value 2 (the Hunyadi deck has no Visegrád now) |
 | Anjou | Képes Krónika | Krónikás: take a card from the discard pile into your hand (changed: no date can touch it) |
 | Hunyadi | Mátyás | Központosítás: use the power of one card he touches again |
 | Hunyadi | Hunyadi János | Törökverő: duel 3, an Ottoman card always loses |
@@ -47,7 +45,9 @@ Human players draw by clicking the face-down deck at the start of their turn. Th
 
 ## Move powers (research)
 
-A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. The Anjou deck now has three: Perszonálunió, 1335 and Visegrád. Each moves one of the 8 gazdaság and társadalom cards, which form the two quadlets, anywhere it fits a card (`anywhere: true`), and the moved card scores only the full-quadlet bonus (`score: 'quad'`). With all points the "anywhere" form was too strong (40–43% on the winner's side, deck average 31%); half the points 36–37%, own value only 33–35%. With the quadlet bonus only: Perszonálunió 31%, 1335 31%, Visegrád 30%, and a scoring move happens about once in 14 games (the computer moves only for +5; a player may also move for 0 points). **Exchange (1351):** two of the same 8 cards swap places (`kind: exchange`). Both must fit at least one card at the new place, and only a full quadlet that the swap completes scores (+5 each). The computer swaps only for points; a player may also swap for 0. With 3000 games: 1351 34% on the winner's side (44–45% with its old "keep only next to politika" rule). Other `score` options in the engine: 'half', 'own'; without it the moved card scores all its points (Osztrák tartományok, Hunyadi).
+A move power takes a card already on the table and puts it in a new place where it fits; the player scores it again. Two forms exist in the engine: **next to this card** (default: the moved card must touch and fit the card just played) and **anywhere** (`anywhere: true`). `of` limits which cards can move (for example only kings). The table must stay one connected group. The Anjou research (`docs/anjou-kutatas.html`) found 3 cards of 25 with the "next to this card" form ideal; "anywhere" is too strong. **Before the move-or-swap power** (history): the Anjou deck had three: Perszonálunió, 1335 and Visegrád. Each moved one of the 8 gazdaság and társadalom cards, which form the two quadlets, anywhere it fits a card (`anywhere: true`), and the moved card scores only the full-quadlet bonus (`score: 'quad'`). With all points the "anywhere" form was too strong (40–43% on the winner's side, deck average 31%); half the points 36–37%, own value only 33–35%. With the quadlet bonus only: Perszonálunió 31%, 1335 31%, Visegrád 30%, and a scoring move happens about once in 14 games (the computer moves only for +5; a player may also move for 0 points). **Exchange (1351):** two of the same 8 cards swap places (`kind: exchange`). Both must fit at least one card at the new place, and only a full quadlet that the swap completes scores (+5 each). The computer swaps only for points; a player may also swap for 0. With 3000 games: 1351 34% on the winner's side (44–45% with its old "keep only next to politika" rule). Other `score` options in the engine: 'half', 'own'; without it the moved card scores all its points (Osztrák tartományok, Hunyadi).
+
+**Move or swap (`kind: shift`, now):** these powers scored too rarely (about 2% of plays), so 1335, 1351 and Visegrád now share one power. The player chooses one: move **any** card on the table (not the card just played) to any free place where it fits at least one card, or swap **any two** cards on the table if both fit at their new places. The table must stay one connected group. Nothing scores for the card itself: only the side-touching key pairs that did not exist before (+3 each, `RULES.pairBonus`) and the 2×2 quadlet blocks that the move completes (+5 each). The computer takes the option with the most points and skips if none scores; a player may also choose a 0-point option. The two Anjou quadlets are merged into one 8-card quadlet, so any four of those cards in a 2×2 block score, and their corners fit each other. The 11 new corner links between the old quadlets have a sentence each in `tools/paklik/user_links.json`, but they do not count toward the card values (`valueIgnore` in `conns.js`), so the values stayed. Perszonálunió got a new power instead (see the table above). With 3000 games (4 players, Károly in the middle): 1335, Visegrád and 1351 score with their power in 49%, 53% and 56% of their plays (before 1.5–2.7%), about 2.5 points per play, and are 34%, 33% and 36% on the winner's side (median 31%). Full quadlet blocks rose from 0.28 to 2.4 per game, the average score from 38.4 to 44.7. No card is 10 points from the median in either mode, so no value changed (`docs/anjou-allapot.html`).
 
 ## Greek deck
 

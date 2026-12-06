@@ -6,7 +6,9 @@ const fs = require('fs'), path = require('path');
 const E = require('../js/engine.js');
 const MAIN = { gorogorszag: 'athen', anjouk: 'karoly', hunyadiak: 'matyas' };
 const FIX = { gorogorszag: require('./paklik/gorog_fix.json'), ...require('./paklik/fix.json') };
-const links = (deck, c) => deck.cards.filter(o => o !== c && E.match(o, c).length).length;
+// valueIgnore: ezek a párok illenek, de az értékbe nem számítanak (Anjouk: a közös négyes új sarokkapcsolatai).
+const ignored = (deck, a, b) => (deck.valueIgnore || []).some(p => p.includes(a.id) && p.includes(b.id));
+const links = (deck, c) => deck.cards.filter(o => o !== c && E.match(o, c).length && !ignored(deck, o, c)).length;
 /** A szabály szerinti érték (igazítás nélkül). */
 function ruleValue(deck, c) {
   if (c.id === MAIN[deck.id]) return 0;

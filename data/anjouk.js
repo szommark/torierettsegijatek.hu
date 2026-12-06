@@ -18,8 +18,7 @@
     S: { name: 'Szent Korona', letter: 'S', color: '#6f3fc4' },
     G: { name: 'Gazdaság', letter: 'G', color: '#e4631c' },
     B: { name: 'Bandérium', letter: 'B', color: '#d6418f' },
-    T: { name: 'Társadalom', letter: 'T', color: '#d79a00' },
-    P: { name: 'A király és a földesúr jövedelmei', letter: 'P', color: '#0e9db3' }
+    T: { name: 'Társadalom és gazdaság', letter: 'T', color: '#d79a00' }
   };
 
   const connectors = {
@@ -36,8 +35,7 @@
     B: { thread: 'B', slot: 1, star: true, name: 'Bandérium és ami hozzá tartozik' },
     K2: { thread: 'K', slot: 2, star: true, name: 'I. Károly és ami hozzá tartozik' },
     Z2: { thread: 'Z', slot: -2, star: true, name: 'Zsigmond és ami hozzá tartozik' },
-    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' },
-    P: { thread: 'P', corner: true, name: 'A király és a földesúr jövedelmei' }
+    T: { thread: 'T', corner: true, name: 'Társadalom és gazdaság' }
   };
   const token = t => {
     const [, id, sign, mark] = /^(\w+)([+-]?)(?::([+3]))?$/.exec(t);
@@ -51,7 +49,7 @@
     card('karoly', 'I. (Anjou) Károly', 'személy', 'politika', 0, 'K1 B- K2+:+', 'reformok',
       'I. Károly az Anjou-ház első magyar királya volt, 1308 és 1342 között uralkodott.',
       'I. Károly legyőzte a tartományurakat, majd új, hozzá hű bárói réteget emelt fel.', { tags: ['király'] }),
-    card('lajos', 'I. (Nagy) Lajos', 'személy', 'politika', 1, 'L1:+ L2:3 L3:+ K2- Z2-', 'ketkorona',
+    card('lajos', 'I. (Nagy) Lajos', 'személy', 'politika', 1, 'L1:+ L2:3 L3:+ K2- Z2-', 'hadjaratok',
       'I. (Nagy) Lajos 1342 és 1382 között volt magyar király.',
       'I. Lajos több hadjáratot vezetett Nápoly és a Balkán felé.', { tags: ['király'] }),
     card('zsigmond', 'Luxemburgi Zsigmond', 'személy', 'politika', 1, 'Z1:3 S2- Z2+:3', 'vegvarrendszer',
@@ -79,7 +77,7 @@
     card('szent_korona', 'Szent Korona', 'fogalom', 'politika', 2, 'S1 S2-:+ K2- Z2-', 'koronazas',
       'A Szent Korona a magyar királyok koronázási ékszere és az államiság jelképe.',
       'A törvényes koronázást a Szent Koronával, Székesfehérváron, az esztergomi érseknek kellett elvégeznie.', { tags: ['korona'] }),
-    card('korona_tan', 'Szent Korona-tan', 'fogalom', 'politika', 3, 'S2+:3 Z2-', 'tagok',
+    card('korona_tan', 'Szent Korona-tan', 'fogalom', 'politika', 3, 'S2+:3 Z2-', 'korona_neveben',
       'A Szent Korona-tan szerint az államhatalom forrása nem a király személye, hanem a korona.',
       'A Szent Korona-tan a hatalom megosztását fejezte ki a király és a rendek között.', { tags: ['korona'] }),
     card('banderium', 'Bandérium', 'fogalom', 'hadi', 3, 'Z1 B+:+ K2-', 'zaszlo',
@@ -91,16 +89,16 @@
     card('kepes_kronika', 'Képes Krónika', 'fogalom', 'kultúra', 3, 'L1:3 K2-', 'kronikas',
       'A Képes Krónika XIV. századi, miniatúrákkal díszített magyar történeti mű.',
       'A Képes Krónika festett képei a korabeli viseletet és fegyverzetet is megmutatják.'),
-    card('aranyforint', 'Aranyforint', 'fogalom', 'gazdaság', 1, 'G1 G2 K2-:3 P', 'ertekallo',
+    card('aranyforint', 'Aranyforint', 'fogalom', 'gazdaság', 1, 'G1 G2 K2-:3 T', null,
       'Az aranyforint firenzei mintára vert, értékálló magyar aranypénz volt.',
       'Az aranyforint verése 1325 körül kezdődött, és egész Európában elfogadták.'),
-    card('regale', 'Regálé', 'fogalom', 'gazdaság', 1, 'G1 G2:3 K2- P', 'kiralyi_jovedelem',
+    card('regale', 'Regálé', 'fogalom', 'gazdaság', 1, 'G1 G2:3 K2- T', 'kiralyi_jovedelem',
       'A regálé a királynak felségjogon járó jövedelem volt.',
       'A regálék közé tartozott a pénzverés, a nemesfémbányászat, a só és a harmincadvám jövedelme.'),
-    card('kapuado', 'Kapuadó', 'fogalom', 'gazdaság', 2, 'G1 G3 K2-:3 P', 'kapunkent',
+    card('kapuado', 'Kapuadó', 'fogalom', 'gazdaság', 2, 'G1 G3 K2-:3 T', null,
       'A kapuadó az első állandó, egyenes állami adó volt Magyarországon.',
       'A kapuadót jobbágykapunként kellett fizetni, összege évi 18 dénár volt.'),
-    card('kilenced', 'Kilenced', 'fogalom', 'gazdaság', 2, 'L2:3 G3 P', 'foldesuri',
+    card('kilenced', 'Kilenced', 'fogalom', 'gazdaság', 2, 'L2:3 G3 T', null,
       'A kilenced a jobbágy terményadója volt, amelyet a földesúrnak fizetett.',
       'A kilenced a termés második tizedét jelentette, az egyházi tized után szedték be.'),
     // --- évszámok ---
@@ -135,42 +133,36 @@
   const effects = {
     reformok: { name: 'Gazdasági reformok', text: '+2 pont minden érintett gazdaság lapért.',
       bonus: [{ n: 2, of: ['gazdaság'], where: 'touch' }] },
-    ketkorona: { name: 'Két korona', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.',
-      kind: 'extra', nodraw: true },
+    hadjaratok: { name: 'Hadjáratok', text: 'Húzz egy véletlen lapot a dobópakliból, ha van benne: az értékét pontként megkapod. Utána keverd vissza a dobópakliba.',
+      kind: 'fortune' },
     vegvarrendszer: { name: 'Végvárrendszer', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.',
       kind: 'shield' },
-    kozoskiraly: { name: 'Közös uralkodó', text: 'Tegyél át egy kint lévő gazdasági vagy társadalmi lapot bárhová, ahol illik. Teljes négyesért +5 pont.',
-      kind: 'move', of: ['gazdaság', 'társadalom'], anywhere: true, score: 'quad' },
+    kozoskiraly: { name: 'Közös uralkodó', text: 'Nézd át a dobópaklit, és tegyél félre belőle egy lapot. Következő körödben a húzott lapot dobd el, a félretett lap a kezedbe kerül.',
+      kind: 'salvage', burn: true },
     kivaltsag: { name: 'Nemesi kiváltság', text: 'Pajzsot kapsz: a következő ellened irányuló hatás nem érvényesül.',
       kind: 'shield' },
     koronazas: { name: 'Koronázás', text: '+3 pont minden érintett király lapért.',
       bonus: [{ n: 3, of: ['király'], where: 'touch' }] },
-    tagok: { name: 'A korona tagjai', text: '+1 pont minden érintett politikai lapért.',
-      bonus: [{ n: 1, of: ['politika'], where: 'touch' }] },
+    korona_neveben: { name: 'A korona nevében', text: 'Tegyél félre egy kint lévő királyt, ha az asztal egyben marad. Következő körödben a húzott lapot dobd el, a király a kezedbe kerül.',
+      kind: 'take', of: ['király'], aside: true, burn: true },
     zaszlo: { name: 'Zászló alatt', text: 'Párbaj 2-es erővel, +1 minden érintett király és nemesség lapért.',
       kind: 'duel', power: 2, plus: { n: 1, of: ['király', 'nemesség'] } },
     vedvonal: { name: 'Védelmi vonal', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.',
       kind: 'immune' },
     kronikas: { name: 'Krónikás', text: 'Tegyél félre egy lapot a dobópakliból.',
       kind: 'salvage' },
-    ertekallo: { name: 'Értékálló pénz', text: 'Kétszer számít legfeljebb 4 érintett lap értéke.',
-      bonus: [{ double: '*', max: 4 }] },
-    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: 'Kétszer számít az érintett bányaváros és gazdaság lapok értéke.',
-      bonus: [{ double: ['település', 'gazdaság'] }] },
-    kapunkent: { name: 'Kapunként', text: 'Kétszer számít az érintett városok és Visegrád értéke.',
-      bonus: [{ double: ['település', 'magyar hely'] }] },
-    foldesuri: { name: 'Földesúri járandóság', text: 'Kétszer számít az érintett nemesség, nemesi jogok és bandérium értéke.',
-      bonus: [{ double: ['nemesség', 'nemesi jogok', 'bandérium'] }] },
+    kiralyi_jovedelem: { name: 'Királyi jövedelem', text: '+1 pont minden érintett királyért.',
+      bonus: [{ n: 1, of: ['király'], where: 'touch' }] },
     keresztes: { name: 'Keresztes hadjárat', text: 'Párbaj 3-as erővel. Ha nem győzöl, te maradsz ki a következő körödből.',
       kind: 'duel', power: 3, risk: true },
-    tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik. Holtversenynél senki.',
-      kind: 'lowest' },
+    tronharcok: { name: 'Trónharcok', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik; ha ez I. Károly, csak kimarad. Holtversenynél senki.',
+      kind: 'lowest', spare: ['karoly'] },
     kiralyvalasztas: { name: 'Királyválasztás', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.',
       kind: 'top', keep: true },
-    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő gazdasági vagy társadalmi lapot bárhová, ahol illik. Teljes négyesért +5 pont.',
-      kind: 'move', of: ['gazdaság', 'társadalom'], anywhere: true, score: 'quad' },
-    torvenyek: { name: 'Ősiség és kilenced', text: 'Két kint lévő gazdasági vagy társadalmi lap helyet cserél, ha mindkettő illik az új helyén. Teljes négyesért +5 pont.',
-      kind: 'exchange', of: ['gazdaság', 'társadalom'] },
+    kereskedelem: { name: 'Kereskedelem és városok', text: 'Tegyél át egy kint lévő lapot bárhová, ahol illik, vagy cserélj fel két kint lévő lapot. Csak az új kiemelt párok és teljes négyesek érnek pontot.',
+      kind: 'shift' },
+    torvenyek: { name: 'Ősiség és kilenced', text: 'Tegyél át egy kint lévő lapot bárhová, ahol illik, vagy cserélj fel két kint lévő lapot. Csak az új kiemelt párok és teljes négyesek érnek pontot.',
+      kind: 'shift' },
     vereseg: { name: 'Vereség', text: 'Ha a célpont lapja hadi, az a pakli aljára kerül. A célpont újat húz, és kimarad.',
       kind: 'strip', of: ['hadi'] },
     szovetseges: { name: 'Szövetséges', text: 'Tegyél félre egy lapot a dobópakliból.',
@@ -250,6 +242,17 @@
   link('szabad_kiralyi', 'zsigmond', 'Luxemburgi Zsigmond támogatta a városokat, 1405-ben a szabad királyi városok követeit is meghívta az országgyűlésre.');
   link('aranyforint', 'kilenced', 'Az aranyforint értékálló pénz volt, a kilencedet viszont a jobbágyok terményben fizették a földesúrnak.');
   link('kilenced', 'regale', 'A kilenced a földesúr, a regálé a király jövedelme volt.');
+  link('aranyforint', 'nemesseg', 'Az aranyforint értékálló pénz volt, a nemesek birtokaik árát és a bírságokat is gyakran aranyforintban számolták.');
+  link('regale', 'nemesseg', 'A regálé a királyt illette, nem a nemességet: ebből a király a nemesek birtokaitól független jövedelemhez jutott.');
+  link('kapuado', 'nemesseg', 'A kapuadót csak a jobbágyok fizették, a fő- és köznemesség adómentes volt.');
+  link('aranyforint', 'szabad_kiralyi', 'A szabad királyi városok kereskedői a távolsági kereskedelemben az értékálló aranyforintot használták.');
+  link('regale', 'szabad_kiralyi', 'A szabad királyi városok a királynak adóztak, és rajtuk keresztül folyt a harmincadvám, a király egyik regáléja.');
+  link('kapuado', 'szabad_kiralyi', 'A kapuadót a jobbágytelkek után szedték, a szabad királyi városok viszont egy összegben adóztak a királynak.');
+  link('kilenced', 'szabad_kiralyi', 'A szabad királyi városok polgárai nem tartoztak földesúr alá, ezért kilencedet sem fizettek.');
+  link('kapuado', 'banyavaros', 'A bányavárosok a bányabérrel, a jobbágyok a kapuadóval gyarapították a király bevételeit.');
+  link('kilenced', 'banyavaros', 'A kilenced a földesúrnak járt, a bányavárosok viszont a királynak fizettek.');
+  link('aranyforint', 'mezovaros', 'A mezővárosok állat- és borkereskedelmében az értékálló aranyforint is fizetőeszköz volt.');
+  link('regale', 'mezovaros', 'A mezővárosok a földesúrnak adóztak, a regálé viszont csak a királyt illette.');
 
   // Esszéfeladatok: a kulcslapok csak emlékeztetők, nem hivatalos pontozás.
   const essays = [
@@ -311,7 +314,9 @@
     lengyelorszag: { title: 'Kazimierz III Wielki (76845281) (cropped)', by: 'Jan Matejko', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Kazimierz_III_Wielki_(76845281)_(cropped).jpg' }
   };
 
-  const deck = { id: 'anjouk', title: 'Az Anjouk és Luxemburgi Zsigmond', main: 'karoly', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: 'anjouk', title: 'Az Anjouk és Luxemburgi Zsigmond', main: 'karoly', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images,
+    // Kapcsolatok, amelyek nem számítanak bele a lapok értékébe (lásd tools/paklik/conns.js valueIgnore).
+    valueIgnore: [['aranyforint', 'nemesseg'], ['regale', 'nemesseg'], ['kapuado', 'nemesseg'], ['aranyforint', 'szabad_kiralyi'], ['regale', 'szabad_kiralyi'], ['kapuado', 'szabad_kiralyi'], ['kilenced', 'szabad_kiralyi'], ['kapuado', 'banyavaros'], ['kilenced', 'banyavaros'], ['aranyforint', 'mezovaros'], ['regale', 'mezovaros']] };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

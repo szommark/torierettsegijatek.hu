@@ -22,14 +22,16 @@ for (const id of ['anjouk', 'hunyadiak']) {
     r.B.forEach(n => tok[n].push(cid + '-' + mark(n)));
   });
   const soc = Object.keys(cat).filter(n => cat[n] === 'társadalom');
-  if (soc.length) { conLines.push(`    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' }`); soc.forEach(n => tok[n].push('T')); }
+  if (soc.length && !(cn.quads || {}).T) { conLines.push(`    T: { thread: 'T', corner: true, name: 'A társadalom rétegei és a települések' }`); soc.forEach(n => tok[n].push('T')); }
   const threads = { ...cn.threads };
   for (const [k, [name, color, list]] of Object.entries(cn.quads || {})) {
     threads[k] = [name, color];
     conLines.push(`    ${k}: { thread: '${k}', corner: true, name: ${q(name)} }`);
     list.forEach(n => { if (!tok[n]) throw new Error('no card ' + n); tok[n].push(k); });
   }
-  const deg = n => ls.filter(l => l[1] === n || l[2] === n).length;
+  // valueIgnore: kapcsolatok, amelyek a lap értékébe nem számítanak bele (Anjouk: a közös négyes sarokkapcsolatai, hogy az értékek maradjanak).
+  const skip = new Set((cn.valueIgnore || []).map(p => p.slice().sort().join('|')));
+  const deg = n => ls.filter(l => (l[1] === n || l[2] === n) && !skip.has([l[1], l[2]].sort().join('|'))).length;
   const cardLines = [], used = new Set();
   let type = '';
   for (const [cid, x, name, ty, tags, fx, def, detail] of C[id]) {
@@ -102,7 +104,9 @@ ${ess.join(',\n')}
 ${img.join(',\n')}
   };
 
-  const deck = { id: ${q(id)}, title: ${q(m.title)}, main: ${q(MAIN[id])}, threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };
+  const deck = { id: ${q(id)}, title: ${q(m.title)}, main: ${q(MAIN[id])}, threads, connectors, cards, effects, links: L, essays, hyphens, proper, images${cn.valueIgnore ? `,
+    // Kapcsolatok, amelyek nem számítanak bele a lapok értékébe (lásd tools/paklik/conns.js valueIgnore).
+    valueIgnore: ${val(cn.valueIgnore.map(p => p.map(x => byX[x][0])))}` : ''} };
   if (typeof module === 'object' && module.exports) module.exports = deck;
   else (root.DECKS = root.DECKS || {})[deck.id] = deck;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -149,14 +149,14 @@
   /** A képességekben előforduló szavak. */
   const terms = () => [
     ['Párbaj', 'A célpont felfedi a lapját. Vond ki a párbaj erejéből a lap értékét. Ha az eredmény 2 vagy több, a célpont kiesik. Ha 1, kimarad. Ha 0 vagy kevesebb, kivédte.'],
-    ['Kimaradás', 'A játékos a következő körében nem húz, és nem játszik ki lapot.'],
+    ['Kimaradás', 'A játékos a következő körében húz, de a húzott lapot a dobópakliba teszi, és nem játszik ki lapot.'],
     ['Kiesés', 'A játékos a forduló végéig nem játszik, a lapja a pakli aljára kerül, a pontjai megmaradnak. Ha már csak ketten játszanak, kiesés helyett kimaradás jár.'],
     ['Pajzs', 'A következő ellened irányuló hatás nem érvényesül, utána a pajzs elvész.'],
     fxKinds.has('immune') && ['Védettség', 'A következő köröd kezdetéig semmilyen hatás nem érhet.'],
     ['Érintett lap', `Amelyhez a lap az oldalával hozzáér, és illik hozzá, vagy a négyesének egy lapja, amelyhez a sarkával ér. Csak az érintett lapok számítanak a pontozásban. A lap olyan lap mellé is kerülhet, amelyhez nem illik, ha legalább egy másikhoz illeszkedik; a nem illő szomszéd értéke nem számít (ha azonos kategóriájú, összesen +${Engine.RULES.sameCat} pont jár).`],
     fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel, ahol legalább egy laphoz illik. Hogy mennyi pont jár érte, a lap szövege mondja meg; a mozgatott lap képessége nem lép életbe. Az asztal nem eshet két részre.'],
     fxKinds.has('exchange') && ['Helycsere', 'Két kint lévő lap helyet cserél. Mindkettőnek illenie kell az új helyén legalább egy laphoz. Pont csak az így újonnan összeálló teljes négyesért jár.'],
-    ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.'],
+    ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd. A forduló elején ide kerül a pakli maradéka is, ha a lapok száma nem osztható a játékosokéval.'],
     (fxKinds.has('salvage') || Object.values(deck.effects).some(f => f.keep || f.steal)) && ['Félreteszed', 'Képpel lefelé magad elé teszed. A következő köröd elején húzás helyett ezt veszed kézbe. Így a köreid között mindig csak egy lap van a kezedben, a párbajban is azt kell felfedned.'],
     Object.values(deck.effects).some(f => f.nodraw) && ['Nem húzol', 'A következő köröd elején nem húzol, a kezedben lévő egy lapot játszod ki.']
   ].filter(Boolean);

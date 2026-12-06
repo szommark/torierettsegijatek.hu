@@ -15,7 +15,7 @@
   const setup = {
     // Minden férőhelynek van neve és típusa; a játékba az első "count" darab kerül.
     seats: Array.from({ length: R.maxPlayers }, (_, i) => ({ name: (i ? 'Gép ' : 'Játékos ') + (i + 1), bot: i > 0 })),
-    count: 4, rounds: 1, exam: false, mainFirst: R.mainFirst
+    count: 4, rounds: 1, exam: false, start: R.mainFirst ? 'mid' : 'deck'   // a fő lap: középen, a pakli tetején, bárhol a pakliban
   };
   let quitAsked = false;   // az Új játék gomb egyszer rákérdez
 
@@ -42,7 +42,9 @@
           <label><input type="radio" name="exam" value="1"${setup.exam ? ' checked' : ''}> <span><b>Vizsga</b><br>Nincs segítség. A rossz illesztés ${R.wrongPenalty} pont levonás.</span></label>
         </fieldset>
         ${deck.main ? `<fieldset class="opts"><legend>Kezdés</legend>
-          <label><input type="checkbox" name="mainFirst"${setup.mainFirst ? ' checked' : ''}> <span><b>${esc(byId[deck.main].name)} középen kezd</b><br>Minden forduló elején ez a lap képpel felfelé középen van, és nincs a pakliban. Így ritkábban kell lapot eldobni. Kikapcsolva az első lap bárhová kerülhet.</span></label>
+          <label><input type="radio" name="start" value="mid"${setup.start === 'mid' ? ' checked' : ''}> <span><b>${esc(byId[deck.main].name)} középen kezd</b><br>Minden forduló elején ez a lap képpel felfelé középen van, és nincs a pakliban. Így ritkábban kell lapot eldobni.</span></label>
+          <label><input type="radio" name="start" value="top"${setup.start === 'top' ? ' checked' : ''}> <span><b>${esc(byId[deck.main].name)} a pakli tetején</b><br>Osztás után a pakli felső lapjai közé keveredik (annyi lap közé, ahány játékos van), így valaki az első körben felhúzza. Az első lap bárhová kerülhet.</span></label>
+          <label><input type="radio" name="start" value="deck"${setup.start === 'deck' ? ' checked' : ''}> <span><b>${esc(byId[deck.main].name)} a pakliban</b><br>A többi lappal együtt keveredik, bármikor előkerülhet. Az első lap bárhová kerülhet.</span></label>
         </fieldset>` : ''}
         <label class="rounds">Fordulók száma
           <select name="rounds">${[1, 2, 3].map(n => `<option${n === setup.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -64,11 +66,11 @@
       }
       if (name === 'exam') setup.exam = value === '1';
       if (name === 'rounds') setup.rounds = +value;
-      if (name === 'mainFirst') setup.mainFirst = e.target.checked;
+      if (name === 'start') setup.start = value;
     };
     form.onsubmit = e => {
       e.preventDefault();
-      s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam, mainFirst: setup.mainFirst, manualDraw: true });
+      s = Engine.createGame({ deck, players: setup.seats.slice(0, setup.count).map(p => ({ ...p, name: p.name.trim() || 'Névtelen' })), rounds: setup.rounds, exam: setup.exam, mainFirst: setup.start === 'mid', mainTop: setup.start === 'top', manualDraw: true });
       selected = revealed = null; showPile = false; notice = ''; quitAsked = false;
       render(); next();
     };
@@ -88,7 +90,7 @@
   function logHTML(e) {
     const who = e.player != null ? `<b>${name(e.player)}</b>` : '';
     const cn = id => `<b>${esc(byId[id].name)}</b>`;
-    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.${e.aside ? ` ${e.aside} lap megnézés nélkül félrekerült, hogy mindenki ugyanannyiszor játsszon.` : ''}</p>`;
+    if (e.type === 'round') return `<p>${e.round}. forduló kezdődik.${e.aside ? ` ${e.aside} lap a pakli aljáról a dobópakliba került, hogy mindenki ugyanannyiszor játsszon.` : ''}</p>`;
     if (e.type === 'play') {
       const p = e.p, parts = [['saját', p.own], ['érintett lapok', p.touched], ['kiemelt pár', p.pair], ['négyes', p.structure], ['azonos kategória', p.same], ['képesség', p.power]]
         .filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' + ');
@@ -105,15 +107,20 @@
     if (e.type === 'pass') return `<p>${fx}mindenki átadta a lapját a következő játékosnak.</p>`;
     if (e.type === 'refresh') return `<p>${fx}mindenki a pakli aljára tette a lapját, és újat húzott.</p>`;
     if (e.type === 'lowest') return `<p>${fx}${e.shown.map(q => `${name(q.p)}: ${cn(q.card)} (${q.v})`).join(', ')}. ${e.target == null ? 'Holtverseny, senki sem esik ki.'
-      : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}.`}</p>`;
+      : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}${e.spared ? ` (${cn(e.spared)} nem esik ki, csak kimarad)` : ''}.`}</p>`;
     if (e.type === 'top') return `<p>${fx}megnézte a pakli felső lapjait${e.keep ? ', és egyet félretett a következő körére' : ''}.</p>`;
-    if (e.type === 'take') return `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
+    if (e.type === 'take') return e.aside ? `<p>${fx}${cn(e.took)} lekerült az asztalról, és félretette. A következő körében a húzott lapja a dobópakliba kerül, a király a kezébe.</p>`
+      : `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
+    if (e.type === 'burn') return `<p>${who} a félretett királyt veszi kézbe, ezért a húzott lapja, ${cn(e.card)} a dobópakliba került.</p>`;
+    if (e.type === 'fortune') return e.drew ? `${gain(e.pts)}<p>${fx}a dobópakliból ezt húzta: ${cn(e.drew)} (${e.pts} pont). A lap visszakerült a dobópakliba.</p>`
+      : `<p>${fx}a dobópakli üres, nem jár pont.</p>`;
     if (e.type === 'reuse') return `${gain(e.pts)}<p>${fx}${cn(e.used)} képességét használja.</p>`;
-    if (e.type === 'move') return `${gain(e.p.total)}<p>${fx}${cn(e.moved)} új helyre került.</p>`;
-    if (e.type === 'exchange') return `${gain(e.pts)}<p>${fx}${cn(e.a)} és ${cn(e.b)} helyet cserélt.</p>`;
+    const why = e => e.pairs == null ? '' : [e.pairs && `${e.pairs} új kiemelt pár`, e.quads && `${e.quads} új teljes négyes`].filter(Boolean).join(', ').replace(/^(.+)$/, ' ($1)');
+    if (e.type === 'move') return `${gain(e.p.total)}<p>${fx}${cn(e.moved)} új helyre került${(e.near || []).length ? ': ' + e.near.map(cn).join(', ') + ' mellé' : ''}${why(e)}.</p>`;
+    if (e.type === 'exchange') return `${gain(e.pts)}<p>${fx}${cn(e.a)} és ${cn(e.b)} helyet cserélt${why(e)}.</p>`;
     if (e.type === 'hire') return `<p class="pts bad">−${e.cost}</p><p>${fx}+${e.n} erőt vett.</p>`;
     if (e.type === 'dropped') return `<p>${who}: ${cn(e.card)} nem politikai lap mellett volt, ezért a pakli aljára került, és újat húzott helyette.</p>`;
-    if (e.type === 'skipped') return `<p>${who} kimarad.</p>`;
+    if (e.type === 'skipped') return `<p>${who} kimarad${e.card ? `: a húzott lapot (${cn(e.card)}) a dobópakliba teszi` : ''}.</p>`;
     if (e.type === 'nodraw') return `<p>${who} ebben a körben nem húz (${cn(e.card)} miatt).</p>`;
     if (e.type === 'discard') return `<p>${who} egyik lapja sem illeszthető, ezért ${cn(e.card)} a dobópakliba került.</p>`;
     if (e.type === 'salvage') return `<p>${fx}a dobópakliból félretette ezt a lapot: ${cn(e.took)}. A következő körében húzás helyett ezt veszi kézbe.</p>`;
@@ -170,9 +177,11 @@
       case 'hire': return box(`${fx.name}: fizetsz zsoldot?`, '', btns(pd.options.map((n, i) => [i, n ? `${n * R.hirePrice} pontért ${pd.power + n}-es erő` : `Nem fizetek, marad ${pd.power}-es erő`, !n])));
       case 'keep': return box('Melyik lapot teszed félre?', 'A következő körödben húzás helyett ezt veszed kézbe.', pick(cards));
       case 'order': return box(pd.picked.length ? 'Melyik legyen a következő?' : 'Melyik lap legyen a pakli tetején?', '', pick(cards));
-      case 'take': { const held = s.players[s.current].hand; return box('Melyik királyt veszed kézbe?', fx.drop && held.length ? `Ha felveszel egy királyt, a kezedben lévő ${held.map(id => '<b>' + esc(byId[id].name) + '</b>').join(', ')} a dobópakliba kerül.` : '', pick(cards) + btns([[none, 'Egyiket sem', true]])); }
+      case 'take': { const held = s.players[s.current].hand;
+        if (fx.aside) return box('Melyik királyt teszed félre?', 'A következő körödben a húzott lapod a dobópakliba kerül, a király a kezedbe. Utána kijátszhatod vagy megtarthatod.', pick(cards) + btns([[none, 'Egyiket sem', true]]));
+        return box('Melyik királyt veszed kézbe?', fx.drop && held.length ? `Ha felveszel egy királyt, a kezedben lévő ${held.map(id => '<b>' + esc(byId[id].name) + '</b>').join(', ')} a dobópakliba kerül.` : '', pick(cards) + btns([[none, 'Egyiket sem', true]])); }
       case 'discard': return box('Egyik lapod sem illeszthető', 'Melyiket teszed a dobópakliba? A köröd ezzel véget ér.', pick(cards));
-      case 'salvage': return box('Melyik lapot teszed félre a dobópakliból?', 'A következő körödben húzás helyett ezt veszed kézbe.', pick(cards) + btns([[none, 'Egyiket sem', true]]));
+      case 'salvage': return box('Melyik lapot teszed félre a dobópakliból?', fx.burn ? 'A következő körödben a húzott lapod a dobópakliba kerül, ez a lap a kezedbe.' : 'A következő körödben húzás helyett ezt veszed kézbe.', pick(cards) + btns([[none, 'Egyiket sem', true]]));
       case 'reuse': return box('Melyik lap képességét használod?', '', pick(cards));
       case 'move': {
         // Laponként a legtöbb pontot érő hely (legfeljebb 8 lap), a mellette lévő illő lapokkal leírva.
@@ -184,6 +193,17 @@
         // A legtöbb pontot érő cserék elöl (legfeljebb 10).
         const list = pd.options.map((o, i) => [o, i]).filter(([o]) => o).slice(0, 10);
         return box('Melyik két lap cseréljen helyet?', fxText(fx), btns([...list.map(([o, i]) => [i, `${esc(byId[o.a].name)} ⇄ ${esc(byId[o.b].name)}: +${o.pts}`]), [none, 'Egyiket sem', true]]));
+      }
+      case 'shift': {
+        // Áthelyezés vagy csere: a legtöbb pontot érők elöl (legfeljebb 12), pont nélküliek is választhatók.
+        const pts = o => o.pts ? `+${o.pts} (${[o.pairs && `${o.pairs} pár`, o.quads && `${o.quads} négyes`].filter(Boolean).join(', ')})` : '0';
+        // Az áthelyezés iránya a szomszédokhoz képest (két hely ugyanazok mellett is lehet, pl. fölötte és alatta).
+        const at = id => Object.keys(s.board).find(k => s.board[k].id === id).split(',').map(Number);
+        const dir = (o, i) => { const [tx, ty] = o.to.split(',').map(Number), [cx, cy] = at(i), dx = tx - cx, dy = ty - cy;
+          return dx && dy ? 'sarkához' : dy < 0 ? 'fölé' : dy > 0 ? 'alá' : dx < 0 ? 'bal oldalára' : 'jobb oldalára'; };
+        const label = o => o.type === 'move' ? `${esc(byId[o.id].name)} → ${o.near.map(i => `${esc(byId[i].name)} ${dir(o, i)}`).join(', ')}` : `${esc(byId[o.a].name)} ⇄ ${esc(byId[o.b].name)}`;
+        const list = pd.options.map((o, i) => [o, i]).filter(([o]) => o).slice(0, 12);
+        return box('Melyik lapot teszed át, vagy melyik kettőt cseréled fel?', fxText(fx), btns([...list.map(([o, i]) => [i, `${label(o)}: ${pts(o)}`]), [none, 'Egyiket sem', true]]));
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
@@ -214,7 +234,7 @@
             : 'Ez a forduló első lapja: kattints bármelyik helyre.')
           : noDraw ? `Ebben a körödben nem húzol, mert az előző körödben kijátszottad: ${esc(byId[noDraw.card].name)} (${esc(deck.effects[byId[noDraw.card].effect].name)}). Játszd ki a kezedben lévő lapot.` : 'Válassz egy lapot a kezedből.');
     return `<div class="hand">${v.hand.map(id => `<button class="pick${selected === id ? ' on' : ''}" data-card="${id}" draggable="${my}" ${my ? '' : 'disabled'} aria-pressed="${selected === id}">${cardHTML(id, { big: true, hideBubbles: s.exam })}</button>`).join('')}</div>
-      <p class="hint" role="status"><b>${my || drawing ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}${my && selected ? `<span class="info">${effectHTML(selected)}</span>` : ''}${(v.aside || []).length ? `<span class="info">Félretéve a következő körödre: ${v.aside.map(id => `<b>${esc(byId[id].name)}</b>`).join(', ')}</span>` : ''}</p>`;
+      <p class="hint" role="status"><b>${my || drawing ? (humans().length > 1 ? esc(v.name) + ', te jössz' : 'Te jössz') : esc(v.name)}</b><br>${hint}${my && selected ? `<span class="info">${effectHTML(selected)}</span>` : ''}${(v.aside || []).length ? `<span class="info">Félretéve a következő körödre: ${v.aside.map(id => `<b>${esc(byId[id].name)}</b>`).join(', ')}${v.burn ? '. A húzott lapod a dobópakliba kerül.' : ''}</span>` : ''}</p>`;
   }
 
   /** A pakli (képpel lefelé) és a dobópakli (a legfelső lap képpel felfelé). */
@@ -230,7 +250,7 @@
 
   function pileListHTML() {
     return `<div class="msg pilelist"><h2>Dobópakli: ${s.discard.length} lap</h2>
-      ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni. A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
+      ${s.discard.length ? `<p>Ide kerülnek a lapok, amelyeket senki sem tudott letenni, és a forduló elején a pakli maradéka (ha a lapok száma nem osztható a játékosokéval). A legutóbbi van elöl. Néhány képesség innen vesz vissza lapot.</p>
         <div class="hand">${s.discard.slice().reverse().map(id => cardHTML(id, { big: true, hideBubbles: s.exam })).join('')}</div>` : '<p>Még üres. Ide kerül a lap, ha valaki egyik lapját sem tudja letenni.</p>'}
       <div class="btns"><button class="primary" data-act="pile">Bezár</button></div></div>`;
   }
@@ -285,7 +305,7 @@
     else if (d.x) place(+d.x, +d.y);
     else if (d.choice) {
       const who = s.current, i = +d.choice, o = s.pending.options[i];
-      Engine.choose(s, (s.pending.step === 'move' || s.pending.step === 'exchange') && o ? i : o);
+      Engine.choose(s, ['move', 'exchange', 'shift'].includes(s.pending.step) && o ? i : o);
       if (s.current !== who) revealed = null;
       render(); next();
     } else if (d.act === 'reveal') { revealed = s.current; render(); }

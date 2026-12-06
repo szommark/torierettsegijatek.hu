@@ -37,13 +37,13 @@
       <p>Rakjátok ki a lapokat az asztalra úgy, hogy a szomszédos lapok között valódi történelmi kapcsolat legyen. Az nyer, aki a legtöbb pontot gyűjti.</p>
 
       <h2>Játékosok</h2>
-      <p>${R.minPlayers}–${R.maxPlayers} játékos. Négy vagy több játékossal a legizgalmasabb.</p>
+      <p>${R.minPlayers}–${R.maxPlayers} játékos. Négy játékossal a legizgalmasabb.</p>
 
       <h2>Egy kör</h2>
       <ol>
         <li>Mindenkinek egy lap van a kezében. A köröd elején húzol egy másodikat, és a kettő közül az egyiket kijátszod. A köreid között mindig csak egy lap van a kezedben: ha egy képesség miatt lapot kapsz, azt félreteszed, és a következő köröd elején húzás helyett veszed kézbe.</li>
-        <li>Ha a pakli lapjainak száma nem osztható a játékosok számával, a maradék a forduló elején megnézés nélkül félrekerül, és nem játszik. Így mindenki ugyanannyiszor kerül sorra.</li>
-        <li>A forduló elején ${esc(byId[deck.main] ? byId[deck.main].name : 'a fő lap')} képpel felfelé középen van, ehhez kapcsolódik az első lap. Ez a kezdőképernyőn kikapcsolható: akkor az első lap bárhová kerülhet.</li>
+        <li>Ha a pakli lapjainak száma nem osztható a játékosok számával, a maradék a forduló elején a pakli aljáról a dobópakliba kerül. Így mindenki ugyanannyiszor kerül sorra, és a dobópakliból vevő képességek ezekhez a lapokhoz is hozzáférnek.</li>
+        <li>A forduló elején ${esc(byId[deck.main] ? byId[deck.main].name : 'a fő lap')} képpel felfelé középen van, ehhez kapcsolódik az első lap. A kezdőképernyőn ehelyett választható, hogy a lap osztás után a pakli felső lapjai közé keveredjen (annyi lap közé, ahány játékos van, így valaki az első körben felhúzza), vagy bárhová a pakliba. Ilyenkor az első lap bárhová kerülhet.</li>
         <li>Illeszd egy kint lévő laphoz. Elég, ha egy laphoz illeszkedik: mellette lehetnek olyan lapok is, amelyekhez nem illik, de ezek nem érnek pontot.</li>
         <li>Ha nem illik sehová, de az oldalával azonos kategóriájú lap mellé teheted, leteheted; ilyenkor minden szomszédja azonos kategóriájú legyen. Ilyenkor csak a saját értékét és +${R.sameCat} pontot kapod (akárhány ilyen szomszédja van, a szomszédok értéke nem számít), képessége nincs. Ha egy illeszkedő lap mellett nem illő, azonos kategóriájú lap is van, azért is összesen +${R.sameCat} jár.</li>
         <li>Ha egyik lapod sem tehető le, az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd.</li>

@@ -46,6 +46,7 @@ for (let g = 0; g < N; g++) {
     } else if (e.type === 'reuse' && open) open.power += e.pts;
     else if (e.type === 'move' && open) open.power += e.p.total;
     else if (e.type === 'exchange' && open) open.power += e.pts;
+    else if (e.type === 'fortune' && open) open.power += e.pts;
     else if (e.type === 'discard') { discards++; stats[e.card].discarded++; if (onTable < 6) early++; }
     else if (e.type === 'round') onTable = E.RULES.mainFirst && deck.main ? 1 : 0;
     else if (e.type === 'take') onTable--;

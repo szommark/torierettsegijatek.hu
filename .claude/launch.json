@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "jatek", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.js"], "port": 8123 }
+    { "name": "jatek", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.js"], "port": 8123 },
+    { "name": "jatek-8124", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.js", "8124"], "port": 8124 }
   ]
 }

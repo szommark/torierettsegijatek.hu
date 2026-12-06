@@ -29,8 +29,7 @@ Each side has five places, numbered -2 to 2 (left to right, or top to bottom). E
 | Greek | Τ Athén társadalma | Polisz, Arisztokrácia, Démosz, Demokrácia |
 | Greek | Μ Makedón uralom | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
 | Greek | Ε Görög tudomány | Hérodotosz, Platón, Arisztotelész, Filozófia |
-| Anjou | Társadalom | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros |
-| Anjou | A király és a földesúr jövedelmei | Aranyforint, Regálé, Kapuadó, Kilenced |
+| Anjou | Társadalom és gazdaság (8 cards; any 2×2 block of them scores) | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros, Aranyforint, Regálé, Kapuadó, Kilenced |
 | Hunyadi | Mátyás udvara és kincstára | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz |
 | Hunyadi | Az Oszmán Birodalom | Szultán, Szpáhi, Janicsár, Oszmán Birodalom |
 
@@ -76,9 +75,9 @@ Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nag
 
 ## 2. Rules
 
-1. 2–6 players, chosen on the start screen (4 by default). Everyone holds **one** card. At the start of your turn you draw a second one and play one of the two. Outside your turn you always hold exactly one card: a card you gain from a power (taken back from the discard pile, kept from the top of the deck, won in a duel) is **set aside** face down, and at your next turn you take it into your hand instead of drawing. So a duel target never chooses between two cards.
-2. Each round starts with the deck's main card (Athén, I. Károly, Mátyás) face up in the middle. It is not in the deck. This can be switched off on the start screen (`mainFirst`); then the main card is shuffled in and the first card goes anywhere.
-   **Even deal** (`RULES.evenDeal`): if the deck does not divide by the number of players, the remainder is set aside face down from the bottom at the start of each round and not used (never the main card). Without it the first players in turn order got one extra turn each. Cards in the deck with the main card in the middle: Greek 21, Anjou 25, Hunyadi 24, so 0–4 cards go aside.
+1. 2–4 players, chosen on the start screen (4 by default). Everyone holds **one** card. At the start of your turn you draw a second one and play one of the two. Outside your turn you always hold exactly one card: a card you gain from a power (taken back from the discard pile, kept from the top of the deck, won in a duel) is **set aside** face down, and at your next turn you take it into your hand instead of drawing. So a duel target never chooses between two cards.
+2. Each round starts with the deck's main card (Athén, I. Károly, Mátyás) face up in the middle. It is not in the deck. The start screen offers two other starts: **on top of the deck** (`mainTop`): after the deal the main card is shuffled into the top cards of the deck, as many as there are players, so someone draws it in the first round; or **in the deck** (`mainFirst: false`): it is shuffled in with the rest. In both the first card goes anywhere.
+   **Even deal** (`RULES.evenDeal`): if the deck does not divide by the number of players, the remainder goes from the bottom of the deck onto the discard pile, face up, at the start of each round (never the main card), so the cards that take from the discard pile can reach them. Without it the first players in turn order got one extra turn each. Cards in the deck with the main card in the middle: Greek 21, Anjou 25, Hunyadi 24, so 0–2 cards start the discard pile with 2–4 players.
 3. Attach the card to a card on the table. There are no new groups. It only has to fit **one** touching card; it may also touch cards it does not fit, but those score nothing (`RULES.fitOne`).
 4. If it fits nowhere, but its sides touch only cards of the **same category**, you may still place it. It then scores its own value +1 (once, however many same-category cards it touches; their values do not count), and it has no power and no other bonus. A card that fits by a bubble and also touches a same-category card it does not fit gets the same +1, once.
 5. If none of your cards can be placed, put one of them face up on the **discard pile** (dobópakli). Your turn ends. Some powers take a card back from it.
@@ -90,13 +89,13 @@ Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nag
 | Key pair | +3 for each + and 3 that meet |
 | Quadlet | Only a full circle scores: +5 when the card just played completes all four same-colour quarters at one of its corners. The full circle shows a 5 |
 | Same category | +1 once, if the card touches a same-category card it does not fit (with or without a bubble link elsewhere) |
-| Gazdaság | Doubles the value of the named cards it touches |
+| Gazdaság | Greek and Hunyadi decks: doubles the value of the named cards it touches. The Anjou deck has no doublers: Aranyforint, Kapuadó and Kilenced have no power, Regálé scores +1 for each touching king |
 
 Every power counts only the cards that touch the card just played. The score screen shows the points from powers separately, without the base points. Every power is printed on its card. The decisions are in `kepessegek.md`.
 
 **Duel:** the target shows their card. Strength minus its value: 2 or more = **out**, 1 = **skips**, 0 or less = held off.
 
-**Skip** means the player draws and plays nothing in their next turn. **Out** lasts until the end of the round, and points are kept. When only two players are still in, a knock-out becomes a skip, so the round never stops early. Lost cards go to the bottom of the deck, so every term still reaches the table.
+**Skip** means the player draws in their next turn but puts the drawn card on the discard pile, and plays nothing (this feeds the discard pile for the cards that take from it). Because the skipped card leaves the deck, the round can end one turn earlier for the last players. **Out** lasts until the end of the round, and points are kept. When only two players are still in, a knock-out becomes a skip, so the round never stops early. Lost cards go to the bottom of the deck, so every term still reaches the table.
 
 **Tanuló** mode shows bubbles and possible places. **Vizsga** mode hides both, and a wrong match costs 1 point.
 
@@ -113,34 +112,36 @@ Only the main card of each deck is 0: Athén, I. (Anjou) Károly, I. (Hunyadi) M
 - Nagy Sándor is worth 3, but defends with 0 in a duel.
 - Exam importance does not raise a value. The key pairs already reward the important links.
 - The simulation then moved a card by 1 if it was on the winner's side much more or much less often than its deck's average (by more than 4 percentage points). A value never moves more than 1 away from the link rule, and stays between 1 and 3.
+- Szent Korona-tan's −1 (value 3 → 2) was taken back after the move-or-swap round: at value 3 it was +3 from the median, well inside the line. It is 3 again. The next research (3000 games, the skip draw in place) confirmed it: Szent Korona-tan 35% on the winner's side with the main card in the middle (median 31%), 33% in the deck.
+- **From now on** a value is changed by hand only if the card is at least **10 percentage points** from the deck's median on the winner's side, checked in both game modes (main card in the middle and main card in the deck). The corrections below stay. Latest Anjou check (`docs/anjou-allapot.html`, three start modes): no card is 10 points out in both modes. Only I. Károly with the middle start touches the line (+10.0: Szent Korona-tan takes him back in 52% of its plays), but he is the main card with value 0 already, and he is −2.3 in the deck and +1.5 near the top.
 
 | Deck | −1 (too strong) | +1 (too weak) |
 |---|---|---|
 | Greek | Hellenizmus, Kr. e. 490 | Kleiszthenész, Polisz, Kr. e. V. század |
-| Anjou | perszonálunió, aranyforint, regálé | mezőváros, bandérium, kilenced |
+| Anjou | aranyforint, regálé | mezőváros, bandérium, kilenced |
 | Hunyadi | 1458–90, osztrák tartományok | zsoldos, Várna |
 
 Every value and its reason is in the **Értékek** sheet of `kapcsolatok.xlsx`. The charts, the power types and the balancing suggestions are in `docs/egyensuly.html`.
 
 ### What the simulation shows
 
-Computer players, 3000 games per deck with 4 players. They play greedily, so real students will differ.
+Computer players, 3000 games per deck with 4 players. They play greedily, so real students will differ. The Anjou column is from the latest research (one 8-card quadlet, move-or-swap, skip draw, main card in the middle); the other two decks are from before those changes.
 
 | | Greek | Anjou | Hunyadi |
 |---|---|---|---|
-| Average score (first version) | 34.9 (26.4) | 41.6 (25.5) | 38.2 (24.9) |
-| Lead over second place | 6.8 | 7.9 | 8.4 |
-| Cards played per game | 20.8 | 24.6 | 23.8 |
+| Average score (first version) | 34.9 (26.4) | 44.1 (25.5) | 38.2 (24.9) |
+| Lead over second place | 6.8 | 9.5 | 8.4 |
+| Cards played per game | 20.8 | 23.7 | 23.8 |
 | Of them placed by category | 0.6 | 1.0 | 1.2 |
-| Cards discarded per game (first version) | 0.5 (5.5) | 0.9 (10.5) | 0.4 (8.4) |
-| Strongest cards (share of their plays made by the winner; deck average about 31–34%) | Kr. e. 490 41%, Hellenizmus 39% | 1351 44% (old rule; 34% with the swap power), 1308 37%, Nikápoly 37% | Szekérvár 43%, Oszmán Birodalom 39% |
-| Weakest | Polisz 26% | Képes Krónika, Kilenced, 1301, Mezőváros 27% | 1458–90 28% |
+| Cards discarded per game (first version) | 0.5 (5.5) | 0.7 (10.5) | 0.4 (8.4) |
+| Strongest cards (share of their plays made by the winner; deck average about 31–34%) | Kr. e. 490 41%, Hellenizmus 39% | I. Károly 41% (played only when Szent Korona-tan takes him off the table), 1351 35%, Szent Korona-tan 35% (median 31%) | Szekérvár 43%, Oszmán Birodalom 39% |
+| Weakest | Polisz 26% | 1301 26%, 1396 27%, Kapuadó and Szent Korona 28% | 1458–90 28% |
 
 The same-category bonus is now a flat +1 (`RULES.sameCat`), once per placed card. Before it was +1 for every card of the same-category area, capped at +5 and then +3 (the history below). Without the cap, the large Anjou politika area (12 cards) and Hunyadi hadi area (13 cards) gave +6.7 points on average for a category placement, up to +12. The cap brings category placements down from 5.4 to 3.7 (Anjou) and from 6.3 to 3.9 (Hunyadi) per game, with the same number of discards. "One fitting side is enough" then cut discards from 0.75 to 0.42 (Greek), 2.05 to 0.82 (Anjou) and 0.58 to 0.43 (Hunyadi) per game, and category placements to 0.7, 3.1 and 3.1, because more cards fit by bubbles. Lowering the cap from +5 to +3 then brought category placements down to 0.7, 1.8 and 1.8 and the average score by about 1 point (Anjou 42.6 → 41.7, Hunyadi 39.4 → 38.2), with the same number of discards. Setting gained cards aside changed the scores by less than 0.1 point. The flat +1 then halved category placements in the Anjou deck (1.8 → 1.0) and cut them in the Hunyadi deck (1.8 → 1.2); average scores stayed the same, discards rose slightly (Anjou 0.83 → 0.91). The other suggestions are in `docs/egyensuly.html`.
 
-The earlier power suggestions are applied (extra-card cards skip their next draw, 1456 lost its shield, stronger duels for Bandérium, Fekete sereg and Zsoldos, three cards take a card back from the discard pile). Perszonálunió, 1335 and Visegrád now move one of the 8 quadlet cards (gazdaság, társadalom) anywhere it fits; it scores only a completed quadlet (+5). They sit at 30–31% on the winner's side (see `docs/kepessegek.md`). Changing a value by 1 moves a card's win rate by only 1–3 percentage points.
+The earlier power suggestions are applied (extra-card cards skip their next draw, 1456 lost its shield, stronger duels for Bandérium, Fekete sereg and Zsoldos, three cards take a card back from the discard pile). 1335, 1351 and Visegrád now let the player move any card on the table or swap two; only new key pairs (+3) and newly completed quadlet blocks (+5) score. Perszonálunió takes a card from the discard pile instead, and the next card its player draws is discarded (see `docs/kepessegek.md`). Changing a value by 1 moves a card's win rate by only 1–3 percentage points.
 
-**Turn order** (2000 computer games per deck and player count, win share by seat from the starter). Before the even deal, the starter won more where the deck did not divide: Anjou 3 players 38% (fair 33%), 4 players 29% (25%), 6 players 21% (17%). With it: 36%, 26%, 18%; the per-card win shares stayed in the same range. Ending the game at the end of a full round instead was worse: when a power empties the deck mid-round, the early seats lose their last card, and the last seat won 31–37% with 4–6 players. Two things remain: with 2 players the starter wins 52–54% in every deck, even with an even split, and later seats score a little more per card because the table is fuller.
+**Turn order** with the skip draw (Anjou, 4 players, main card in the middle): the starter wins 25%, before the skip draw 29%; with the main card in the deck 27% (30%); with 3 players 34% (37%, fair 33%), with 2 players 54% (55%). **Earlier** (2000 computer games per deck and player count, win share by seat from the starter). Before the even deal, the starter won more where the deck did not divide: Anjou 3 players 38% (fair 33%), 4 players 29% (25%), 6 players 21% (17%). With it: 36%, 26%, 18%; the per-card win shares stayed in the same range. Ending the game at the end of a full round instead was worse: when a power empties the deck mid-round, the early seats lose their last card, and the last seat won 31–37% with 4–6 players. Two things remain: with 2 players the starter wins 52–54% in every deck, even with an even split, and later seats score a little more per card because the table is fuller.
 
 Tools: `node tools/balance.js anjouk 1500 4` (points per card: average, lowest, highest), `node tools/calibrate.js <folder>` (repeats the calibration), `node tools/report.js <before> <after> [variants]` (writes the report), `--rules '{"catPlace":false}'` on balance.js tries a rule variant, `node tools/ertekek.js` (checks the values against the rule; `--write` writes the Greek values). All general numbers are in `RULES` at the top of `js/engine.js`.
 

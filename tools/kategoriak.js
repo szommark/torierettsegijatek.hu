@@ -20,11 +20,9 @@ const CARDS = {
   anjouk: {
     banderium: 'parbaj', e1396: 'parbaj',
     nikapoly: 'buntetes', e1301: 'buntetes',
-    zsigmond: 'vedekezes', nemesi_jogok: 'vedekezes', vegvar: 'vedekezes', e1335: 'vedekezes',
-    karoly: 'pont', szent_korona: 'pont', korona_tan: 'pont', visegrad: 'pont',
-    aranyforint: 'duplazo', regale: 'duplazo', kapuado: 'duplazo', kilenced: 'duplazo',
-    lajos: 'tempo',
-    perszonalunio: 'kez', kepes_kronika: 'kez', e1308: 'kez', e1351: 'kez', lengyelorszag: 'kez',
+    zsigmond: 'vedekezes', nemesi_jogok: 'vedekezes', vegvar: 'vedekezes',
+    karoly: 'pont', szent_korona: 'pont', lajos: 'pont', regale: 'pont',
+    perszonalunio: 'kez', kepes_kronika: 'kez', e1308: 'kez', e1351: 'kez', lengyelorszag: 'kez', e1335: 'kez', visegrad: 'kez', korona_tan: 'kez',
   },
   hunyadiak: {
     hunyadi_janos: 'parbaj', szpahi: 'parbaj', janicsar: 'parbaj', fekete_sereg: 'parbaj', zsoldos: 'parbaj',

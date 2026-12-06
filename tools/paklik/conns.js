@@ -1,9 +1,14 @@
 // [connector id, thread, name] in the order of the solution rows
-// quads: négyesek (negyedkörök a sarkokban). A társadalom lapjai maguktól négyest alkotnak (T).
+// quads: négyesek (negyedkörök a sarkokban). A társadalom lapjai maguktól négyest alkotnak (T), hacsak a pakli maga nem ad T négyest.
+// Anjouk: a társadalom és a gazdaság 8 lapja egy négyes: bármely 4 közülük 2x2-ben teljes négyes.
 module.exports = {
   anjouk: {
     sol: 'sol_a.json',
-    quads: { P: ['A király és a földesúr jövedelmei', '#0e9db3', ['aranyforint', 'regálé', 'kapuadó', 'kilenced']] },
+    // A két régi négyes (társadalom, a király és a földesúr jövedelmei) közötti új sarokkapcsolatok: van mondatuk, de az értékbe nem számítanak.
+    valueIgnore: [['aranyforint', 'fő- és köznemesség'], ['regálé', 'fő- és köznemesség'], ['kapuadó', 'fő- és köznemesség'], ['aranyforint', 'szabad királyi város'],
+      ['regálé', 'szabad királyi város'], ['kapuadó', 'szabad királyi város'], ['kilenced', 'szabad királyi város'], ['kapuadó', 'bányaváros'], ['kilenced', 'bányaváros'],
+      ['aranyforint', 'mezőváros'], ['regálé', 'mezőváros']],
+    quads: { T: ['Társadalom és gazdaság', '#d79a00', ['fő- és köznemesség', 'szabad királyi város', 'bányaváros', 'mezőváros', 'aranyforint', 'regálé', 'kapuadó', 'kilenced']] },
     threads: { K: ['I. Károly kora', '#1f63c4'], L: ['Nagy Lajos kora', '#2b8a3e'], Z: ['Zsigmond kora', '#b3142c'], S: ['Szent Korona', '#6f3fc4'],
       G: ['Gazdaság', '#e4631c'], B: ['Bandérium', '#d6418f'], T: ['Társadalom', '#d79a00'] },
     rows: [['L1', 'L', 'Nagy Lajos udvara'], ['G1', 'G', 'A király bevételei'], ['K1', 'K', 'A visegrádi királytalálkozó'], ['L2', 'L', 'Az 1351-es törvények'],
