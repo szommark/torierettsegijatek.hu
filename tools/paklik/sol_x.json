@@ -1,0 +1,190 @@
+[
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Medgyessy Péter",
+   "Gyurcsány Ferenc",
+   "Európai Tanács"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "közvetlen demokrácia"
+  ],
+  "B": [
+   "Gyurcsány Ferenc",
+   "1999",
+   "2004",
+   "2012"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "schengeni egyezmény"
+  ],
+  "B": [
+   "Gyurcsány Ferenc",
+   "integráció",
+   "2004"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "Európai Unió",
+   "integráció"
+  ],
+  "B": [
+   "euró",
+   "1957",
+   "1992"
+  ],
+  "plus": [
+   "1992",
+   "integráció"
+  ],
+  "three": [
+   "Európai Unió",
+   "1957"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "Európai Unió",
+   "Európai Unió Tanácsa"
+  ],
+  "B": [
+   "Európai Tanács",
+   "Európai Parlament",
+   "Európai Bizottság",
+   "Brüsszel"
+  ],
+  "plus": [
+   "Európai Unió Tanácsa",
+   "Brüsszel"
+  ],
+  "three": [
+   "Európai Unió",
+   "Európai Tanács",
+   "Európai Parlament"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "Európai Bizottság"
+  ],
+  "B": [
+   "Európai Unió Tanácsa",
+   "1957",
+   "2012",
+   "Brüsszel"
+  ],
+  "plus": [
+   "Brüsszel"
+  ],
+  "three": [
+   "Európai Bizottság"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "1999"
+  ],
+  "B": [
+   "közvetlen demokrácia",
+   "integráció",
+   "Brüsszel"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "2004"
+  ],
+  "B": [
+   "Medgyessy Péter",
+   "Gyurcsány Ferenc",
+   "közvetlen demokrácia",
+   "schengeni egyezmény",
+   "Európai Parlament"
+  ],
+  "plus": [
+   "2004"
+  ],
+  "three": [
+   "Medgyessy Péter"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "Európai Unió",
+   "közvetett demokrácia"
+  ],
+  "B": [
+   "Medgyessy Péter",
+   "Európai Parlament",
+   "2012"
+  ],
+  "plus": [
+   "2012"
+  ],
+  "three": [
+   "közvetett demokrácia"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "Európai Unió",
+   "euró"
+  ],
+  "B": [
+   "integráció",
+   "1992",
+   "2004"
+  ],
+  "plus": [
+   "euró",
+   "2004"
+  ],
+  "three": [
+   "Európai Unió",
+   "1992"
+  ]
+ }
+]

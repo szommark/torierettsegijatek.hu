@@ -1,14 +1,20 @@
 # Töri kártyajáték: plan and design
 
-Three decks are playable:
+Five decks are playable:
 
 | Deck | Cards | Links | Key pairs | Address |
 |---|---|---|---|---|
-| Az ókori Görögország | 22 | 67 | 17 | `index.html?pakli=gorogorszag` |
-| Az Anjouk és Luxemburgi Zsigmond | 26 | 71 | 19 | `index.html?pakli=anjouk` |
-| A Hunyadiak | 25 | 73 | 19 | `index.html?pakli=hunyadiak` |
+| Az ókori Görögország | 22 | 109 | 17 | `index.html?pakli=gorogorszag` |
+| Az Anjouk és Luxemburgi Zsigmond | 26 | 82 | 19 | `index.html?pakli=anjouk` |
+| A Hunyadiak | 25 | 88 | 19 | `index.html?pakli=hunyadiak` |
+| Magyarország a XXI. században | 18 | 46 | 10 | `index.html?pakli=xxiszazad` |
+| A hidegháború | 29 | 87 | 16 | `index.html?pakli=hideghaboru` |
 
-To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`.
+**Magyarország a XXI. században:** the main card is Európai Unió. Its quadlet is „Az unió intézményei” (5 cards: Európai Tanács, Európai Unió Tanácsa, Európai Parlament, Európai Bizottság, Brüsszel). The categories are magyar politika, európai integráció and uniós intézmények. Every card has a Wikimedia Commons picture. The bubbles come from `python tools/paklik/solve.py "XXI. század" sol_x.json 200 "<the 5 quadlet cards, separated by |>"`: the 4th argument names the quadlet, whose cards fit at the corners, so only its key pairs need a bubble. In one thread every connector must use its own place (0, ±1 or ±2), or the cards of two connectors would fit each other (`conns.js`). The card „Közvetett és közvetlen demokrácia” was split into Közvetett demokrácia (Képviselet: the holder of the highest card decides whether the lowest is out or skips) and Közvetlen demokrácia (Népszavazás: everyone votes), so the deck has 18 cards. Simulation (3000 games, 4 players, both start modes): no card is 10 points from the median (30% and 31.5%) on the winner's side in both modes, so no value is corrected. The highest are 1992 (41%, 41%: +11 in the first mode only) and Euró (37%, 36%), the lowest Közvetlen demokrácia (22%, 24%) and Schengeni egyezmény (25%, 25%).
+
+**A hidegháború:** the main card is Hidegháború (13 links). Its quadlet is „Két Németország, két tömb” (6 cards: NATO, Varsói Szerződés, 1949, 1955, NSZK, NDK). The categories are világpolitika, megosztott Európa and dekolonizáció és harmadik világ. Every card has a Wikimedia Commons picture. The bubbles come from `py -I tools/paklik/solve.py "Hidegháború" sol_h.json 200 "<the 6 quadlet cards, separated by |>"` (16 connectors in 7 threads). Three tags drive the powers: kommunista, nyugati and tömb (`docs/kepessegek.md`). Simulation (3000 games, 4 players, both start modes): NATO and Gandhi, the two shields, were over the line, so both became `immune`. After that no card is 10 points from the median (38.8% and 35.9%), and no value is corrected.
+
+To play, open `index.html` in a browser and choose the topic at the top. No install or server is needed. The links and key pairs of the two newer decks are exactly the ones in `kapcsolatok.xlsx`. The link counts include the corner links of the merged quadlets (Greek 42, Anjou 11, Hunyadi 15), which do not count toward the card values.
 
 ## 1. How cards attach: half-bubbles on the sides and corners
 
@@ -22,23 +28,21 @@ Each side has five places, numbered -2 to 2 (left to right, or top to bottom). E
 
 - **Equals** use the same place on all four sides, so every card in the set fits every other one.
 - **Centre and members** (Athén, Nagy Sándor) use mirrored places. A member's half meets the centre's half, but two members' halves slide past each other. So Kr. e. 490 and Kleiszthenész both fit Athén, but not each other.
-- **Quadlets** are sets of four cards with quarter circles of one colour in their corners. Two cards of a quadlet always fit, also corner to corner, and the four together make the full circle, which scores +5. Every quadlet has its own colour:
+- **The quadlet** is a set of cards with quarter circles of one colour in their corners. **Every deck has one quadlet, with more than four cards** (the rule is the same in all three decks). Two cards of the quadlet always fit, at the sides and corner to corner, and any four of them in a 2×2 block make the full circle, which scores +5. One game can have several full blocks:
 
-| Deck | Quadlet | Cards |
-|---|---|---|
-| Greek | Τ Athén társadalma | Polisz, Arisztokrácia, Démosz, Demokrácia |
-| Greek | Μ Makedón uralom | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
-| Greek | Ε Görög tudomány | Hérodotosz, Platón, Arisztotelész, Filozófia |
-| Anjou | Társadalom és gazdaság (8 cards; any 2×2 block of them scores) | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros, Aranyforint, Regálé, Kapuadó, Kilenced |
-| Hunyadi | Mátyás udvara és kincstára | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz |
-| Hunyadi | Az Oszmán Birodalom | Szultán, Szpáhi, Janicsár, Oszmán Birodalom |
+| Deck | Quadlet | Cards | Merged from |
+|---|---|---|---|
+| Greek | Γ A görög világ (12 cards) | Polisz, Arisztokrácia, Démosz, Demokrácia, Nagy Sándor, Falanx, Hellenizmus, Alexandria, Hérodotosz, Platón, Arisztotelész, Filozófia | Athén társadalma, Makedón uralom, Görög tudomány |
+| Anjou | Társadalom és gazdaság (8 cards) | Fő- és köznemesség, Szabad királyi város, Bányaváros, Mezőváros, Aranyforint, Regálé, Kapuadó, Kilenced | Társadalom, A király és a földesúr jövedelmei |
+| Hunyadi | Mátyás állama és az Oszmán Birodalom (8 cards) | Corvina, Kolozsvár, Rendkívüli hadiadó, Füstpénz, Szultán, Szpáhi, Janicsár, Oszmán Birodalom | Mátyás udvara és kincstára, Az Oszmán Birodalom |
+
+Merging made new corner links between the old quadlets: 42 in the Greek deck, 11 in the Anjou deck, 15 in the Hunyadi deck. Each has its own sentence (`tools/paklik/user_links.json`, the Kapcsolatok sheet of `kapcsolatok.xlsx`, and `data/gorogorszag.js` for the Greek deck), but they do not count toward the card values (`valueIgnore`; in the spreadsheet an x in column G of the Kapcsolatok sheet), so no value changed. In the Greek deck this overrides two earlier decisions: Nagy Sándor now fits the 7 other quadlet cards besides his own list, and Filozófia fits Polisz again (it was separated on request).
 
 The Greek connections are below. Those of the other two decks are listed in the **Szabályok** tab.
 
 | Colour | Connection | Place | Cards |
 |---|---|---|---|
 | Α Athén | Athén és ami hozzá tartozik | ±2, mirrored | **Athén** (centre) with: Kleiszthenész, Periklész, Polisz, Arisztokrácia, Démosz, Demokrácia, Népgyűlés, Cserépszavazás, Sztratégosz, Kr. e. 490, Kr. e. 508, Kr. e. V. század, Akropolisz |
-| Τ Társadalom | Athén társadalma | corners | Polisz, Arisztokrácia, Démosz, Demokrácia |
 | Δ Demokrácia | A demokrácia kialakulása | -1 | Kleiszthenész, Démosz, Demokrácia, Népgyűlés, Cserépszavazás |
 | Δ Demokrácia | A demokrácia fénykora | 0 | Periklész, Démosz, Demokrácia, Népgyűlés, Cserépszavazás |
 | Ρ Reformok | Kr. e. 508 reformjai | 1 | Kleiszthenész, Demokrácia, Cserépszavazás, Kr. e. 508 |
@@ -51,12 +55,11 @@ The Greek connections are below. Those of the other two decks are listed in the 
 | Φ Filozófia | Gondolatok az államról | 1 | Platón, Arisztotelész, Polisz |
 | Η Hellenizmus | Nagy Sándor és öröksége | ±2, mirrored | **Nagy Sándor** (centre) with: Arisztotelész, Falanx, Hellenizmus, Alexandria |
 | Η Hellenizmus | Hellenisztikus műveltség | 1 | Filozófia, Hellenizmus, Alexandria |
-| Μ Makedón uralom | Makedón uralom | corners | Nagy Sándor, Falanx, Hellenizmus, Alexandria |
-| Ε Görög tudomány | Görög tudomány | corners | Hérodotosz, Platón, Arisztotelész, Filozófia |
+| Γ A görög világ | A görög világ | corners | Polisz, Arisztokrácia, Démosz, Demokrácia, Nagy Sándor, Falanx, Hellenizmus, Alexandria, Hérodotosz, Platón, Arisztotelész, Filozófia |
 
-This gives 67 valid pairs, each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
+This gives 109 valid pairs (67 before the merge), each with its own Hungarian sentence. Check them in the **Kapcsolatok** tab.
 
-Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nagy Sándor list is used exactly as you gave it.
+Népgyűlés and cserépszavazás are my additions to your Athén list. Your Nagy Sándor list is used as you gave it; since the merge he also fits the other quadlet cards at the corners.
 
 ### Key pairs (+3)
 
@@ -127,6 +130,8 @@ Every value and its reason is in the **Értékek** sheet of `kapcsolatok.xlsx`. 
 
 Computer players, 3000 games per deck with 4 players. They play greedily, so real students will differ. The Anjou column is from the latest research (one 8-card quadlet, move-or-swap, skip draw, main card in the middle); the other two decks are from before those changes.
 
+**Merged quadlets in the Greek and Hunyadi decks** (2000 games each, 4 players, main card in the middle, `node tools/simulate.js`; before → after): Greek average score 29.4 → 38.2, winner 38.4 → 50.0, lead over second place 6.1 → 7.7; Hunyadi average 35.4 → 39.4, winner 49.8 → 54.5, lead 7.4 → 7.9. The quadlet cards got stronger and the other cards a little weaker. Greek: Hérodotosz 39% on the winner's side (median 30%), Nagy Sándor 36%, the old társadalom cards 28–32% (25–26% before); Cserépszavazás 22%, Kr. e. V. század 23%, Népgyűlés 24% (30% before). Hunyadi (median 31.5%): Szultán and Oszmán Birodalom 37%, Zsoldos 27%. No card is 10 points from its deck's median, so no value changed; the check with the main card in the deck is still to do.
+
 | | Greek | Anjou | Hunyadi |
 |---|---|---|---|
 | Average score (first version) | 34.9 (26.4) | 44.5 (25.5) | 38.2 (24.9) |
@@ -183,9 +188,9 @@ Tools: `node tools/balance.js anjouk 1500 4` (points per card: average, lowest, 
 
 ### Pictures
 
-They come from Wikimedia Commons. The textbook pictures (nkp.hu, Történelem 9.) cannot be used: the Oktatási Hivatal does not allow NKP content to be published on any other site, and many of its photos are Shutterstock or Bridgeman pictures licensed to the publisher only. The Greek deck uses free versions of the same subjects where the textbook has them: Periklész in his helmet, the Hérodotosz bust, the Themisztoklész ostraca, a hoplite vase (Falanx), Myron's Discus Thrower (Kr. e. V. század), the School of Athens (Filozófia), Athens reconstructed (Athén) and the Acropolis today. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád, Kolozsvár and 11 Greek pictures are CC BY or CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet.
+They come from Wikimedia Commons. The textbook pictures (nkp.hu, Történelem 9.) cannot be used: the Oktatási Hivatal does not allow NKP content to be published on any other site, and many of its photos are Shutterstock or Bridgeman pictures licensed to the publisher only. The Greek deck uses free versions of the same subjects where the textbook has them: Periklész in his helmet, the Hérodotosz bust, the Themisztoklész ostraca, a hoplite vase (Falanx), Myron's Discus Thrower (Kr. e. V. század), the School of Athens (Filozófia), Athens reconstructed (Athén) and the Acropolis today. Most pictures are in the public domain. Végvár, Kapuadó, 1335, Visegrád, Kolozsvár, 11 Greek pictures, 9 Cold War pictures (Kétpólusú világ, ENSZ, Vasfüggöny, Kitelepítés, 1955, Afganisztán, Berlin, NSZK, Közel-Kelet) and 15 XXI. század pictures (all but Európai Unió, Euró and 1999) are CC BY or CC BY-SA, so **their credits must stay**: they are in the Szabályok tab and on the printed score sheet.
 
-**Card layout.** The picture is on top. The category and value label covers the picture by only a quarter of its height; the name and the power sit centred in the band between the label and the bottom half-bubbles (`.card.pic .body` in `css/style.css`). The picture height is the largest that fits the longest texts at the current letter sizes: 49% on every card (no power is longer than four lines, and a two-line name has at most two lines of power under it), 44% on the table in narrow windows, where the names are larger. Keep new power texts within these limits. To check, open `nyomtatas.html` and look for text running into the bottom bubbles. In narrow windows Szabad királyi város and Sarkalatos nemesi jogok still run to three lines on the table.
+**Card layout.** The picture is on top. The category and value label covers the picture by only a quarter of its height; the name and the power sit centred in the band between the label and the bottom half-bubbles (`.card.pic .body` in `css/style.css`). The picture height is the largest that fits the longest texts at the current letter sizes: 49% on every card (no power is longer than four lines, and a two-line name has at most two lines of power under it), 44% on the table in narrow windows, where the names are larger. Keep new power texts within these limits; on a quadlet card the line „Négyes: … Sarokkal is illik.” counts too. To check, open `nyomtatas.html` and look for text running into the bottom bubbles. In narrow windows Szabad királyi város and Sarkalatos nemesi jogok still run to three lines on the table.
 
 ## 6. Adding the next topic
 

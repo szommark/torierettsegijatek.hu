@@ -79,6 +79,7 @@
 
   const humans = () => s.players.filter(p => !p.bot);
   const cur = () => s.players[s.current];
+  const actor = () => s.players[Engine.actor(s)];                          // aki most dönt (kiesésről más is dönthet)
   const under = () => (s.under || []).length;
   const name = id => esc(s.players[id].name);
 
@@ -108,8 +109,13 @@
     if (e.type === 'extra') return `<p>${fx}még egy lapot játszik ki.</p>`;
     if (e.type === 'pass') return `<p>${fx}mindenki átadta a lapját a következő játékosnak.</p>`;
     if (e.type === 'refresh') return `<p>${fx}mindenki a pakli aljára tette a lapját, és újat húzott.</p>`;
-    if (e.type === 'lowest') return `<p>${fx}${e.shown.map(q => `${name(q.p)}: ${cn(q.card)} (${q.v})`).join(', ')}. ${e.target == null ? 'Holtverseny, senki sem esik ki.'
-      : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}${e.spared ? ` (${cn(e.spared)} nem esik ki, csak kimarad)` : ''}.`}</p>`;
+    if (e.type === 'lowest') {
+      const out = (e.votes || []).filter(q => q.v === 'out').length;
+      const how = e.spared ? ` (${cn(e.spared)} nem esik ki, csak kimarad)` : e.even ? ' (a legnagyobb lapon holtverseny van, ezért csak kimarad)'
+        : e.votes ? ` (szavazás: ${out} a kiesésre, ${e.votes.length - out} a kimaradásra)` : e.by != null ? ` (${name(e.by)} döntése)` : '';
+      return `<p>${fx}${e.shown.map(q => `${name(q.p)}: ${cn(q.card)} (${q.v})`).join(', ')}. ${e.target == null ? 'Holtverseny, senki sem esik ki.'
+        : `<b>${name(e.target)}</b> ${{ out: 'kiesett a fordulóból', skip: 'kimarad a következő köréből', shield: 'pajzsa kivédte' }[e.result]}${how}.`}</p>`;
+    }
     if (e.type === 'top') return `<p>${fx}megnézte a pakli felső lapjait${e.keep ? ', és egyet félretett a következő körére' : ''}.</p>`;
     if (e.type === 'take') return e.aside ? `<p>${fx}${cn(e.took)} lekerült az asztalról, és félretette. A következő körében a húzott lapja a dobópakliba kerül, a király a kezébe.</p>`
       : `<p>${fx}${cn(e.took)} az asztalról a kezébe került${(e.dropped || []).length ? `, ${e.dropped.map(cn).join(', ')} a dobópakliba` : ''}.</p>`;
@@ -237,6 +243,13 @@
       }
       case 'swap': return box(`${name(pd.target)} lapja: cseréltek?`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Csere'], [1, 'Megtartom a sajátomat', true]]));
       case 'look': return box(`${name(pd.target)} lapja`, '', `<div class="hand">${big(pd.seen)}</div>` + btns([[0, 'Rendben']]));
+      case 'decide': case 'vote': {
+        // Kiesés vagy kimaradás: a felfedett lapok nyilvánosak, ezért a döntő játékosnak nem kell egyedül néznie a képernyőt.
+        const shown = pd.ev.shown.map(q => `${name(q.p)}: ${esc(byId[q.card].name)} (${q.v})`).join(', ');
+        const so = pd.step === 'vote' && pd.votes.length ? ` Eddig ${pd.votes.filter(q => q.v === 'out').length} szavazat a kiesésre, ${pd.votes.filter(q => q.v === 'skip').length} a kimaradásra.` : '';
+        return box(`${fx.name}: ${name(pd.who)} ${pd.step === 'vote' ? 'szavaz' : 'dönt'}`, `${shown}.</p><p>${name(pd.target)} lapja a legkisebb. Essen ki a fordulóból, vagy csak a következő köréből maradjon ki?${so}`,
+          btns([[0, 'Essen ki'], [1, 'Csak maradjon ki', true]]));
+      }
     }
   }
 
@@ -249,7 +262,8 @@
         <div class="btns">${s.phase === 'over' ? '<button class="primary" data-act="again">Új játék</button>' : '<button class="primary" data-act="round">Következő forduló</button>'}
         <button data-act="essay">Esszé ebből az asztalból</button></div></div>`;
     }
-    if (s.phase === 'choose' && !c.bot) return chooseHTML();
+    if (s.phase === 'choose' && !actor().bot) return chooseHTML();
+    if (s.phase === 'choose' && actor() !== c) return `<div class="msg"><h2>${esc(actor().name)} ${s.pending.step === 'vote' ? 'szavaz' : 'dönt'}…</h2></div>`;
     const v = viewer();
     if (!v && !c.bot) return `<div class="msg"><h2>${esc(c.name)} következik</h2><p>Add át a gépet, hogy más ne lássa a lapokat.</p><div class="btns"><button class="primary" data-act="reveal">Mutasd a lapjaimat</button></div></div>`;
     if (!v) return `<div class="msg"><h2>${esc(c.name)} gondolkodik…</h2></div>`;
@@ -307,7 +321,7 @@
   // ---------- Vezérlés ----------
   function next() {
     clearTimeout(timer);
-    if (!s || s.phase === 'over' || s.phase === 'roundover' || !cur().bot) return;
+    if (!s || s.phase === 'over' || s.phase === 'roundover' || !(s.phase === 'choose' ? actor() : cur()).bot) return;
     timer = setTimeout(() => {
       if (s.phase === 'choose') Engine.choose(s, Engine.botChoose(s));
       else { const m = Engine.botMove(s); Engine.play(s, m.cardId, m.x, m.y); }

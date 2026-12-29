@@ -4,7 +4,7 @@
 // node tools/ertekek.js --write -> a görög pakliba beírja (a másik kettőt a tools/paklik/gen.js írja)
 const fs = require('fs'), path = require('path');
 const E = require('../js/engine.js');
-const MAIN = { gorogorszag: 'athen', anjouk: 'karoly', hunyadiak: 'matyas' };
+const MAIN = { gorogorszag: 'athen', anjouk: 'karoly', hunyadiak: 'matyas', xxiszazad: 'eu', hideghaboru: 'hideghaboru' };
 const FIX = { gorogorszag: require('./paklik/gorog_fix.json'), ...require('./paklik/fix.json') };
 // valueIgnore: ezek a párok illenek, de az értékbe nem számítanak (Anjouk: a közös négyes új sarokkapcsolatai).
 const ignored = (deck, a, b) => (deck.valueIgnore || []).some(p => p.includes(a.id) && p.includes(b.id));

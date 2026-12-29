@@ -491,6 +491,19 @@
         const spare = c => (fx.spare || []).includes(c);
         if (shown.length > 1 && low.length === 1) {
           const t = s.players[low[0].p]; ev.target = t.id;
+          // decide: kiesés vagy kimaradás egy játékos döntése. 'top' (közvetett demokrácia): a legnagyobb lap gazdája dönt,
+          // ha a legnagyobb lapon holtverseny van, csak kimarad; 'vote' (közvetlen demokrácia): a fordulóban maradt játékosok
+          // szavaznak, szavazategyenlőségnél csak kimarad. Pajzsnál vagy két játékosnál nincs mit eldönteni.
+          if (fx.decide && !t.shield && active(s).length > 2) {
+            if (fx.decide === 'top') {
+              const max = Math.max(...shown.map(q => q.v)), top = shown.filter(q => q.v === max);
+              if (top.length === 1) return ask(s, 'decide', ['out', 'skip'], { target: t.id, who: top[0].p, ev });
+              t.skip = true; ev.result = 'skip'; ev.even = true;
+              note('lowest', ev); return done();
+            }
+            const n = s.players.length, voters = active(s).map(q => q.id).sort((a, b) => (a - s.current + n) % n - (b - s.current + n) % n);
+            return ask(s, 'vote', ['out', 'skip'], { target: t.id, who: voters[0], voters, votes: [], ev });
+          }
           hit(s, t, ev, () => (spare(low[0].card) ? (t.skip = true, ev.result = 'skip', ev.spared = low[0].card) : knock(s, t, ev)));
         }
         note('lowest', ev); return done();
@@ -673,6 +686,20 @@
     if (['move', 'exchange', 'shift'].includes(pd.step) ? !(v === null || pd.options[v]) : !pd.options.includes(v)) throw new Error('Érvénytelen választás.');
     const ev = { player: me.id, card: pd.card, effect: pd.effect };
     const done = () => { s.pending = null; endTurn(s); };
+
+    // Kiesés vagy kimaradás: nem a soron lévő, hanem a pd.who játékos dönt, illetve szavaz.
+    if (pd.step === 'decide' || pd.step === 'vote') {
+      const t = s.players[pd.target], e = { ...pd.ev };
+      if (pd.step === 'vote') {
+        const votes = [...pd.votes, { p: pd.who, v }];
+        if (votes.length < pd.voters.length) return ask(s, 'vote', pd.options, { votes, who: pd.voters[votes.length] });
+        const out = votes.filter(q => q.v === 'out').length;
+        e.votes = votes; v = out > votes.length - out ? 'out' : 'skip';
+      } else e.by = pd.who;
+      if (v === 'out') knock(s, t, e); else { t.skip = true; e.result = 'skip'; }
+      s.log.push({ type: 'lowest', ...ev, ...e });
+      return done();
+    }
 
     if (pd.step === 'hire') {
       me.score -= v * RULES.hirePrice;
@@ -877,7 +904,10 @@
     return top;
   }
 
-  /** A gépi játékos döntése: a choose() második paramétere. */
+  /** Ki dönt most: a soron lévő játékos, kivéve ha a függő döntés másé (pending.who: kiesés vagy kimaradás). */
+  const actor = s => (s.phase === 'choose' && s.pending && s.pending.who != null ? s.pending.who : s.current);
+
+  /** A gépi játékos döntése: a choose() második paramétere. A döntő játékos az actor(s). */
   function botChoose(s) {
     const pd = s.pending, me = s.players[s.current], fx = s.deck.effects[pd.effect], val = id => s.byId[id].value;
     switch (pd.step) {
@@ -894,12 +924,13 @@
       case 'move': return pd.options[0] && pd.options[0].p.total > 0 ? 0 : null;   // pont nélkül nem mozdít
       case 'exchange': return pd.options[0] && pd.options[0].pts > 0 ? 0 : null;
       case 'shift': return pd.options[0] && pd.options[0].pts > 0 ? 0 : null;   // pont nélkül nem mozdít
+      case 'decide': case 'vote': return pd.who === pd.target ? 'skip' : 'out';   // egy ellenféllel kevesebb a fordulóban
       default: return true;
     }
   }
 
   const api = { RULES, slotOn, match, linkText, createGame, startRound, drawCard, connected, check, preview, legalMoves, group, cornerLevel, catArea, quadOf,
-    play, choose, botMove, botChoose, powerOf, is, key, scoreLayout };
+    play, choose, actor, botMove, botChoose, powerOf, is, key, scoreLayout };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

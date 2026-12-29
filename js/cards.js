@@ -1,7 +1,7 @@
 /* Közös rajzoló: ikonok, buborékok, kártyák, illesztések. */
 (function () {
   // A pakli a címsorból jön: ?pakli=anjouk
-  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak'];
+  const ORDER = ['gorogorszag', 'anjouk', 'hunyadiak', 'xxiszazad', 'hideghaboru'];
   const wanted = new URLSearchParams(location.search).get('pakli');
   const deck = window.DECKS[ORDER.includes(wanted) ? wanted : ORDER[0]];
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c]));
@@ -19,7 +19,15 @@
     'helyszín': '<path fill-rule="evenodd" d="M12 1.800c4.200 0 7.400 3.200 7.400 7.300 0 5-5.200 10-7.400 13.100C9.800 19.100 4.600 14.100 4.600 9.100c0-4.100 3.200-7.300 7.400-7.300zm0 4.400a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
     'gazdaság': '<path d="M12 3c5 0 9 1.600 9 3.600S17 10.200 12 10.200 3 8.600 3 6.600 7 3 12 3zM3 9.400c1.600 1.500 5 2.400 9 2.400s7.400-.9 9-2.400v2.800c0 2-4 3.600-9 3.600s-9-1.600-9-3.600zM3 15c1.600 1.500 5 2.400 9 2.400s7.400-.9 9-2.400v2.600c0 2-4 3.600-9 3.600s-9-1.600-9-3.600z"/>'
   };
-  const icon = cat => `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
+  // XXI. század: a magyar politika a politika jele, az uniós intézmények az oszlopos épület, az integráció két összefonódó gyűrű.
+  ICONS['magyar politika'] = ICONS['politika'];
+  ICONS['uniós intézmények'] = ICONS['kultúra'];
+  ICONS['európai integráció'] = '<path fill-rule="evenodd" d="M8.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/><path fill-rule="evenodd" d="M15.500 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2.400a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200z"/>';
+  // Hidegháború: a világpolitika földgömb, a megosztott Európa fal, a dekolonizáció elszakadt lánc.
+  ICONS['világpolitika'] = '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.200 2.300C8.600 6.500 7.700 9 7.600 11h3.200zm2.400 0V11h3.200c-.1-2-1-4.500-3.200-6.700zM4.300 11h1.900c.1-2 .7-4.200 1.800-6a8 8 0 0 0-3.700 6zm13.500 0h1.900a8 8 0 0 0-3.700-6c1.100 1.800 1.700 4 1.800 6zM4.300 13a8 8 0 0 0 3.700 6c-1.100-1.800-1.700-4-1.800-6zm3.300 0c.1 2 1 4.500 3.200 6.700V13zm5.600 0v6.700c2.200-2.200 3.100-4.700 3.200-6.700zm4.600 0c-.1 2-.7 4.200-1.800 6a8 8 0 0 0 3.700-6z"/>';
+  ICONS['megosztott Európa'] = '<path d="M2 4h9v4.500H2zm11 0h9v4.500h-9zM2 10.500h4V15H2zm6 0h8V15H8zm10 0h4V15h-4zM2 17h9v4.500H2zm11 0h9v4.500h-9z"/>';
+  ICONS['dekolonizáció és harmadik világ'] = '<path d="M3.500 12.500 7.700 8.300a3.300 3.300 0 0 1 4.700 0l.7.7-1.600 1.600-.7-.7a1 1 0 0 0-1.400 0L5.100 14.100a1 1 0 0 0 0 1.400l.4.4a1 1 0 0 0 1.400 0l1.300-1.300 1.600 1.600-1.300 1.300a3.300 3.300 0 0 1-4.700 0l-.4-.4a3.300 3.300 0 0 1 0-4.700zm17 -1 -4.200 4.200a3.300 3.300 0 0 1-4.700 0l-.7-.7 1.600-1.600.7.7a1 1 0 0 0 1.400 0l4.300-4.200a1 1 0 0 0 0-1.400l-.4-.4a1 1 0 0 0-1.400 0l-1.300 1.300-1.600-1.600 1.300-1.300a3.300 3.300 0 0 1 4.700 0l.4.4a3.300 3.300 0 0 1 0 4.700zM11 1.500h2v3.200h-2zm0 17.800h2v3.200h-2z"/>';
+  const icon = cat =>`<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[cat] || ''}</svg>`;
 
   // ---- Buborékok: félkörök az oldalakon, negyedkörök a sarkokban ----
   // Minden méret a lap oldalának százaléka, így képernyőn és papíron is ugyanott van.
@@ -71,7 +79,7 @@
     const c = byId[id], fx = c.effect && deck.effects[c.effect];
     const quad = Engine.quadOf(c);
     return [
-      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> Lapjai sarokkal is illenek.`,
+      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> Sarokkal is illik.`,
       fx && `<b>${fx.name}.</b> ${fxText(fx)}`,
       !quad && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
     ].filter(Boolean).join(' ');
@@ -131,8 +139,13 @@
   const has = f => deck.cards.some(f);
   /** A pakli négyesei: szál -> lapok. */
   const quads = Object.entries(deck.threads).map(([k, th]) => ({ th, cards: deck.cards.filter(c => Engine.quadOf(c) === k) })).filter(q => q.cards.length);
-  const quadList = () => quads.map(q => `<span class="sw" style="background:${q.th.color}">${q.th.letter}</span><b>${esc(q.th.name)}:</b> ${q.cards.map(c => esc(c.name)).join(', ')}`).join('<br>');
+  const quadList = () => quads.map(q => `<span class="sw" style="background:${q.th.color}">${q.th.letter}</span><b>${esc(q.th.name)} (${q.cards.length} lap):</b> ${q.cards.map(c => esc(c.name)).join(', ')}`).join('<br>');
   const fxKinds = new Set(Object.values(deck.effects).map(f => f.kind));
+  /** A véletlen húzás a dobópakliból (Hadjáratok), ha van ilyen képesség a pakliban: csak ez éri el a képpel lefelé fekvő maradékot. */
+  const fortune = Object.values(deck.effects).find(f => f.kind === 'fortune');
+  const underText = () => fortune
+    ? `Ezeket a lapokat a dobópakliból választó képességek nem látják, csak a véletlen húzás (${esc(fortune.name)}) érheti el őket.`
+    : 'Ezeket a lapokat senki sem nézheti meg, és a dobópakliból választó képességek sem látják.';
 
   /** A pontozás sorai; csak azok, amelyek ebben a pakliban előfordulnak. */
   const scoringRows = () => {
@@ -141,7 +154,7 @@
       ['Minden lap', 'A lap saját értéke, és azoknak a lapoknak az értéke, amelyekhez közvetlenül hozzáér.'],
       ['Azonos kategória', `Ha a lap egyik kint lévőhöz sem illik, de az oldalával egy ugyanolyan kategóriájú lap mellé teheted, leteheted. Ilyenkor a saját értékét és +${R.sameCat} pontot kapod, akárhány ilyen lap mellé kerül; a szomszédok értéke nem számít. Képessége és más bónusza ilyenkor nincs. Ha a lap illeszkedik egy másikhoz, és mellette nem illő, azonos kategóriájú lap is van, azért is összesen +${R.sameCat} pont jár.`],
       ['Kiemelt pár', `+${R.pairBonus} pont, ha egy <b>+</b> és egy <b>3</b> jelű félkör áll össze teljes körré. Mindegy, melyik lap került le előbb.`],
-      quads.length && ['Négyesek', `A négyes lapjainak sarkaiban azonos színű negyedkörök vannak: ezek a lapok egymáshoz sarokkal is illeszkednek. Csak a teljes négyes ér pontot: ha a most letett lap egyik sarkában mind a négy negyed összeáll, +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös.<br>${quadList()}`],
+      quads.length && ['Négyes', `A négyes lapjainak sarkaiban azonos színű negyedkörök vannak: ezek a lapok egymáshoz oldallal és sarokkal is illeszkednek. A négyesnek több mint négy lapja van, és bármely négy lapja kiadja a teljes négyest. Csak a teljes négyes ér pontot: ha a most letett lap egyik sarkában a négyes négy lapja 2×2-es blokkban összeér, vagyis mind a négy negyed összeáll, +${b[4]} pont; ekkor olvasható a kör közepén az ${b[4]}-ös. Egy partiban több teljes négyes is összeállhat.<br>${quadList()}`],
       has(c => (deck.effects[c.effect] || {}).bonus?.some(x => x.double)) && [`${icon('gazdaság')} Kétszeres érték`, 'Lerakáskor a lapon megnevezett érintett lapok értéke még egyszer számít.']
     ].filter(Boolean).map(([a, t]) => `<tr><th>${a}</th><td>${t}</td></tr>`).join('');
   };
@@ -156,7 +169,7 @@
     ['Érintett lap', `Amelyhez a lap az oldalával hozzáér, és illik hozzá, vagy a négyesének egy lapja, amelyhez a sarkával ér. Csak az érintett lapok számítanak a pontozásban. A lap olyan lap mellé is kerülhet, amelyhez nem illik, ha legalább egy másikhoz illeszkedik; a nem illő szomszéd értéke nem számít (ha azonos kategóriájú, összesen +${Engine.RULES.sameCat} pont jár).`],
     fxKinds.has('move') && ['Áthelyezés', 'Egy kint lévő lapot új helyre teszel, ahol legalább egy laphoz illik. Hogy mennyi pont jár érte, a lap szövege mondja meg; a mozgatott lap képessége nem lép életbe. Az asztal nem eshet két részre.'],
     fxKinds.has('exchange') && ['Helycsere', 'Két kint lévő lap helyet cserél. Mindkettőnek illenie kell az új helyén legalább egy laphoz. Pont csak az így újonnan összeálló teljes négyesért jár.'],
-    ['Dobópakli', 'Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd. Ha a lapok száma nem osztható a játékosokéval, a pakli maradéka a forduló elején képpel lefelé a dobópakli alá kerül; ezeket a lapokat csak a véletlen húzás érheti el.'],
+    ['Dobópakli', `Ha egyik lapod sem tehető le (sem illeszkedéssel, sem azonos kategória mellé), az egyiket képpel felfelé a dobópakliba teszed, és véget ér a köröd. Ha a lapok száma nem osztható a játékosokéval, a pakli maradéka a forduló elején képpel lefelé a dobópakli alá kerül. ${underText()}`],
     (fxKinds.has('salvage') || Object.values(deck.effects).some(f => f.keep || f.steal)) && ['Félreteszed', 'Képpel lefelé magad elé teszed. A következő köröd elején húzás helyett ezt veszed kézbe. Így a köreid között mindig csak egy lap van a kezedben, a párbajban is azt kell felfedned.'],
     Object.values(deck.effects).some(f => f.nodraw) && ['Nem húzol', 'A következő köröd elején nem húzol, a kezedben lévő egy lapot játszod ki.']
   ].filter(Boolean);
@@ -183,5 +196,5 @@
   });
   for (const ev of ['mousedown', 'dragstart', 'scroll']) document.addEventListener(ev, hidePeek, true);
 
-  window.UI = { deck, byId, esc, icon, joined, fitDemo, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect, creditsHTML, scoringRows, termsHTML, quadList };
+  window.UI = { deck, byId, esc, icon, joined, fitDemo, effectHTML, fxText, cardHTML, seams, pairSeams, deckSelect, creditsHTML, scoringRows, termsHTML, quadList, underText };
 })();

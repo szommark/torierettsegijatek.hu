@@ -1,0 +1,288 @@
+[
+ {
+  "kind": "clique",
+  "slot": -2,
+  "flip": 0,
+  "A": [
+   "hidegháború",
+   "Harry S. Truman",
+   "kétpólusú világ",
+   "vasfüggöny",
+   "1947"
+  ],
+  "B": [],
+  "plus": [
+   "hidegháború",
+   "Harry S. Truman"
+  ],
+  "three": [
+   "1947"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": -2,
+  "flip": 0,
+  "A": [
+   "szuperhatalom",
+   "Észak- és Dél-Korea",
+   "Vietnam",
+   "Afganisztán",
+   "Kuba"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "hidegháború",
+   "kétpólusú világ",
+   "szuperhatalom"
+  ],
+  "B": [],
+  "plus": [
+   "kétpólusú világ"
+  ],
+  "three": [
+   "hidegháború"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Nyikita Sz. Hruscsov",
+   "Varsói Szerződés",
+   "1955"
+  ],
+  "B": [],
+  "plus": [
+   "Varsói Szerződés"
+  ],
+  "three": [
+   "1955"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Kliment J. Vorosilov",
+   "1945",
+   "1947"
+  ],
+  "B": [],
+  "plus": [
+   "Kliment J. Vorosilov"
+  ],
+  "three": [
+   "1945"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "Mahatma Gandhi",
+   "Mao Ce-tung",
+   "Vietnam"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 0,
+  "flip": 0,
+  "A": [
+   "ENSZ",
+   "1948",
+   "Közel-Kelet",
+   "Izrael"
+  ],
+  "B": [],
+  "plus": [
+   "1948"
+  ],
+  "three": [
+   "Izrael"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "Harry S. Truman",
+   "szuperhatalom",
+   "ENSZ",
+   "1945"
+  ],
+  "B": [],
+  "plus": [
+   "1945"
+  ],
+  "three": [
+   "ENSZ"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "Nyikita Sz. Hruscsov",
+   "John F. Kennedy",
+   "Kuba"
+  ],
+  "B": [],
+  "plus": [
+   "Nyikita Sz. Hruscsov",
+   "John F. Kennedy"
+  ],
+  "three": [
+   "Kuba"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "Mahatma Gandhi",
+   "1947",
+   "1948"
+  ],
+  "B": [],
+  "plus": [
+   "Mahatma Gandhi"
+  ],
+  "three": [
+   "1947"
+  ]
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "Mao Ce-tung",
+   "Észak- és Dél-Korea",
+   "Vietnam"
+  ],
+  "B": [],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "clique",
+  "slot": 2,
+  "flip": 0,
+  "A": [
+   "vasfüggöny",
+   "berlini fal",
+   "NDK"
+  ],
+  "B": [],
+  "plus": [
+   "NDK"
+  ],
+  "three": [
+   "berlini fal"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "hidegháború"
+  ],
+  "B": [
+   "Nyikita Sz. Hruscsov",
+   "szuperhatalom",
+   "NATO",
+   "Varsói Szerződés",
+   "vasfüggöny",
+   "berlini fal",
+   "Észak- és Dél-Korea",
+   "Vietnam",
+   "Afganisztán",
+   "Kuba"
+  ],
+  "plus": [
+   "hidegháború"
+  ],
+  "three": [
+   "vasfüggöny"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "kitelepítés"
+  ],
+  "B": [
+   "Kliment J. Vorosilov",
+   "1945",
+   "1947",
+   "NSZK"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "1949"
+  ],
+  "B": [
+   "Mao Ce-tung",
+   "NATO",
+   "Varsói Szerződés"
+  ],
+  "plus": [
+   "1949"
+  ],
+  "three": [
+   "NATO",
+   "Mao Ce-tung"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": 1,
+  "A": [
+   "Berlin"
+  ],
+  "B": [
+   "Nyikita Sz. Hruscsov",
+   "John F. Kennedy",
+   "berlini fal",
+   "1945",
+   "1948",
+   "NSZK",
+   "NDK"
+  ],
+  "plus": [
+   "Berlin"
+  ],
+  "three": [
+   "1948",
+   "berlini fal"
+  ]
+ }
+]
