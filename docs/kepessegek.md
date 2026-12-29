@@ -145,14 +145,15 @@ Mix: 9 duels, 5 punishments without a duel, 3 defences, 6 hand-and-deck powers, 
 
 ## Hungary in the 21st century (Magyarország a XXI. században, playable)
 
-The deck is in the game (`data/xxiszazad.js`, `index.html?pakli=xxiszazad`). Its links, values and powers are in `docs/kapcsolatok.xlsx` (sheet XXI. század, and Értékek rows 114–130); the card texts and powers are in `tools/paklik/content.js`. Every power uses a kind the engine already has. The powers name the three categories: magyar politika, európai integráció, uniós intézmények. The quadlet is „Az unió intézményei” (Európai Tanács, Európai Unió Tanácsa, Európai Parlament, Európai Bizottság, Brüsszel).
+The deck is in the game (`data/xxiszazad.js`, `index.html?pakli=xxiszazad`). Its links, values and powers are in `docs/kapcsolatok.xlsx` (sheet XXI. század, and Értékek rows 114–131); the card texts and powers are in `tools/paklik/content.js`. Every power uses a kind the engine already has; Képviselet and Népszavazás add `decide` to `lowest`, because there a player, not the card, decides between out and skip. The powers name the three categories: magyar politika, európai integráció, uniós intézmények. The quadlet is „Az unió intézményei” (Európai Tanács, Európai Unió Tanácsa, Európai Parlament, Európai Bizottság, Brüsszel).
 
 | Card | Value | Power | Engine |
 |---|---|---|---|
 | Európai Unió (main) | 0 | Közösségi jog: +2 for every touching uniós intézmények card | `bonus` n 2 |
-| Medgyessy Péter | 3 | Száznapos program: draw and play another card at once; no draw at your next turn | `extra` `nodraw` |
+| Medgyessy Péter | 2 | Száznapos program: draw and play another card at once; no draw at your next turn | `extra` `nodraw` |
 | Gyurcsány Ferenc | 2 | Őszödi beszéd: look at an opponent's card and swap it with yours if you want | `lookswap` |
-| közvetett és közvetlen demokrácia | 2 | Népszavazás: everyone shows their card, the lowest is out; if it is the Európai Unió, its holder only skips | `lowest`, `spare` eu |
+| közvetett demokrácia | 3 | Képviselet: everyone shows their card; the holder of the highest card decides whether the holder of the lowest is out or only skips. If two or more share the highest card, the lowest only skips; if two or more share the lowest, nothing happens | `lowest` `decide` top |
+| közvetlen demokrácia | 3 | Népszavazás: everyone shows their card; every player still in the round votes whether the holder of the lowest is out or only skips. A tied vote means only a skip; if two or more share the lowest, nothing happens | `lowest` `decide` vote |
 | integráció | 2 | Közeledés: move a card on the table next to it if it fits, and score that card again | `move` |
 | euró | 3 | Közös pénz: doubles the touching európai integráció cards | `bonus` double |
 | schengeni egyezmény | 3 | Szabad mozgás: swap your remaining card with the target's | `swap` |
@@ -167,4 +168,4 @@ The deck is in the game (`data/xxiszazad.js`, `index.html?pakli=xxiszazad`). Its
 | 2012 | 3 | Alaptörvény: no effect can hit you until the start of your next turn | `immune` |
 | Brüsszel | 2 | Székhely: move or swap (like 1335) | `shift` |
 
-Mix: 1 duel, 2 punishments without a duel, 2 defences, 5 hand-and-deck powers, 1 move, 1 move-or-swap, 2 extra-step powers, 2 points, 1 doubler. A quieter deck than the others, as fits the period. Simulation (3000 games, 4 players, both start modes): no card is 10 points from the median (about 30%) on the winner's side in both modes, so no value is corrected. Strongest: 1992 (38% and 40%) and Euró (39% and 35%); weakest: Közvetett és közvetlen demokrácia (21% and 24%) and Schengeni egyezmény (23%).
+Mix: 1 duel, 3 punishments without a duel, 2 defences, 5 hand-and-deck powers, 1 move, 1 move-or-swap, 2 extra-step powers, 2 points, 1 doubler. A quieter deck than the others, as fits the period. The two democracy cards were one card („Közvetett és közvetlen demokrácia”, Népszavazás with `spare` eu) until they were split; the Európai Unió rule went with it, so the holder of the main card (value 0) can now be put out too. In the game the decision is asked only if the lowest card's holder has no shield and at least 3 players are still in the round (with 2 a player only skips anyway). The decider may be someone other than the player whose turn it is (`pending.who`, `Engine.actor`); the screen names who decides or votes, because the shown cards are public. A computer player decides or votes for out, except on itself. Simulation (3000 games, 4 players, both start modes): no card is 10 points from the median (30% and 31.5%) on the winner's side in both modes, so no value is corrected. Strongest: 1992 (41% and 41%, +11 in the first mode only) and Euró (37% and 36%); weakest: Közvetlen demokrácia (22% and 24%) and Schengeni egyezmény (25%). Közvetett demokrácia is 27% and 28%.

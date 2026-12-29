@@ -79,7 +79,7 @@
     const c = byId[id], fx = c.effect && deck.effects[c.effect];
     const quad = Engine.quadOf(c);
     return [
-      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> Lapjai sarokkal is illenek.`,
+      quad && `<b>Négyes: ${esc(deck.threads[quad].name)}.</b> Sarokkal is illik.`,
       fx && `<b>${fx.name}.</b> ${fxText(fx)}`,
       !quad && !fx && 'Nincs külön képessége, de lapokat köthet össze.'
     ].filter(Boolean).join(' ');

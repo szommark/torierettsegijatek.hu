@@ -167,9 +167,12 @@ const C = {
     ['eu', 'Európai Unió', 'Európai Unió', 'fogalom', '', 'kozossegi_jog',
       'Az Európai Unió európai államok gazdasági és politikai közössége, amelyet az 1992-es maastrichti szerződés hozott létre.',
       'Az unió alapja a közös piac: az áruk, a szolgáltatások, a tőke és a személyek szabad mozgása.'],
-    ['demokracia', 'közvetett és közvetlen demokrácia', 'Közvetett és közvetlen demokrácia', 'fogalom', '', 'nepszavazas',
-      'A közvetett demokráciában a nép választott képviselői útján, a közvetlen demokráciában maga dönt, például népszavazáson.',
-      'Magyarországon az Országgyűlés a közvetett demokrácia, a népszavazás a közvetlen demokrácia legfontosabb eszköze.'],
+    ['kozvetett', 'közvetett demokrácia', 'Közvetett demokrácia', 'fogalom', '', 'kepviselet',
+      'A közvetett demokráciában a nép választott képviselői útján gyakorolja a hatalmat.',
+      'Magyarországon a közvetett demokrácia legfontosabb intézménye a négyévente választott Országgyűlés.'],
+    ['kozvetlen', 'közvetlen demokrácia', 'Közvetlen demokrácia', 'fogalom', '', 'nepszavazas',
+      'A közvetlen demokráciában a nép maga dönt, például népszavazáson.',
+      'Magyarországon a közvetlen demokrácia legfontosabb eszköze az országos népszavazás.'],
     ['integracio', 'integráció', 'Integráció', 'fogalom', '', 'kozeledes',
       'Az integráció államok gazdasági és politikai egységesülése.',
       'Az európai integráció a II. világháború után kezdődött, hogy a közös gazdasági érdekek megakadályozzák az újabb háborút.'],
@@ -263,7 +266,8 @@ const F = {
     szaznapos: { name: 'Száznapos program', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
     oszod: { name: 'Őszödi beszéd', text: 'Nézd meg egy ellenfél lapját, és ha akarod, cseréld el a tiéddel.', kind: 'lookswap' },
     kozossegi_jog: { name: 'Közösségi jog', text: '+2 pont minden érintett uniós intézmény lapért.', bonus: [{ n: 2, of: ['uniós intézmények'], where: 'touch' }] },
-    nepszavazas: { name: 'Népszavazás', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik; ha ez az Európai Unió, csak kimarad. Holtversenynél senki.', kind: 'lowest', spare: ['eu'] },
+    kepviselet: { name: 'Képviselet', text: 'Mindenki felfedi a lapját. Akié a legkisebb, kiesik vagy kimarad: akié a legnagyobb, dönt (döntetlennél csak kimarad). Holtversenynél senki.', kind: 'lowest', decide: 'top' },
+    nepszavazas: { name: 'Népszavazás', text: 'Mindenki felfedi a lapját. Akié a legkisebb, kiesik vagy kimarad: mindenki szavaz (döntetlennél csak kimarad). Holtversenynél senki.', kind: 'lowest', decide: 'vote' },
     kozeledes: { name: 'Közeledés', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.', kind: 'move' },
     kozos_penz: { name: 'Közös pénz', text: 'Kétszer számít az érintett európai integráció lapok értéke.', bonus: [{ double: ['európai integráció'] }] },
     szabad_mozgas: { name: 'Szabad mozgás', text: 'Kicseréled a kezedben maradt lapot a célpont lapjával.', kind: 'swap' },
@@ -276,7 +280,7 @@ const F = {
     kollektiv: { name: 'Kollektív védelem', text: 'Pajzs: kivédi a következő ellened irányuló hatást, és a támadó kimarad egy körből.', kind: 'shield', counter: true },
     csatlakozas: { name: 'Csatlakozás', text: 'Tegyél félre egy lapot a dobópakliból.', kind: 'salvage' },
     alaptorveny: { name: 'Alaptörvény', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
-    szekhely: { name: 'Székhely', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.', kind: 'shift' }
+    szekhely: { name: 'Székhely', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és négyes ér pontot.', kind: 'shift' }
   }
 };
 const ESSAYS = {
@@ -307,11 +311,11 @@ const ESSAYS = {
       keys: ['e1957', 'integracio', 'euro', 'e1992', 'eu', 'schengen', 'e2004', 'brusszel'],
       sample: [['e1957', 'integracio', 'euro', 'e1992', 'eu'], [null, 'schengen', 'e2004', 'parlament', 'brusszel']] },
     { id: 'magyar', title: 'Magyarország a NATO-ban és az Európai Unióban', prompt: 'Mutasd be Magyarország útját a NATO-tól az Európai Unióig és a XXI. század magyar politikáját!',
-      keys: ['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany', 'e2012', 'eu'],
-      sample: [['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany'], [null, 'e2012', 'eu', 'europai_tanacs', null]] },
+      keys: ['e1999', 'kozvetlen', 'e2004', 'medgyessy', 'gyurcsany', 'e2012', 'eu'],
+      sample: [['e1999', 'kozvetlen', 'e2004', 'medgyessy', 'gyurcsany'], [null, 'e2012', 'eu', 'europai_tanacs', null]] },
     { id: 'intezmenyek', title: 'Az Európai Unió intézményei', prompt: 'Mutasd be az Európai Unió intézményeit és működésüket!',
-      keys: ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel', 'demokracia', 'eu'],
-      sample: [['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel'], ['medgyessy', null, 'demokracia', 'e2012', 'eu']] }
+      keys: ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel', 'kozvetett', 'eu'],
+      sample: [['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel'], ['medgyessy', null, 'kozvetett', 'e2012', 'eu']] }
   ]
 };
 const META = {
@@ -325,7 +329,7 @@ const META = {
 const HYPH = {
   anjouk: { perszonalunio: 'Perszonál|unió', aranyforint: 'Arany|forint', lengyelorszag: 'Lengyel|ország', banyavaros: 'Bánya|város' },
   hunyadiak: { nandorfehervar: 'Nándor|fehérvár', kenyermezo: 'Kenyér|mező', csehorszag: 'Cseh|ország', kolozsvar: 'Kolozs|vár' },
-  xxiszazad: { demokracia: 'Közvetett és közvetlen demo|krácia', integracio: 'Integ|ráció' }
+  xxiszazad: { kozvetett: 'Közvetett demo|krácia', kozvetlen: 'Közvetlen demo|krácia', integracio: 'Integ|ráció' }
 };
 // the tag 'szultán' is needed by the janissary
 C.hunyadiak.find(c => c[0] === 'szultan')[4] += ' szultán';
@@ -431,14 +435,14 @@ F.hideghaboru = {
   ket_polus: { name: 'Két pólus', text: 'Te és a célpont felfeditek a lapotokat. Akié kisebb értékű, kiesik. Döntetlennél semmi.', kind: 'clash' },
   nyomas: { name: 'Nagyhatalmi nyomás', text: 'Párbaj 2-es erővel, +1 minden érintett hadi lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['hadi'] } },
   rendezes: { name: 'Nemzetközi rendezés', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.', kind: 'shift' },
-  kollektiv: { name: 'Kollektív védelem', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet: aki téged támad, az egész szövetséget támadja.', kind: 'immune' },
+  kollektiv: { name: 'Kollektív védelem', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
   testveri: { name: 'Testvéri segítség', text: 'Párbaj 2-es erővel, +1 minden érintett kommunista lapért.', kind: 'duel', power: 2, plus: { n: 1, of: ['kommunista'] } },
   fal: { name: 'A fal mögött', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.', kind: 'immune' },
   kitelepites: { name: 'Kitelepítés', text: 'A célpont lapja a pakli aljára kerül. A célpont újat húz, és kimarad.', kind: 'exile' },
   potsdam: { name: 'Potsdami döntések', text: 'Nézd meg a pakli felső 3 lapját. Egyet tegyél félre, a többit tedd vissza bármilyen sorrendben.', kind: 'top', keep: true },
   kezdet: { name: 'A hidegháború kezdete', text: 'Használd újra egy érintett lap képességét.', kind: 'reuse', of: '*' },
   blokad: { name: 'Berlini blokád', text: 'A célpont kimarad a következő köréből.', kind: 'skip' },
-  szovetsegek: { name: 'Új szövetségek', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.', kind: 'extra', nodraw: true },
+  szovetsegek: { name: 'Új szövetségek', text: 'Húzz, és játssz ki még egy lapot. Következő körödben nem húzol.', kind: 'extra', nodraw: true },
   ket_tomb: { name: 'Két tömb', text: 'Párbaj 2-es erővel, a NATO vagy a Varsói Szerződés mellett 3-assal.', kind: 'duel', power: 2, near: { n: 1, of: ['tömb'] } },
   koreai: { name: 'Koreai háború', text: 'Párbaj 2-es erővel. Ha győzöl, 1-es erővel egy másik ellenfelet is megtámadhatsz.', kind: 'duel', power: 2, chain: 1 },
   gerilla: { name: 'Gerillaháború', text: 'Párbaj 2-es erővel. Ha a célpont lapja nyugati, 3-assal.', kind: 'duel', power: 2, vs: { n: 1, of: ['nyugati'] } },

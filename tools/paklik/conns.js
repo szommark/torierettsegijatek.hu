@@ -39,10 +39,10 @@ module.exports = {
     quads: { U: ['Az unió intézményei', '#d79a00', ['Európai Tanács', 'Európai Unió Tanácsa', 'Európai Parlament', 'Európai Bizottság', 'Brüsszel']] },
     threads: { E: ['Az Európai Unió', '#1f63c4'], M: ['Magyar politika', '#b3142c'], P: ['Parlament és Tanács', '#6f3fc4'],
       B: ['Az Európai Bizottság', '#e4631c'], I: ['Integráció', '#2b8a3e'] },
-    rows: [['M1', 'M', 'Az Alaptörvény és a demokrácia'], ['E1', 'E', 'A gazdasági és pénzügyi unió'], ['E2', 'E', 'Az Európai Unió és ami hozzá tartozik'],
-      ['M2', 'M', 'Gyurcsány Ferenc és ami hozzá tartozik'], ['P1', 'P', 'Az Európai Parlament és ami hozzá tartozik'], ['I', 'I', 'Az integráció és ami hozzá tartozik'],
-      ['P2', 'P', 'Az Európai Tanács és ami hozzá tartozik'], ['B', 'B', 'Az Európai Bizottság és ami hozzá tartozik'], ['M3', 'M', 'Az 1999-es NATO-csatlakozás'],
-      ['E3', 'E', 'A 2004-es csatlakozás']]
+    rows: [['M1', 'M', 'A miniszterelnökök az Európai Tanácsban'], ['M2', 'M', 'A népszavazások'], ['I1', 'I', 'A schengeni egyezmény és ami hozzá tartozik'],
+      ['E1', 'E', 'A közös piactól a közös pénzig'], ['P1', 'P', 'Az unió intézményrendszere'], ['B', 'B', 'Az Európai Bizottság és ami hozzá tartozik'],
+      ['M3', 'M', 'Az 1999-es NATO-csatlakozás'], ['E2', 'E', 'A 2004-es csatlakozás'], ['P2', 'P', 'Képviselet itthon és az unióban'],
+      ['I2', 'I', 'A gazdasági és pénzügyi unió']]
   },
   // py solve.py "Hidegháború" sol_h.json 200 "NATO|Varsói Szerződés|1949|1955|NSZK|NDK"
   // Egy szálon belül minden csatlakozó más helyen van (a csillagoké ±1, a többi 0 vagy ±2).

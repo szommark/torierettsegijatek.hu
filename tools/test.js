@@ -8,7 +8,7 @@ const partners = (deck, a) => deck.cards.filter(c => c !== a && E.match(a, c).le
 const keyPairs = deck => deck.cards.flatMap((a, i) => deck.cards.slice(i + 1).filter(b => E.match(a, b).some(m => m.key)).map(b => [a.id, b.id].sort().join('|'))).sort();
 
 // ---------- Minden pakli ----------
-const SIZE = { gorogorszag: [22, 109, 17], anjouk: [26, 82, 19], hunyadiak: [25, 88, 19], xxiszazad: [17, 44, 10], hideghaboru: [29, 87, 16] };
+const SIZE = { gorogorszag: [22, 109, 17], anjouk: [26, 82, 19], hunyadiak: [25, 88, 19], xxiszazad: [18, 46, 10], hideghaboru: [29, 87, 16] };
 for (const deck of Object.values(DECKS)) {
   const byId = Object.fromEntries(deck.cards.map(c => [c.id, c])), [cards, links, pairs] = SIZE[deck.id];
   label = deck.title + ': ';
@@ -741,6 +741,54 @@ test('1456 és Oszmán Birodalom: pont az érintett lapokért', () => {
   E.play(s, 'e1456', 3, 3); assert(!s.players[0].shield);                    // pajzs már nincs
   const t = setup({ '2,3': 'szultan', '2,2': 'szpahi' }, ['oszman', 'varna']);
   assert.equal(E.preview(t, 'oszman', 3, 3).power, 2);                        // a szpáhi sarokkal érint (oszmán négyes)
+});
+
+// ---------- XXI. század ----------
+use('xxiszazad');
+const lowestEv = s => [...s.log].reverse().find(e => e.type === 'lowest');
+test('közvetett demokrácia: a legnagyobb lap gazdája dönt a legkisebb lap gazdájáról', () => {
+  const s = setup({ '2,3': 'parlament' }, ['kozvetett', 'euro'], { hands: [['e2004'], ['medgyessy'], ['brusszel']] });
+  E.play(s, 'kozvetett', 3, 3);
+  assert.deepEqual([s.pending.step, s.pending.who, s.pending.target, E.actor(s)], ['decide', 0, 1, 0]);
+  assert.equal(E.botChoose(s), 'out');
+  E.choose(s, 'out');
+  assert(s.players[1].out); assert.deepEqual([lowestEv(s).by, lowestEv(s).result], [0, 'out']);
+  const t = setup({ '2,3': 'parlament' }, ['kozvetett', 'medgyessy'], { hands: [['e2004'], ['euro'], ['brusszel']] });
+  E.play(t, 'kozvetett', 3, 3);
+  assert.deepEqual([t.pending.who, E.actor(t)], [2, 2]);                     // nem a soron lévő játékos dönt
+  E.choose(t, 'skip');
+  assert(!t.players[1].out); assert.deepEqual([lowestEv(t).by, lowestEv(t).result], [2, 'skip']);
+  assert(t.log.some(e => e.type === 'skipped' && e.player === 1));
+});
+test('közvetett demokrácia: holtverseny a legnagyobb lapon csak kimaradás, a legkisebben senki; pajzs és két játékos', () => {
+  const s = setup({ '2,3': 'parlament' }, ['kozvetett', 'medgyessy'], { hands: [['e2004'], ['euro'], ['schengen']] });
+  E.play(s, 'kozvetett', 3, 3);
+  assert.notEqual(s.phase, 'choose'); assert(!s.players[1].out); assert(lowestEv(s).even); assert.equal(lowestEv(s).result, 'skip');
+  const t = setup({ '2,3': 'parlament' }, ['kozvetett', 'euro'], { hands: [['e2004'], ['bizottsag'], ['brusszel']] });
+  E.play(t, 'kozvetett', 3, 3);
+  assert.notEqual(t.phase, 'choose'); assert.equal(lowestEv(t).target, undefined); assert(t.players.every(p => !p.out && !p.skip));
+  const u = setup({ '2,3': 'parlament' }, ['kozvetett', 'euro'], { hands: [['e2004'], ['medgyessy'], ['brusszel']] });
+  u.players[1].shield = { counter: false, card: 'e1999' };
+  E.play(u, 'kozvetett', 3, 3);
+  assert.notEqual(u.phase, 'choose'); assert.equal(lowestEv(u).result, 'shield'); assert(!u.players[1].shield);
+  const v = setup({ '2,3': 'parlament' }, ['kozvetett', 'euro'], { hands: [['e2004']], players: 2 });
+  E.play(v, 'kozvetett', 3, 3);
+  assert.notEqual(v.phase, 'choose'); assert(!v.players[1].out); assert.equal(lowestEv(v).result, 'skip');   // ketten nincs kiesés
+});
+test('közvetlen demokrácia: mindenki szavaz, szavazategyenlőségnél csak kimarad', () => {
+  const s = setup({ '2,3': 'e1999' }, ['kozvetlen', 'euro'], { hands: [['e2004'], ['medgyessy'], ['brusszel']] });
+  E.play(s, 'kozvetlen', 3, 3);
+  assert.deepEqual([s.pending.step, s.pending.voters, s.pending.target], ['vote', [0, 1, 2, 3], 1]);
+  const who = [];
+  for (const v of ['out', 'skip', 'skip', 'out']) { who.push(E.actor(s)); E.choose(s, v); }
+  assert.deepEqual(who, [0, 1, 2, 3]);
+  assert(!s.players[1].out); assert.equal(lowestEv(s).result, 'skip'); assert.equal(lowestEv(s).votes.length, 4);
+  const t = setup({ '2,3': 'e1999' }, ['kozvetlen', 'euro'], { hands: [['e2004'], ['medgyessy'], ['brusszel']] });
+  E.play(t, 'kozvetlen', 3, 3);
+  const bot = [];
+  while (t.phase === 'choose') { bot.push(E.botChoose(t)); E.choose(t, bot[bot.length - 1]); }
+  assert.deepEqual(bot, ['out', 'skip', 'out', 'out']);                      // a gép csak a saját kiesése ellen szavaz
+  assert(t.players[1].out); assert.equal(lowestEv(t).result, 'out');
 });
 
 label = '';

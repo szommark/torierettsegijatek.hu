@@ -21,16 +21,16 @@
   };
 
   const connectors = {
-    M1: { thread: 'M', slot: 0, name: 'Az Alaptörvény és a demokrácia' },
-    E1: { thread: 'E', slot: 0, name: 'A gazdasági és pénzügyi unió' },
-    E2: { thread: 'E', slot: 1, star: true, name: 'Az Európai Unió és ami hozzá tartozik' },
-    M2: { thread: 'M', slot: -1, star: true, name: 'Gyurcsány Ferenc és ami hozzá tartozik' },
-    P1: { thread: 'P', slot: 1, star: true, name: 'Az Európai Parlament és ami hozzá tartozik' },
-    I: { thread: 'I', slot: -2, star: true, name: 'Az integráció és ami hozzá tartozik' },
-    P2: { thread: 'P', slot: -2, star: true, name: 'Az Európai Tanács és ami hozzá tartozik' },
+    M1: { thread: 'M', slot: 0, name: 'A miniszterelnökök az Európai Tanácsban' },
+    M2: { thread: 'M', slot: 1, star: true, name: 'A népszavazások' },
+    I1: { thread: 'I', slot: -1, star: true, name: 'A schengeni egyezmény és ami hozzá tartozik' },
+    E1: { thread: 'E', slot: -1, star: true, name: 'A közös piactól a közös pénzig' },
+    P1: { thread: 'P', slot: 1, star: true, name: 'Az unió intézményrendszere' },
     B: { thread: 'B', slot: 2, star: true, name: 'Az Európai Bizottság és ami hozzá tartozik' },
     M3: { thread: 'M', slot: -2, star: true, name: 'Az 1999-es NATO-csatlakozás' },
-    E3: { thread: 'E', slot: 2, star: true, name: 'A 2004-es csatlakozás' },
+    E2: { thread: 'E', slot: 2, star: true, name: 'A 2004-es csatlakozás' },
+    P2: { thread: 'P', slot: -2, star: true, name: 'Képviselet itthon és az unióban' },
+    I2: { thread: 'I', slot: 2, star: true, name: 'A gazdasági és pénzügyi unió' },
     U: { thread: 'U', corner: true, name: 'Az unió intézményei' }
   };
   const token = t => {
@@ -42,58 +42,61 @@
 
   const cards = [
     // --- személyek ---
-    card('medgyessy', 'Medgyessy Péter', 'személy', 'magyar politika', 3, 'E2- M2- P2- E3-:3', 'szaznapos',
+    card('medgyessy', 'Medgyessy Péter', 'személy', 'magyar politika', 2, 'M1 E2-:3 P2-', 'szaznapos',
       'Medgyessy Péter 2002 és 2004 között volt Magyarország miniszterelnöke.',
       'Medgyessy Péter az MSZP–SZDSZ-kormány élén „jóléti rendszerváltást” hirdetett, és jelentősen emelte a közszférában dolgozók bérét.'),
-    card('gyurcsany', 'Gyurcsány Ferenc', 'személy', 'magyar politika', 2, 'M2+ P2- E3-', 'oszod',
+    card('gyurcsany', 'Gyurcsány Ferenc', 'személy', 'magyar politika', 2, 'M1 M2- I1- E2-', 'oszod',
       'Gyurcsány Ferenc 2004 és 2009 között volt Magyarország miniszterelnöke.',
       'Gyurcsány Ferenc 2006-ban kiszivárgott őszödi beszéde után tüntetések kezdődtek, a 2008-as gazdasági válságban pedig az ország IMF-hitelre szorult.'),
     // --- fogalmak ---
-    card('eu', 'Európai Unió', 'fogalom', 'európai integráció', 0, 'E2+:3 P1- P2- E3-:3', 'kozossegi_jog',
+    card('eu', 'Európai Unió', 'fogalom', 'európai integráció', 0, 'E1+:3 P1+:3 P2+ I2+:3', 'kozossegi_jog',
       'Az Európai Unió európai államok gazdasági és politikai közössége, amelyet az 1992-es maastrichti szerződés hozott létre.',
       'Az unió alapja a közös piac: az áruk, a szolgáltatások, a tőke és a személyek szabad mozgása.'),
-    card('demokracia', 'Közvetett és közvetlen demokrácia', 'fogalom', 'magyar politika', 2, 'M1:+ M2- P1- M3- E3-', 'nepszavazas',
-      'A közvetett demokráciában a nép választott képviselői útján, a közvetlen demokráciában maga dönt, például népszavazáson.',
-      'Magyarországon az Országgyűlés a közvetett demokrácia, a népszavazás a közvetlen demokrácia legfontosabb eszköze.'),
-    card('integracio', 'Integráció', 'fogalom', 'európai integráció', 2, 'E1 E2- I+:+ M3-', 'kozeledes',
+    card('kozvetett', 'Közvetett demokrácia', 'fogalom', 'magyar politika', 3, 'P2+:3', 'kepviselet',
+      'A közvetett demokráciában a nép választott képviselői útján gyakorolja a hatalmat.',
+      'Magyarországon a közvetett demokrácia legfontosabb intézménye a négyévente választott Országgyűlés.'),
+    card('kozvetlen', 'Közvetlen demokrácia', 'fogalom', 'magyar politika', 3, 'M2+ M3- E2-', 'nepszavazas',
+      'A közvetlen demokráciában a nép maga dönt, például népszavazáson.',
+      'Magyarországon a közvetlen demokrácia legfontosabb eszköze az országos népszavazás.'),
+    card('integracio', 'Integráció', 'fogalom', 'európai integráció', 2, 'I1- E1+:+ M3- I2-', 'kozeledes',
       'Az integráció államok gazdasági és politikai egységesülése.',
       'Az európai integráció a II. világháború után kezdődött, hogy a közös gazdasági érdekek megakadályozzák az újabb háborút.'),
-    card('euro', 'Euró', 'fogalom', 'európai integráció', 3, 'E1:3 E2- E3-', 'kozos_penz',
+    card('euro', 'Euró', 'fogalom', 'európai integráció', 3, 'E1- I2+:+', 'kozos_penz',
       'Az euró az Európai Unió gazdasági és pénzügyi uniójának közös pénze.',
       'Az euró 1999 óta számlapénz, 2002 óta készpénz is; Magyarország még nem vezette be.'),
-    card('schengen', 'Schengeni egyezmény', 'fogalom', 'európai integráció', 3, 'M2- I- E3-', 'szabad_mozgas',
+    card('schengen', 'Schengeni egyezmény', 'fogalom', 'európai integráció', 3, 'I1+ E2-', 'szabad_mozgas',
       'A schengeni egyezmény megszüntette a személyellenőrzést a részt vevő államok közös határain.',
       'A schengeni övezet külső határait a tagállamok közösen őrzik; Magyarország 2007 óta tagja.'),
-    card('europai_tanacs', 'Európai Tanács', 'fogalom', 'uniós intézmények', 1, 'E2- M2- P2+:+ U', 'csucs',
+    card('europai_tanacs', 'Európai Tanács', 'fogalom', 'uniós intézmények', 1, 'M1 P1-:3 U', 'csucs',
       'Az Európai Tanács a tagállamok állam- és kormányfőinek testülete, ez szabja meg az unió irányát.',
       'Az Európai Tanácsnak állandó elnöke van, üléseit csúcstalálkozónak is nevezik.'),
-    card('eu_tanacsa', 'Európai Unió Tanácsa', 'fogalom', 'uniós intézmények', 3, 'P1-:3 P2-:3 B- U', 'soros',
+    card('eu_tanacsa', 'Európai Unió Tanácsa', 'fogalom', 'uniós intézmények', 3, 'P1+:+ B- U', 'soros',
       'Az Európai Unió Tanácsa a tagállamok szakminisztereinek testülete, a Parlamenttel együtt alkotja az uniós jogot.',
       'Az elnökséget a tagállamok félévente váltva töltik be; Magyarország 2011-ben és 2024-ben elnökölt.'),
-    card('parlament', 'Európai Parlament', 'fogalom', 'uniós intézmények', 1, 'P1+:+ E3- U', 'valasztas',
+    card('parlament', 'Európai Parlament', 'fogalom', 'uniós intézmények', 1, 'P1-:3 E2- P2- U', 'valasztas',
       'Az Európai Parlament az unió polgárai által közvetlenül választott képviseleti testület.',
       'Az Európai Parlamentet 1979 óta ötévente választják; Strasbourgban és Brüsszelben ülésezik.'),
-    card('bizottsag', 'Európai Bizottság', 'fogalom', 'uniós intézmények', 1, 'E2- B+:3 U', 'eljaras',
+    card('bizottsag', 'Európai Bizottság', 'fogalom', 'uniós intézmények', 1, 'P1- B+:3 U', 'eljaras',
       'Az Európai Bizottság az unió végrehajtó testülete, ez kezdeményezi az uniós jogszabályokat.',
       'Minden tagállam egy biztost ad, és a Bizottság ellenőrzi, betartják-e a tagállamok az uniós jogot.'),
     // --- évszámok ---
-    card('e1957', '1957', 'évszám', 'európai integráció', 3, 'E2- I-:3 B-', 'romai',
+    card('e1957', '1957', 'évszám', 'európai integráció', 3, 'E1-:3 B-', 'romai',
       '1957-ben írták alá a római szerződést, amely létrehozta az Európai Gazdasági Közösséget.',
       'A római szerződést hat állam írta alá: Franciaország, az NSZK, Olaszország, Belgium, Hollandia és Luxemburg.'),
-    card('e1992', '1992', 'évszám', 'európai integráció', 3, 'E1:+ E2-:+', 'pillerek',
+    card('e1992', '1992', 'évszám', 'európai integráció', 3, 'E1-:+ I2-:3', 'pillerek',
       '1992-ben írták alá a maastrichti szerződést, amely létrehozta az Európai Uniót.',
       'A maastrichti szerződés 1993-ban lépett hatályba, és elindította a közös pénz bevezetését.'),
-    card('e1999', '1999', 'évszám', 'magyar politika', 3, 'I- M3+', 'kollektiv',
+    card('e1999', '1999', 'évszám', 'magyar politika', 3, 'M2- M3+', 'kollektiv',
       '1999-ben Magyarország Csehországgal és Lengyelországgal együtt a NATO tagja lett.',
       'A NATO-csatlakozást az 1997-es népszavazáson a szavazók nagy többsége támogatta.'),
-    card('e2004', '2004', 'évszám', 'európai integráció', 1, 'M2- P1- E3+:+', 'csatlakozas',
+    card('e2004', '2004', 'évszám', 'európai integráció', 1, 'M2- I1- E2+:+ I2-:+', 'csatlakozas',
       '2004. május 1-jén Magyarország kilenc másik országgal együtt az Európai Unió tagja lett.',
       'A csatlakozásról a 2003-as népszavazáson döntöttek a választók.'),
-    card('e2012', '2012', 'évszám', 'magyar politika', 3, 'M1:3 E2- B-', 'alaptorveny',
+    card('e2012', '2012', 'évszám', 'magyar politika', 3, 'M2- B- P2-:+', 'alaptorveny',
       '2012. január 1-jén lépett hatályba Magyarország Alaptörvénye.',
       'Az Alaptörvényt 2011-ben fogadta el az Országgyűlés, és az 1949-es alkotmány helyébe lépett.'),
     // --- helyszínek ---
-    card('brusszel', 'Brüsszel', 'helyszín', 'uniós intézmények', 2, 'E2-:+ B-:+ M3- U', 'szekhely',
+    card('brusszel', 'Brüsszel', 'helyszín', 'uniós intézmények', 2, 'P1-:+ B-:+ M3- U', 'szekhely',
       'Brüsszel Belgium fővárosa, az Európai Unió legfontosabb intézményeinek székhelye.',
       'Brüsszelben működik a NATO központja is.')
   ];
@@ -106,8 +109,10 @@
       kind: 'lookswap' },
     kozossegi_jog: { name: 'Közösségi jog', text: '+2 pont minden érintett uniós intézmény lapért.',
       bonus: [{ n: 2, of: ['uniós intézmények'], where: 'touch' }] },
-    nepszavazas: { name: 'Népszavazás', text: 'Mindenki felfedi a lapját. Akié a legkisebb értékű, kiesik; ha ez az Európai Unió, csak kimarad. Holtversenynél senki.',
-      kind: 'lowest', spare: ['eu'] },
+    kepviselet: { name: 'Képviselet', text: 'Mindenki felfedi a lapját. Akié a legkisebb, kiesik vagy kimarad: akié a legnagyobb, dönt (döntetlennél csak kimarad). Holtversenynél senki.',
+      kind: 'lowest', decide: 'top' },
+    nepszavazas: { name: 'Népszavazás', text: 'Mindenki felfedi a lapját. Akié a legkisebb, kiesik vagy kimarad: mindenki szavaz (döntetlennél csak kimarad). Holtversenynél senki.',
+      kind: 'lowest', decide: 'vote' },
     kozeledes: { name: 'Közeledés', text: 'Tegyél e lap mellé egy kint lévő lapot, ha illik ide. Újra megkapod érte az összes pontot.',
       kind: 'move' },
     kozos_penz: { name: 'Közös pénz', text: 'Kétszer számít az érintett európai integráció lapok értéke.',
@@ -132,7 +137,7 @@
       kind: 'salvage' },
     alaptorveny: { name: 'Alaptörvény', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.',
       kind: 'immune' },
-    szekhely: { name: 'Székhely', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.',
+    szekhely: { name: 'Székhely', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és négyes ér pontot.',
       kind: 'shift' }
   };
 
@@ -168,11 +173,13 @@
   link('euro', 'e2004', 'A 2004-ben csatlakozó Magyarország vállalta, hogy később bevezeti az eurót.');
   link('schengen', 'e2004', 'A 2004-ben csatlakozó Magyarország vállalta a schengeni szabályokat, és 2007-ben a schengeni övezet tagja lett.');
   link('schengen', 'gyurcsany', 'Gyurcsány Ferenc kormánya idején, 2007 decemberében lett Magyarország a schengeni övezet tagja.');
-  link('demokracia', 'parlament', 'Az Európai Parlament a közvetett demokrácia intézménye: a polgárok által választott képviselők döntenek benne.');
-  link('demokracia', 'e1999', 'Az 1999-es NATO-csatlakozást az 1997-es népszavazás, a közvetlen demokrácia eszköze hagyta jóvá.');
-  link('demokracia', 'e2004', 'A 2004-es EU-csatlakozásról a 2003-as népszavazáson döntöttek a választók.');
-  link('demokracia', 'e2012', 'A 2012-ben hatályba lépett Alaptörvény szerint a nép a hatalmát választott képviselői útján, kivételesen közvetlenül gyakorolja.');
-  link('demokracia', 'gyurcsany', 'Gyurcsány Ferenc kormánya idején, 2008-ban népszavazás törölte el a vizitdíjat és a tandíjat.');
+  link('kozvetett', 'parlament', 'Az Európai Parlament a közvetett demokrácia intézménye: a polgárok által választott képviselők döntenek benne.');
+  link('kozvetlen', 'e1999', 'Az 1999-es NATO-csatlakozást az 1997-es népszavazás, a közvetlen demokrácia eszköze hagyta jóvá.');
+  link('kozvetlen', 'e2004', 'A 2004-es EU-csatlakozásról a 2003-as népszavazáson döntöttek a választók.');
+  link('kozvetett', 'e2012', 'A 2012-ben hatályba lépett Alaptörvény szerint a nép a hatalmát választott képviselői útján, kivételesen közvetlenül gyakorolja.');
+  link('kozvetlen', 'gyurcsany', 'Gyurcsány Ferenc kormánya idején, 2008-ban népszavazás törölte el a vizitdíjat és a tandíjat.');
+  link('kozvetett', 'medgyessy', 'Medgyessy Pétert 2002-ben az Országgyűlés, a választók képviselői választották miniszterelnökké.');
+  link('kozvetlen', 'e2012', 'A 2012-ben hatályba lépett Alaptörvény szerint legalább kétszázezer választópolgár kezdeményezésére az Országgyűlés köteles országos népszavazást elrendelni.');
   link('medgyessy', 'e2004', 'Medgyessy Péter miniszterelnöksége alatt, 2004-ben lépett be Magyarország az Európai Unióba.');
   link('medgyessy', 'gyurcsany', 'Medgyessy Péter 2004-es lemondása után Gyurcsány Ferenc lett a miniszterelnök.');
   link('medgyessy', 'europai_tanacs', 'Medgyessy Péter 2003-ban Athénban, az Európai Tanács ülésén írta alá a csatlakozási szerződést.');
@@ -194,28 +201,45 @@
       ] },
     { id: 'magyar', title: 'Magyarország a NATO-ban és az Európai Unióban',
       prompt: 'Mutasd be Magyarország útját a NATO-tól az Európai Unióig és a XXI. század magyar politikáját!',
-      keys: ['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany', 'e2012', 'eu'],
+      keys: ['e1999', 'kozvetlen', 'e2004', 'medgyessy', 'gyurcsany', 'e2012', 'eu'],
       sample: [
-        ['e1999', 'demokracia', 'e2004', 'medgyessy', 'gyurcsany'],
+        ['e1999', 'kozvetlen', 'e2004', 'medgyessy', 'gyurcsany'],
         [null, 'e2012', 'eu', 'europai_tanacs', null]
       ] },
     { id: 'intezmenyek', title: 'Az Európai Unió intézményei',
       prompt: 'Mutasd be az Európai Unió intézményeit és működésüket!',
-      keys: ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel', 'demokracia', 'eu'],
+      keys: ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel', 'kozvetett', 'eu'],
       sample: [
         ['europai_tanacs', 'eu_tanacsa', 'parlament', 'bizottsag', 'brusszel'],
-        ['medgyessy', null, 'demokracia', 'e2012', 'eu']
+        ['medgyessy', null, 'kozvetett', 'e2012', 'eu']
       ] }
   ];
 
   // Hosszú nevek elválasztása az asztal kis lapjain.
-  const hyphens = { demokracia: 'Közvetett és közvetlen demo|krácia', integracio: 'Integ|ráció' };
+  const hyphens = { kozvetett: 'Közvetett demo|krácia', kozvetlen: 'Közvetlen demo|krácia', integracio: 'Integ|ráció' };
   // Ezek a szavak mondat közben is nagybetűsek maradnak az esszében.
   const proper = /^(Európai|Medgyessy|Gyurcsány|Magyarország|Brüsszel|NATO|Alaptörvény)/;
 
   // Képek: img/xxiszazad/<lap>.jpg. Mind a Wikimedia Commonsról való, közkincs vagy szabad licencű.
   const images = {
-
+    medgyessy: { title: 'Medgyessy Péter 2003', by: 'Griechisch Tamás', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Medgyessy_P%C3%A9ter_2003.JPG', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    gyurcsany: { title: 'Gyurcsany Ferenc-mszp-2', by: 'Adam Csaba Szegvari', license: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:Gyurcsany_Ferenc-mszp-2.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0' },
+    eu: { title: 'Flag of Europe', by: 'az Európa Tanács', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg' },
+    kozvetett: { title: 'Szavazóurna', by: 'Rlevente', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Szavaz%C3%B3urna.png', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    kozvetlen: { title: 'Landsgemeinde Glarus 2006', by: 'Adrian Sulc', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Landsgemeinde_Glarus_2006.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    integracio: { title: 'Signing ceremony of the accession treaty of the New Member States of the EU (P-009815 00-17)', by: 'Jan Van de Vel / Európai Unió', license: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:Signing_ceremony_of_the_accession_treaty_of_the_New_Member_States_of_the_EU_(P-009815_00-17).jpg', licenseUrl: 'https://creativecommons.org/licenses/by/4.0' },
+    euro: { title: 'Euro coins and banknotes (cropped)', by: 'Avij', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Euro_coins_and_banknotes_(cropped).jpg' },
+    schengen: { title: 'Schengen Agreement (1985) signatures', by: 'Zinneke', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Schengen_Agreement_(1985)_signatures.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    europai_tanacs: { title: 'Europa building in July 2017', by: 'Guy Delsaut', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Europa_building_in_July_2017.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    eu_tanacsa: { title: 'Justus Lipsius Building', by: 'Gellerj', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Justus_Lipsius_Building.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    parlament: { title: 'European Parliament Strasbourg Hemicycle - Diliff', by: 'David Iliff', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    bizottsag: { title: 'Berlaymont building 2024', by: 'Cbliu', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Berlaymont_building_2024.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    e1957: { title: 'Bundesarchiv Bild 183-45653-0001, Rom, Verträge über Zollpakt und Eurotom unterzeichnet', by: 'Bundesarchiv, Bild 183-45653-0001, ismeretlen szerző', license: 'CC BY-SA 3.0 DE', url: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-45653-0001,_Rom,_Vertr%C3%A4ge_%C3%BCber_Zollpakt_und_Eurotom_unterzeichnet.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/de' },
+    e1992: { title: 'GER — BY — Regensburg - Donaumarkt 1 (Museum der Bayerischen Geschichte; Vertrag von Maastricht) (cropped)', by: 'Mateus2019', license: 'CC BY 2.0 DE', url: 'https://commons.wikimedia.org/wiki/File:GER_%E2%80%94_BY_%E2%80%94_Regensburg_-_Donaumarkt_1_(Museum_der_Bayerischen_Geschichte;_Vertrag_von_Maastricht)_(cropped).JPG', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/de' },
+    e1999: { title: 'NATO Summit in Washington 1999', by: 'R. D. Ward (amerikai védelmi minisztérium)', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:NATO_Summit_in_Washington_1999.jpg' },
+    e2004: { title: 'EU25-2004 European Union map enlargement', by: 'Júlio Reis, Kolja21', license: 'CC BY-SA 2.5', url: 'https://commons.wikimedia.org/wiki/File:EU25-2004_European_Union_map_enlargement.svg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5' },
+    e2012: { title: 'Hungarian Parliament Building, Budapest', by: 'Michal Klajban', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building,_Budapest.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    brusszel: { title: 'Grand Place Bruselas 2', by: 'Francisco Conde Sánchez', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Grand_Place_Bruselas_2.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' }
   };
 
   const deck = { id: 'xxiszazad', title: 'Magyarország a XXI. században', main: 'eu', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };

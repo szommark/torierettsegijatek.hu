@@ -165,7 +165,7 @@
       kind: 'duel', power: 2, plus: { n: 1, of: ['hadi'] } },
     rendezes: { name: 'Nemzetközi rendezés', text: 'Tegyél át egy kint lévő lapot, vagy cserélj meg kettőt. Csak új kiemelt pár és teljes négyes ér pontot.',
       kind: 'shift' },
-    kollektiv: { name: 'Kollektív védelem', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet: aki téged támad, az egész szövetséget támadja.',
+    kollektiv: { name: 'Kollektív védelem', text: 'A következő köröd kezdetéig semmilyen hatás nem érhet.',
       kind: 'immune' },
     testveri: { name: 'Testvéri segítség', text: 'Párbaj 2-es erővel, +1 minden érintett kommunista lapért.',
       kind: 'duel', power: 2, plus: { n: 1, of: ['kommunista'] } },
@@ -179,7 +179,7 @@
       kind: 'reuse', of: '*' },
     blokad: { name: 'Berlini blokád', text: 'A célpont kimarad a következő köréből.',
       kind: 'skip' },
-    szovetsegek: { name: 'Új szövetségek', text: 'Húzz, és azonnal játssz ki még egy lapot. A következő körödben nem húzol.',
+    szovetsegek: { name: 'Új szövetségek', text: 'Húzz, és játssz ki még egy lapot. Következő körödben nem húzol.',
       kind: 'extra', nodraw: true },
     ket_tomb: { name: 'Két tömb', text: 'Párbaj 2-es erővel, a NATO vagy a Varsói Szerződés mellett 3-assal.',
       kind: 'duel', power: 2, near: { n: 1, of: ['tömb'] } },
@@ -328,7 +328,35 @@
 
   // Képek: img/hideghaboru/<lap>.jpg. Mind a Wikimedia Commonsról való, közkincs vagy szabad licencű.
   const images = {
-
+    hideghaboru: { title: 'EUCOM Checkpoint Charlie Standoff 1961', by: 'U.S. European Command', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:EUCOM_Checkpoint_Charlie_Standoff_1961.jpg' },
+    truman: { title: 'TRUMAN 58-766-06 (cropped)', by: 'Harry S. Truman Library', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:TRUMAN_58-766-06_(cropped).jpg' },
+    hruscsov: { title: '1956 Press Photo Communist Party Secretary Nikita S. Khrushchev in Moscow (cropped)', by: 'TASZSZ', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:1956_Press_Photo_Communist_Party_Secretary_Nikita_S._Khrushchev_in_Moscow_(cropped).jpg' },
+    kennedy: { title: 'John F. Kennedy, White House color photo portrait', by: 'Cecil W. Stoughton', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:John_F._Kennedy,_White_House_color_photo_portrait.jpg' },
+    vorosilov: { title: 'K.E. Voroshilov TASS Portrait Trim Edit (cropped)', by: 'G. Weil (TASZSZ)', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:K.E._Voroshilov_TASS_Portrait_Trim_Edit_(cropped).jpg' },
+    gandhi: { title: 'Mahatma-Gandhi, studio, 1931', by: 'Elliott & Fry', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi,_studio,_1931.jpg' },
+    mao: { title: 'Mao Zedong 1950 Portrait (3x4 cropped)(2)', by: 'Chen Zhengqing', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Mao_Zedong_1950_Portrait_(3x4_cropped)(2).jpg' },
+    ketpolusu: { title: 'NATO vs. Warsaw Pact (1949-1990)', by: 'Discombobulates', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:NATO_vs._Warsaw_Pact_(1949-1990).svg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' },
+    szuperhatalom: { title: 'Reagan and Gorbachev hold discussions', by: 'a Fehér Ház fotósa', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_and_Soviet_General_Secretary_Gorbachev_at_The_First_Summit_in_Geneva_Switzerland_-_DPLA_-_b534f3d00bb05c3cc293789b180d2116.jpg' },
+    ensz: { title: 'United Nations Headquarters in New York City, view from Roosevelt Island', by: 'Neptuul', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_in_New_York_City,_view_from_Roosevelt_Island.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    nato: { title: 'Flag of NATO', by: 'NATO', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Flag_of_NATO.svg' },
+    varsoi: { title: 'Warsaw Pact Logo', by: 'Fenn-O-maniC', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Warsaw_Pact_Logo.svg' },
+    vasfuggony: { title: 'Vasfüggönybontó fortepan 40703', by: 'Fortepan / Urbán Tamás', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Vasf%C3%BCgg%C3%B6nybont%C3%B3_fortepan_40703.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    berlini_fal: { title: 'Berlin Wall Reinforced 306-bn-104-1 (cropped)', by: 'United States Information Service', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Berlin_Wall_Reinforced_306-bn-104-1_(cropped).jpg' },
+    kitelepites: { title: 'A kitelepített németekre elékezve', by: 'Engusz', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:A_kitelep%C3%ADtett_n%C3%A9metekre_el%C3%A9kezve.JPG', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    e1945: { title: 'Yalta Conference (Churchill, Roosevelt, Stalin) (B&W)', by: 'az amerikai hadsereg fotósa', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Yalta_Conference_(Churchill,_Roosevelt,_Stalin)_(B%26W).jpg' },
+    e1947: { title: 'Marshall Plan poster', by: 'E. Spreckmeester', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Marshall_Plan_poster.JPG' },
+    e1948: { title: 'C-54 landing at Tempelhof', by: 'Henry Ries / USAF', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:C-54_landing_at_Tempelhof.jpg' },
+    e1949: { title: 'NATOTreatyCopyAuthenticationPage', by: 'Daniel Bright', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:NATOTreatyCopyAuthenticationPage.jpg' },
+    e1955: { title: 'Bundesarchiv Bild 183-30562-0001, Warschauer Konferenz, Grotewohl unterzeichnet', by: 'Bundesarchiv, Bild 183-30562-0001, ismeretlen szerző', license: 'CC BY-SA 3.0 DE', url: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-30562-0001,_Warschauer_Konferenz,_Grotewohl_unterzeichnet.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/de' },
+    korea: { title: 'Chosin', by: 'Peter McDonald (USMC)', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Chosin.jpg' },
+    vietnam: { title: 'U.S. Army UH-1H Hueys insert ARVN troops at Khâm Đức, Vietnam, 12 July 1970 (79431435)', by: 'U.S. Air Force', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:U.S._Army_UH-1H_Hueys_insert_ARVN_troops_at_Kh%C3%A2m_%C4%90%E1%BB%A9c,_Vietnam,_12_July_1970_(79431435).jpg' },
+    afganisztan: { title: 'Mortar attack on Shigal Tarna garrison, Kunar Province, 87', by: 'erwinlux', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Mortar_attack_on_Shigal_Tarna_garrison,_Kunar_Province,_87.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    kuba: { title: 'Fidel Castro and his men in the Sierra Maestra', by: 'ismeretlen szerző', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Fidel_Castro_and_his_men_in_the_Sierra_Maestra.jpg' },
+    berlin: { title: 'Berlin Blockade-map', by: 'Complex01, Historicair', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Berlin_Blockade-map.svg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    nszk: { title: 'Adenauer Bouserath3', by: 'Peter Bouserath / KAS-ACDP', license: 'CC BY-SA 3.0 DE', url: 'https://commons.wikimedia.org/wiki/File:Adenauer_Bouserath3.jpg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/de' },
+    ndk: { title: 'Flag of the German Democratic Republic', by: 'Fritz Behrendt', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Flag_of_the_German_Democratic_Republic.svg' },
+    kozel_kelet: { title: 'Middle East (orthographic projection)', by: 'TownDown', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Middle_East_(orthographic_projection).svg', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' },
+    izrael: { title: 'Declaration of State of Israel 1948', by: 'Rudi Weissenstein', license: 'közkincs', url: 'https://commons.wikimedia.org/wiki/File:Declaration_of_State_of_Israel_1948.jpg' }
   };
 
   const deck = { id: 'hideghaboru', title: 'A hidegháború', main: 'hideghaboru', threads, connectors, cards, effects, links: L, essays, hyphens, proper, images };

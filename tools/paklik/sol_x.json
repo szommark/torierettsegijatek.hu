@@ -4,74 +4,11 @@
   "slot": 0,
   "flip": 0,
   "A": [
-   "közvetett és közvetlen demokrácia",
-   "2012"
+   "Medgyessy Péter",
+   "Gyurcsány Ferenc",
+   "Európai Tanács"
   ],
   "B": [],
-  "plus": [
-   "közvetett és közvetlen demokrácia"
-  ],
-  "three": [
-   "2012"
-  ]
- },
- {
-  "kind": "clique",
-  "slot": 0,
-  "flip": 0,
-  "A": [
-   "integráció",
-   "euró",
-   "1992"
-  ],
-  "B": [],
-  "plus": [
-   "1992"
-  ],
-  "three": [
-   "euró"
-  ]
- },
- {
-  "kind": "star",
-  "slot": 1,
-  "flip": 1,
-  "A": [
-   "Európai Unió"
-  ],
-  "B": [
-   "Medgyessy Péter",
-   "integráció",
-   "euró",
-   "Európai Tanács",
-   "Európai Bizottság",
-   "1957",
-   "1992",
-   "2012",
-   "Brüsszel"
-  ],
-  "plus": [
-   "Brüsszel",
-   "1992"
-  ],
-  "three": [
-   "Európai Unió"
-  ]
- },
- {
-  "kind": "star",
-  "slot": 1,
-  "flip": -1,
-  "A": [
-   "Gyurcsány Ferenc"
-  ],
-  "B": [
-   "Medgyessy Péter",
-   "közvetett és közvetlen demokrácia",
-   "schengeni egyezmény",
-   "Európai Tanács",
-   "2004"
-  ],
   "plus": [],
   "three": []
  },
@@ -80,58 +17,76 @@
   "slot": 1,
   "flip": 1,
   "A": [
-   "Európai Parlament"
+   "közvetlen demokrácia"
   ],
   "B": [
-   "Európai Unió",
-   "közvetett és közvetlen demokrácia",
-   "Európai Unió Tanácsa",
-   "2004"
+   "Gyurcsány Ferenc",
+   "1999",
+   "2004",
+   "2012"
   ],
-  "plus": [
-   "Európai Parlament"
-  ],
-  "three": [
-   "Európai Unió Tanácsa"
-  ]
+  "plus": [],
+  "three": []
  },
  {
   "kind": "star",
-  "slot": 2,
+  "slot": 1,
   "flip": -1,
   "A": [
+   "schengeni egyezmény"
+  ],
+  "B": [
+   "Gyurcsány Ferenc",
+   "integráció",
+   "2004"
+  ],
+  "plus": [],
+  "three": []
+ },
+ {
+  "kind": "star",
+  "slot": 1,
+  "flip": -1,
+  "A": [
+   "Európai Unió",
    "integráció"
   ],
   "B": [
-   "schengeni egyezmény",
+   "euró",
    "1957",
-   "1999"
+   "1992"
   ],
   "plus": [
+   "1992",
    "integráció"
   ],
   "three": [
+   "Európai Unió",
    "1957"
   ]
  },
  {
   "kind": "star",
-  "slot": 2,
-  "flip": -1,
+  "slot": 1,
+  "flip": 1,
   "A": [
-   "Európai Tanács"
+   "Európai Unió",
+   "Európai Unió Tanácsa"
   ],
   "B": [
-   "Európai Unió",
-   "Medgyessy Péter",
-   "Gyurcsány Ferenc",
-   "Európai Unió Tanácsa"
+   "Európai Tanács",
+   "Európai Parlament",
+   "Európai Bizottság",
+   "Brüsszel"
   ],
   "plus": [
-   "Európai Tanács"
+   "Európai Unió Tanácsa",
+   "Brüsszel"
   ],
   "three": [
-   "Európai Unió Tanácsa"
+   "Európai Unió",
+   "Európai Tanács",
+   "Európai Parlament"
   ]
  },
  {
@@ -162,7 +117,7 @@
    "1999"
   ],
   "B": [
-   "közvetett és közvetlen demokrácia",
+   "közvetlen demokrácia",
    "integráció",
    "Brüsszel"
   ],
@@ -177,11 +132,9 @@
    "2004"
   ],
   "B": [
-   "Európai Unió",
    "Medgyessy Péter",
    "Gyurcsány Ferenc",
-   "közvetett és közvetlen demokrácia",
-   "euró",
+   "közvetlen demokrácia",
    "schengeni egyezmény",
    "Európai Parlament"
   ],
@@ -189,8 +142,49 @@
    "2004"
   ],
   "three": [
-   "Európai Unió",
    "Medgyessy Péter"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": -1,
+  "A": [
+   "Európai Unió",
+   "közvetett demokrácia"
+  ],
+  "B": [
+   "Medgyessy Péter",
+   "Európai Parlament",
+   "2012"
+  ],
+  "plus": [
+   "2012"
+  ],
+  "three": [
+   "közvetett demokrácia"
+  ]
+ },
+ {
+  "kind": "star",
+  "slot": 2,
+  "flip": 1,
+  "A": [
+   "Európai Unió",
+   "euró"
+  ],
+  "B": [
+   "integráció",
+   "1992",
+   "2004"
+  ],
+  "plus": [
+   "euró",
+   "2004"
+  ],
+  "three": [
+   "Európai Unió",
+   "1992"
   ]
  }
 ]
